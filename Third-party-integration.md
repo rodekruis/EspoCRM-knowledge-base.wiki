@@ -5,3 +5,270 @@ Here will be described how to integrate EspoCRM with various tools.
 * 121
 * RedRose
 * Twilio
+
+# Integrate espoCRM with 121
+
+This article explains how to integrate espoCRM with 121. In this example we are using the APIs of the [121 staging server](https://staging.121.global/). For espoCRM we will use placeholder url `https://yourespourl.org`, so make sure to replace this when copying urls
+
+## Preparation
+
+- There is an espoCRM entity (for this manual we assume the Contact entity to be used) that is used for registrations, with following fields:
+  - enum `status121`, with options: `notimported` and `imported`, default should be set to`notimported`
+  - datetime `importdatetime121`
+- There is an espoCRM entity called `transfers`, linked many-to-one to the registrations entity with following fields:
+  - date `dateOfIssue`
+  - integer `paymentNumber` (this should be auto-incremented per registration for each consecutive payment)
+  - enum `status`, with options: `ordered`, `approved`, `pending`, `success`, `failed`, `retry`
+  - integer `transferAmount`
+  - datetime `transfer121`
+
+## Steps
+
+1. [Create a 121 User with permissions to create registrations and execute payments](#create-a-121-user-with-permissions-to-create-registrations-and-execute-payments)
+2. [Create a global variables entity in EspoCRM](#create-a-global-variables-entity-in-espocrm)
+3. [Create a flowchart for obtaining the auth Cookie](#create-a-flowchart-for-obtaining-the-auth-cookie)
+4. [Create a flowchart for creating the registration in 121](#create-a-flowchart-for-creating-the-registration-in-121)
+5. [Create a flowchart for doing payments in 121](#create-a-flowchart-for-doing-payments-in-121)
+6. [Create a flowchart for showing 121 transfer status in espocrm](#create-a-flowchart-for-showing-121-transfer-status-in-espocrm)
+7. [Create a flowchart for retrying failed transfers in 121](#create-a-flowchart-for-retrying-failed-transfers-in-121)
+
+## Create a 121 User with permissions to create registrations and execute payments
+
+- Go to the [121 swagger UI](https://staging.121.global/docs/#/)
+- Make sure you are logged in with an admin account, if not use the [login](https://staging.121.global/docs/#/user/UserController_login) endpoint
+- Create a new user via the [aidworker](https://staging.121.global/docs/#/user/UserController_createAw) endpoint, with following body (make sure to replace the password with a complex, generated password):
+
+```json
+{
+  "email": "espo@system.org",
+  "password": "password"
+}
+```
+
+- Write down the `user.id` of the API response
+- Create a new user-role via the [roles](https://staging.121.global/docs/#/user/UserController_addUserRole) endpoint, with the following body:
+
+```json
+{
+  "role": "espo",
+  "label": "Create user accounts and execute payments",
+  "permissions": [
+    "payment.create",
+    "payment.read",
+    "payment:transaction.read",
+    "registration.create",
+    "registration:attribute.update",
+    "registration:fsp.update"
+  ]
+}
+```
+
+- Assign the espo-user to the espo role for the program in 121 you will use, via the [assign Aidworker](https://staging.121.global/docs/#/user/UserController_assignFieldValidationAidworkerToProgram) endpoint, with `userID` as written down and `programId` of the corresponding 121 program (can be found in the url if you login to the portal) the following body:
+
+```json
+{
+  "roles": ["espo"]
+}
+```
+
+## Create a global variables entity in EspoCRM
+
+- Create a new entity called `GlobalVariable` in the [entity manager](https://yourespourl.org/#Admin/entityManager/create&)
+- In this newly created entity create 2 `varchar` fields, with following names:
+  - `key`
+  - `value`
+- Make sure key and value are the only fields of the [detail layout](https://yourespourl.org/#Admin/layouts/scope=GlobalVariable&type=detail&em=true)
+- Go to [formula](https://yourespourl.org/#Admin/entityManager/formula&scope=GlobalVariable) and set the name equal to the key: `name = key;`
+- Add a [new Global Variable record](https://yourespourl.org/#GlobalVariable/create), with following attributes
+  - `key`: `espo@system.org`
+  - `value`: set this to the password you had generated for the 121 user
+- Add another [Global Variable record](https://yourespourl.org/#GlobalVariable/create), with following attributes
+  - `key`: `121Cookie`
+  - `value`: leave this empty
+
+## Create a flowchart for obtaining the auth Cookie
+
+- As preparation we need to create a [report](https://yourespourl.org/#Report), with the `121Cookie` on the report
+  - create [new report](https://yourespourl.org/#Report/create/entityType=GlobalVariable&type=List) for the Entity GlobalVariable
+  - set name to `121 - Get auth cookie`
+  - with 2 Filters:
+    - `Value`: `Is Empty` OR `Value`: `Modified at`: `Older than X days`: `10`
+    - `Name`: `Equals`: `121Cookie`
+- In espoCRM, go to Admin -> [Flowcharts](https://yourespourl.org/#BpmnFlowchart)
+- Create a [new flowchart](https://yourespourl.org/#BpmnFlowchart/create), with following attributes
+  - name: 121 - get auth Cookie
+  - Target Entity Type: Global Variable
+  - Then for the flowchart itself:
+    - Create a `Timer Start Event`, for which you select the report created earlier as the `Target Report` and the set the scheduling on `30 1 * * *`
+    - Create an action with name `Get token and save`, and following actions:
+      - Execute Formula Script: `$key = record\attribute("GlobalVariable", "EspoidOfespo@system.orgRecord", "value");` (this retrieves the password for the espo@system.org account)
+      - Send HTTP Request
+        - `Request Type`: POST
+        - `URL`: https://staging.121.global/api/user/login
+        - `Headers`: leave empty
+        - `Content Type`: application/json
+        - `Payload`:
+        ```json
+        {
+          "username": "espo@system.org",
+          "password": "{$$key}"
+        }
+        ```
+      - Execute Formula Script, to save the response body to the `121Cookie` record:
+      ```
+      $response = $_lastHttpResponseBody;
+      $token = json\retrieve($response, 'access_token_general');
+      value = $token
+      ```
+    - Create an end event and draw arrows
+
+## Create a flowchart for creating the registration in 121
+
+- First create a [report](https://yourespourl.org/#Report), with all registrations that are not yet in 121.
+- Create a [new flowchart](https://yourespourl.org/#BpmnFlowchart/create), with following attributes
+
+  - name: 121 - create registration in 121
+  - Target Entity Type: Contact (or the entity you are using for registrations)
+  - Then for the flowchart itself:
+
+    - Create a `Timer Start Event`, for which you select the report created earlier as the `Target Report` and the set the scheduling on `*/5 * * * *` (every 5 mins)
+    - Create an action with name `Create registration in 121`, and following actions:
+
+      - Execute Formula Script: `$token = record\attribute("GlobalVariable", "IdOf121CookieRecord", "value")` (this retrieves the token to authenticate the espo@system.org account)
+      - Send HTTP Request
+
+        - `Request Type`: POST
+        - `URL`: https://staging.121.global/api/programs/3/registrations/import (change the 3 for the correct program of 121)
+        - `Headers`: Cookie:access_token_general={$$token}
+        - `Content Type`: application/json
+        - `Payload` (this depends on the 121 program configuration):
+
+        ```json
+        [
+            {
+                "preferredLanguage": "{$preferredLanguage}",
+                "paymentAmountMultiplier": {$paymentAmountMultiplier},
+                "firstName": "{$firstName}",
+                "lastName": "{$lastName}",
+                "phoneNumber": "{$phoneNumber}",
+                "fspName": "{$fspName}",
+                "whatsappPhoneNumber": "{$whatsappPhoneNumber}",
+                "addressStreet": "{$addressStreet}",
+                "addressHouseNumber": {$addressHouseNumber},
+                "addressHouseNumberAddition": "{$addressHouseNumberAddition}",
+                "addressPostalCode": "{$addressPostalCode}",
+                "addressCity": "{$addressCity}",
+                "referenceId": "{$referenceId}"
+            }
+        ]
+
+        ```
+
+      - Execute Formula Script, to save the response body to the `Contact` record:
+
+      ```
+      $response = $_lastHttpResponseBody;
+      $countimported = json\retrieve($response, 'aggregateImportResult.countImported');
+      ifThen($countimported == 1, importdatetime121=datetime\now());
+      ifThen($countimported == 1, status121='imported');
+      ```
+
+      Please note that `importdatetime121` and `status121` should be fields in Contact (or the entity you are using for registrations)
+
+    - Create an end event and draw arrows
+
+## Create a flowchart for doing payments in 121
+
+- Create a [report](https://yourespourl.org/#Report), with all transfers that due `today` or `in the past` and have status `approved`
+- Create a [new flowchart](https://yourespourl.org/#BpmnFlowchart/create), with following attributes
+  - name: 121 - do payment
+  - Target Entity Type: Transfer
+  - Then for the flowchart itself:
+    - Create a `Timer Start Event`, for which you select the report created earlier as the `Target Report` and the set the scheduling on `0 9 * * *` (09:00 every morning)
+    - Create an action with name `Transfer money in 121`, and following actions:
+      - Execute Formula Script: `$token = record\attribute("GlobalVariable", "IdOf121CookieRecord", "value")` (this retrieves the token to authenticate the espo@system.org account)
+      - Send HTTP Request
+        - `Request Type`: POST
+        - `URL`: https://staging.121.global/api/programs/3/payments (change the 3 for the correct program of 121)
+        - `Headers`: Cookie:access_token_general={$$token}
+        - `Content Type`: application/json
+        - `Payload` (this depends on the 121 program configuration):
+        ```json
+        {
+        "payment": {$paymentNumber},
+        "amount": {$transferAmount},
+        "referenceIds": {
+            "referenceIds": [
+            "{$contactId}"
+            ]
+        }
+        ```
+        If your using a different entity for registration data, make sure to replace `contactId`
+      - Execute Formula Script, to save the response body to the `Transfer` record:
+      ```
+      $response = $_lastHttpResponseBody;
+      $countimported = $response
+      ifThen($countimported == 1, transfer121=datetime\now());
+      ifThenElse($countimported == 1, status121='pending', status121='failed');
+      ```
+    - Create an end event and draw arrows
+
+## Create a flowchart for showing 121 transfer status in espocrm
+
+- Create a [report](https://yourespourl.org/#Report), with all transfers that have `pending` status
+- Create a [new flowchart](https://yourespourl.org/#BpmnFlowchart/create), with following attributes
+  - name: 121 - Get transfer status
+  - Target Entity Type: Transfer
+  - Then for the flowchart itself:
+    - Create a `Timer Start Event`, for which you select the report created earlier as the `Target Report` and the set the scheduling on `*\30 * * * *` (every 30 minutes)
+    - Create an action with name `Update transfer status`, and following actions:
+      - Execute Formula Script: `$token = record\attribute("GlobalVariable", "IdOf121CookieRecord", "value")` (this retrieves the token to authenticate the espo@system.org account)
+      - Send HTTP Request
+        - `Request Type`: GET
+        - `URL`: https://staging.121.global/api/programs/3/payments/transactions?minPayment={$paymentNumber}&referenceId={$contactId} (change the 3 for the correct program of 121)
+        - `Headers`: Cookie:access_token_general={$$token}
+        - `Content Type`: application/json
+        - `Payload`: can be empty
+      - Execute Formula Script, to save the response body to the `Transfer` record:
+      ```
+      $response = $_lastHttpResponseBody;
+      $status = json\retrieve($response, '0.status');
+      ifThenElse($status == 'success', status='success', status121='failed');
+      ```
+    - Create an end event and draw arrows
+
+## Create a flowchart for retrying failed transfers in 121
+
+- Manually set failed transfers to status: `retry`
+- Create a [report](https://yourespourl.org/#Report), with all transfers that with status `retry`
+- Create a [new flowchart](https://yourespourl.org/#BpmnFlowchart/create), with following attributes
+  - name: 121 - retry payments
+  - Target Entity Type: Transfer
+  - Then for the flowchart itself:
+    - Create a `Timer Start Event`, for which you select the report created earlier as the `Target Report` and the set the scheduling on `*\5 * * * *` (09:00 every morning)
+    - Create an action with name `Retry transfer in 121`, and following actions:
+      - Execute Formula Script: `$token = record\attribute("GlobalVariable", "IdOf121CookieRecord", "value")` (this retrieves the token to authenticate the espo@system.org account)
+      - Send HTTP Request
+        - `Request Type`: PATCH
+        - `URL`: https://staging.121.global/api/programs/3/payments (change the 3 for the correct program of 121)
+        - `Headers`: Cookie:access_token_general={$$token}
+        - `Content Type`: application/json
+        - `Payload` (this depends on the 121 program configuration):
+        ```json
+        {
+        "payment": {$paymentNumber},
+        "referenceIds": {
+            "referenceIds": [
+            "{$contactId}"
+            ]
+        }
+        ```
+        If your using a different entity for registration data, make sure to replace `contactId`
+      - Execute Formula Script, to save the response body to the `Transfer` record:
+      ```
+      $response = $_lastHttpResponseBody;
+      $countimported = $response
+      ifThen($countimported == 1, transfer121=datetime\now());
+      ifThenElse($countimported == 1, status121='pending', status121='failed');
+      ```
+    - Create an end event and draw arrows
