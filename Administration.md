@@ -1,0 +1,107 @@
+# Setting binary logs expiry policy
+The default retention rate of mysql binary logs is 30 days, which can result in large files. Therefore it is good practice to change this value.
+
+Assuming the docker containers are running:
+
+First check the current disk usage by running command
+```
+df -h
+```
+
+
+To change the binlog file, you will need to get the MySQL root password first from the dockercompose file:
+```
+cat /var/www/espocrm/docker-compose.yml
+```
+Then copy the root mysql password to be found as `MYSQL_ROOT_PASSWORD`
+
+Next, go into the docker container of the mysql and execute bash:
+```
+sudo docker exec -ti espocrm-mysql /bin/bash
+```
+Then, execute as root:
+```
+mysql -u root -p
+```
+
+Fill in the root mysql password you copied in the first step, then:
+```
+SET PERSIST binlog_expire_logs_seconds=864000;
+```
+This will set the expiry date to 10 days: 10 days * 24 hours * 60 minutes * 60 seconds = 864000 seconds
+
+
+If you want to save more space, and you are running a daily backup of the entire virtual machine (including the SQL) in Azure, then you can set the expiry date to 3 days: 3 days * 24 hours * 60 minutes * 60 seconds = 259200 seconds
+```
+SET PERSIST binlog_expire_logs_seconds=259200;
+```
+
+If you want to free up space you can purge old binlog files, by logging in to the mysql server
+
+```
+PURGE BINARY LOGS BEFORE '2023-01-01 00:00:00';
+```
+
+Exit the root of MySQL:
+```
+exit
+```
+
+You can always check how much space the bin logs are taking by going to:
+```
+cd /var/www/espocrm/data/mysql/data/ 
+```
+
+Then check the files in the folder and their size by doing:
+```
+ls -lh
+```
+## Preallocate disk space
+As a contingency measure, it is adviced to preallocate disk space by creating a mock file with a certain size. The goal of this file is to have something you can delete once the drive is full. If not, you might need to manually delete the binlogs before you can restart the mysql container (you cannot start the container if there is not disk space to write to).
+You can create this 500MB mock file by executing the following command in your home folder:
+```
+fallocate -l 500M testfile.img
+```
+Then, if needed, you can delete this file by
+```
+rm testfile.img
+```
+
+# disable binlogs through docker compose file.
+You can also disable the binary logging for the mysql container all together, please make sure you understand the risks.
+
+If you want to disable binary logging, please change your docker-compose file `/var/www/espocrm/docker-compose.yml` accordingly under the command section like below.
+
+```yml
+  espocrm-mysql:
+    image: mysql:8
+    container_name: espocrm-mysql
+    command:
+      - '--default-authentication-plugin=mysql_native_password'
+      - '--disable-log-bin'
+      - '--skip-log-bin'
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: mysqlRootPassword
+      MYSQL_DATABASE: espocrm
+      MYSQL_USER: espocrm
+      MYSQL_PASSWORD: mysqlPassword
+    volumes:
+      - ./data/mysql/data:/var/lib/mysql
+    networks:
+      - internal
+```
+
+Then recreate the containers by running `sudo docker-compose up -d` in `/var/www/espocrm/`.
+
+Then test if if worked by executing `show variables like 'log_bin';` in the sql server.
+Output should look like this:
+```
+mysql> show variables like 'log_bin';
++---------------+-------+
+| Variable_name | Value |
++---------------+-------+
+| log_bin       | OFF   |
++---------------+-------+
+1 row in set (0.11 sec)
+```
