@@ -6,7 +6,7 @@ Here will be described how to integrate EspoCRM with various tools.
 * RedRose
 * Twilio
 
-# Integrate espoCRM with 121
+# 121
 
 This article explains how to integrate espoCRM with 121. In this example we are using the APIs of the [121 staging server](https://staging.121.global/). For espoCRM we will use placeholder url `https://yourespourl.org`, so make sure to replace this when copying urls
 
