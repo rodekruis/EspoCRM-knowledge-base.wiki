@@ -105,3 +105,16 @@ mysql> show variables like 'log_bin';
 +---------------+-------+
 1 row in set (0.11 sec)
 ```
+
+# Setting the GET api limit
+The default api limit is 200 records, and the api does not support pagination. This is changend in the config.php file.
+
+Go to your home espo folder (for dockerised installations its `/var/www/espocrm/data/espocrm`)
+
+Go to the `config` filder
+
+Then: `sudo nano config.php` (or any other type of editor)
+
+Find `recordListMaxSizeLimit` and change the number to the desired numer
+
+Close and save.
