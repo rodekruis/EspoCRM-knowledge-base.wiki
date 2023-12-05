@@ -1,4 +1,4 @@
-Here will be described how to integrate EspoCRM with various tools.
+You can find documentation and step-by-step guide on how to integrate EspoCRM with the following tools:
 
 * Kobo
 * Power Query (Excel & Power BI)
