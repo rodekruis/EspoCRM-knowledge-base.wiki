@@ -136,3 +136,30 @@ Daily logs can be accessed via the following steps:
 7. Use `ls` to see the list of available logs
 8. Open specific log (for example 'espo-2022-12-15.log') by following command: 
 `cat espo-2022-12-15.log`
+
+
+# Setting up backup schedule for VM
+
+## Preparation
+- Create a VM in Azure
+
+## Setup back up configuration
+- Navigate to the VM in Azure Portal
+- In the left menu navigate to "Backup"
+
+![Screenshot](media/azureBackup1.JPG)
+
+- First select a Recovery Services Vault. Note that you do not always have to create a new vault. Look in the dropdown list if
+  there is a vault in which you could store the backups. If not, select "Create new"
+- If "Create new" give your vault a sensible name and select the Resource Group the VM is also stored in
+- Choice a Policy sub type
+     - Trusted Azure VM's cannot be backed up using the Standard Policy sub type
+-  Decide how often you want to make a backup. If this does not correspond to the described Policy Details (below on page) then create a new policy.
+     - Give your new policy a sensible name
+     - Define the interval at which backups should be created
+     - "Retain instant recovery snapshot(s) for" can be left to 7 days
+     - "Retention of daily backup point For" can be left to 30 days
+     - The rest can be left blank
+-  Review the Policy Details
+-  If everything looks okay then finalize with "Enable backup"
+-  This will immediately deploy the new resources and start making an initial backup
