@@ -4,7 +4,8 @@ You can find documentation and step-by-step guide on how to integrate EspoCRM wi
 * Power Query (Excel & Power BI)
 * [121](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#121)
 * RedRose
-* Twilio
+* Twilio Messaging
+* [Twilio Flex (DEH)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-flex-deh)
 
 # 121
 
@@ -272,3 +273,36 @@ This article explains how to integrate espoCRM with 121. In this example we are 
       ifThenElse($countimported == 1, status121='pending', status121='failed');
       ```
     - Create an end event and draw arrows
+
+# Twilio Flex (DEH)
+
+The Digital Engagement Hub is developing a product which is a standardised engagement platform for use across all Red Cross National Societies. This is a product for deploying digital services worldwide and leverages Twilio's communication capabilities mainly via [Twilio Flex](https://www.twilio.com/en-us/flex) with EspoCRM as an underlying data store and agent interface. This is not to be confused with Twilio Messaging which is another product of Twilio and can also be integrated with EspoCRM.
+
+The product comprises two main tangible components:
+
+- A Twilio Flex instance providing agents with functionality for receiving calls, SMS, Facebook Messenger, and WhatsApp via their device. (Viber, Telegram, Google Chat, Webchat are also technically possible but currently not in scope)
+- An EspoCRM instance (embedded into an iframe in Twilio Flex) allowing agents to retrieve and store relevant information relating to a person affected (PA) such as personal details, case information, interactions, etc.
+
+## Glossary
+
+| Terminology          | Definition                                                                                              |
+|----------------------|---------------------------------------------------------------------------------------------------------|
+| Red Cross (RC)       | A worldwide neutral charity aimed at humanitarian aid                                                   |
+| Caucasus             | Transcontinental region comprising mainly of Armenia, Azerbaijan, Georgia, and parts of Southern Russia |
+| EspoCRM              | An open source CRM solution                                                                             |
+| Twilio Flex          | Cloud-based contact center solution provided by Twilio                                                  |
+| Person Affected (PA) | Person in need of assistance from the Red Cross                                                         |
+| Case                 | A request, pertaining to a PA, which relates to a particular service that the Red Cross can assist with |
+| Interaction          | Details contact between a PA & a Red Cross agent. This may be a call, SMS, WhatsApp, etc.               |
+
+## Deployment
+
+See the [Deployment](https://github.com/rodekruis/RED-X-DEH/blob/main/docs/deployment/README.md) documentation.
+
+## Operation
+
+See the [Architecture](https://github.com/rodekruis/RED-X-DEH/blob/main/docs/operation/architecture.md) documentation for an understanding of the product's components.
+
+See the [Troubleshooting](https://github.com/rodekruis/RED-X-DEH/blob/main/docs/operation/troubleshooting.md) guide for known issues and common problems.
+
+If you want to adjust the Worker Skills configuration please see this [guide](https://github.com/rodekruis/RED-X-DEH/blob/main/docs/operation/worker-skills-structure.md)
