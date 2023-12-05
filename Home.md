@@ -1,4 +1,5 @@
 Welcome to the EspoCRM knowledge base wiki! This wiki is meant to gather all the knowledge, documentation and best practices around the usage of EspoCRM by humanitarians. 
+The general documentation on EspoCRM can be found [here](https://docs.espocrm.com/).
 
 
 ## What is a CRM?
