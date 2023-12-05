@@ -67,7 +67,7 @@ Then, if needed, you can delete this file by
 rm testfile.img
 ```
 
-# disable binlogs through docker compose file.
+# Disable binlogs through docker compose file.
 You can also disable the binary logging for the mysql container all together, please make sure you understand the risks.
 
 If you want to disable binary logging, please change your docker-compose file `/var/www/espocrm/docker-compose.yml` accordingly under the command section like below.
