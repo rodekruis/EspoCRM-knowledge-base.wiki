@@ -1,4 +1,4 @@
-You can find here information on how to:
+On this page you can find here information on how to:
 * [Setting binary logs expiry policy](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-binary-logs-expiry-policy)
 * [Disable binlogs through docker compose file](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#disable-binlogs-through-docker-compose-file)
 * [Setting the GET api limit](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-the-get-api-limit)
