@@ -1,6 +1,17 @@
 You can find documentation and step-by-step guide on how to customize EspoCRM.
 
-# Duplicate checking for custom fields.
+* [Make custom entities and fields "non-deletable"]()
+* [Duplicate checking for custom fields]()
+* [Create global filters for all users]()
+
+# Make custom entities and fields "non-deletable"
+
+- to make an Entity non-deletable set `"isCustom": false` in 
+`custom/Espo/Custom/Resources/metadata/scopes/<MyEntity>.json`
+- to make a Field non-deletable set `"isCustom": false` under `fields/<MyField>` in
+`custom/Espo/Custom/Resources/metadata/entityDefs/<MyEntity>.json`
+
+# Duplicate checking for custom fields
 EspoCRM v7 and up
 
 To enable duplication check for custom fields, there are a few steps to take:
