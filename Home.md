@@ -55,7 +55,7 @@ Comparison with other providers
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/81edc258-bc5d-4733-8c40-5e4e18cadb1d)
 
 ### Fields/Properties of entities
-![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/b99a84bf-8470-4f5b-aeb0-790af6d7893d)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/38fc65f1-e7f4-4c4b-afea-e5c48efb7fc9)
 ### Settings and configurations
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/9d5221c3-910d-4c7c-b3a3-4d756746d16b)
 ### User settings
