@@ -65,6 +65,61 @@ See [KoboConnect docs](https://github.com/rodekruis/kobo-connect#espocrm).
     - Custom HTTP Headers: X-Api-Key - copy & paste the api key from the api user in EspoCRM
 - Test and debug
 
+# Integrate EspoCRM with PowerBI via API
+
+This article explains how to integrate Espo CRM with Power BI. The steps are the same to integrate Espo with Excel (through Power Query)
+
+Preparations in Espo:
+1. Create an API user and role
+
+Preparations in PowerBI:
+1. Select get data, and then select web. Select Advanced.
+2. Enter in the URL section: name of the Espo instance/api/v1/name of the entity 
+3. In the HTTP request header, add “X-API-Key” and add your api key
+4. Make sure to select connecting Anonymous in the "Access Web content" pop-up
+5. Repeat that for all entities that you would like to add to PBI 
+
+![image](https://github.com/rodekruis/cash-information-management/blob/main/docs/administration/img/PBI_Espo_API.png)
+
+
+Tips
+
+1. If you want to only export specific fields, add “?select=[field1,field2] after entity (f.e. name of the Espo instance/api/v1/name of the entity?select=[field1,field2])
+2. Providing an API key makes PBI store it and it’s visible in an advanced editor, which can cause security risks. An option is to store the key in a text file on SharePoint in a password-protected folder. This is how it can look like from the Advanced Editor
+   ```
+   Source = Json.Document(Web.Contents(URL, [Headers=[#"Content-Type" = "application/json",
+        #"X-Api-Key" = List.First(Table.ToList(Table.FromColumns({Lines.FromBinary(Web.Contents(
+            "https://rodekruis.sharepoint.com/sites/team-XXXX/key.txt"),
+            null, null, 1252)})))], RelativePath=path])),
+   ```
+3. Espo API has a limit of 200 results. The document has to change it is [here](https://github.com/rodekruis/cash-information-management/blob/main/docs/administration/APIlimit.md)
+4. Instead of changing the limit, you can also apply pagination within PowerBI to make sure all records in Espo are loaded into the dashboard. To do so, you will need two Powerbi queries for each entity that you want to load.
+  - The first query defines a function that will be used to load 1000 records from the entity in Espo:
+    ```
+      (offset) =>
+      let
+          URL = "<base_url>",
+          path = "api/v1/<entity>?maxSize=1000&offset=" & Number.ToText(offset),
+          Source = Json.Document(Web.Contents(URL, [Headers=[#"Content-Type" = "application/json", #"X-Api-Key" = <api_key>], RelativePath=path])),
+          #"Converted to table" = Table.FromRecords({Source})
+      in
+          #"Converted to table"
+    ```
+   
+  - The second query will keep on calling this function until all records of the entity in Espo have been loaded. To be able to call upon above function, we should name the query. Assuming we call the first query getRecords, the second query would look like:
+    ```
+      let          
+          Source = List.Generate( 
+                      ()  =>  [ offset = 1000, records = getRecords( 0 ) ], 
+                      each not ( Table.RowCount([records]) = 1 ),
+                      each [offset = [offset] + 1000 , records = getRecords( [offset] ) ],
+                      each [records]
+          ),
+          #"Converted to Table" = Table.FromList(Source, Splitter.SplitByNothing(), null, null, ExtraValues.Error)
+      in
+          #"Converted to Table"
+    ```
+
 # 121
 
 This article explains how to integrate espoCRM with 121. In this example we are using the APIs of the [121 staging server](https://staging.121.global/). For espoCRM we will use placeholder url `https://yourespourl.org`, so make sure to replace this when copying urls
