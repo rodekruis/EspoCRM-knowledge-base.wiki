@@ -176,7 +176,7 @@ How to configure automated Linux security updates in a VM hosting EspoCRM.
 - [OPTION 2] If you want to customize the Maintenance Configuration (e.g. install security updates every week): from the [Update Management Center](https://portal.azure.com/#view/Microsoft_Azure_Automation/UpdateCenterMenuBlade/~/overview) select `Maintenance Configurations` > `+ Create` > customize it. Then add your VM to your Maintenance Configuration as in option 1.
 
 # Renew SSL Certificate with Docker containers configuration
-The renewal of the certificate has to be done from the certbot docker container. For a video on how to do this you can watch the recording of a renewal for certificates for dchtest.510.global (development environment) [here](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?guestaccesstoken=DUELgQd%2BoR8DMcb1SquYSMaUbdzO22RPn1%2FkKVb3GrE%3D&docid=2_012df2ebf0a1c4ac19039b94b0415b122&rev=1&e=NKyVUI)
+The renewal of the certificate has to be done from the certbot docker container.
 
 It's recommended to do a dry-run first to see if it is well configurated with the following command:
 
@@ -186,7 +186,7 @@ If the dry run success, the following command can be executed:
 
 `sudo docker exec -it espocrm-certbot certbot renew`
 
-### ACME challenge error when renewing the certificate
+## ACME challenge error when renewing the certificate
 
 This is caused because letsencrypt doesn't have access to the acme-challenge folder through port 443 (HTTPS), only through port 80 (HTTP). To solve it we've to edit the following file:
 
