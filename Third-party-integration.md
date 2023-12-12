@@ -1,6 +1,6 @@
 You can find documentation and step-by-step guide on how to integrate EspoCRM with the following tools:
 
-* Kobo
+* [Kobo](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#integrate-espocrm-with-kobo)
 * Power Query (Excel & Power BI)
 * [121](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#121)
 * RedRose
