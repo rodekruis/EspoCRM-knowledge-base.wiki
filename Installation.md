@@ -34,3 +34,22 @@ bash install.sh -y
   `sudo apt remove apache2`
 - Reboot the docker containers:
   `sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart`
+
+# Dump database from the MySQL container
+
+
+To get a dump of the database, you will need to get the MySQL root password first from the dockercompose file:
+```
+cat /var/www/espocrm/docker-compose.yml
+```
+Then copy the root mysql password to be found as `MYSQL_ROOT_PASSWORD`
+
+Good practice is to create a dir to store the backups:
+```
+mkdir ~/backups
+```
+
+Next, go into the docker container of the mysql and execute bash replacing <PASSWORD> by the password and <DATE> by the date:
+```
+sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWORD> espocrm > ~/backups/mysqldump_<DATE>.sql
+```
