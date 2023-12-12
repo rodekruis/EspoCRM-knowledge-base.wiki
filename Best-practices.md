@@ -1,12 +1,11 @@
 If you do espoCRM configuration, try to stick to these best practices:
 
 # Naming conventions
-    * for names of entities, fields, options: alsways use lowerCamelCase without `_`
-    * when having multiple fields (or entities) in the same category put that in the start of the field/entity name, e.g. `financeIncome`, `financeRent`, etc.
-    * naming ENTITIES: singular
-    * naming LABELS: all first letter capital
-    * Naming convention records: (related)entity - UUID or (related)entity - datetime(now)
-    * Avoid naming ENTITIES as following to avoid possible conflicts: `Match`
+* for names of entities, fields, options: alsways use lowerCamelCase without `_`
+* when having multiple fields (or entities) in the same category put that in the start of the field/entity name, e.g. `financeIncome`, `financeRent`, 
+* naming ENTITIES: singular
+* naming LABELS: all first letter capital
+* Naming convention records: (related)entity - UUID or (related)entity - datetime(now)
 * Do not write whole questions in labels
 
 
@@ -20,6 +19,7 @@ If you do espoCRM configuration, try to stick to these best practices:
 
 # Entities
 * Not use default contact entity but create new one for more flexibility / has too prominent role in espo
+* Avoid naming ENTITIES as following to avoid possible conflicts: `Match`
 
 # Layout
 * Stick to either 1, 2 or 4 column layouts for detailed views
