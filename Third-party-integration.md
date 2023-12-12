@@ -387,6 +387,70 @@ This article explains how to integrate espoCRM with 121. In this example we are 
       ```
     - Create an end event and draw arrows
 
+# Twilio Messaging integration
+
+
+It is possible to send SMS and/or Whatsapp messages through Twilio Messaging from EspoCRM. We need:
+1. An active Twilio Account, with an active Messaging Service.
+2. The [EspoCRM Advanced Pack](https://www.espocrm.com/extensions/advanced-pack), to use flowcharts.
+3. A dedicated entity in EspoCRM, e.g. `Message`.
+4. [OPTIONAL] A dedicated webhook for status callbacks, e.g. an Azure Function.
+
+## Simple setup (without status callbacks)
+
+The `Message` entity needs to contain at least the following fields:
+* `text` (`text`)
+* `to` (`varchar`)
+* `twiliosid` (`varchar`)
+* `deliveryStatus` (`enum`), with values e.g. `sent`, `delivered`, `failed`
+
+First recover your Twilio Auth Token and Twilio Account SID (find it in Twilio > Account > API keys & tokens) and use them to generate an encoded authentication header, for example using [this website](https://www.blitter.se/utils/basic-authentication-header-generator/)
+```
+username: Twilio Account SID
+password: Twilio Auth Token
+```
+the header should look like
+```
+Authorization: Basic <encoded key>
+```
+
+The messages can then be sent via a dedicated Flowchart, which needs to contain at least:
+1. One `script task` that sets the variables `$auth`, containing the encoded authentication credentials, and the `$messagingservicesid`
+```
+$auth = 'Basic <encoded key>';
+$messagingservicesid = '<my twilio messaging sid>';
+```
+You can find `<my twilio messaging sid>` in Twilio > Messaging > Services.
+
+2. One `task` that first `Send HTTP Request` to the Twilio Messaging API then `Execute Formula Script` to save the twilio SID and update the delivery status
+```
+Request Type
+POST
+URL
+https://api.twilio.com/2010-04-01/Accounts/<my twilio account sid>/Messages.json
+Headers
+Authorization: {$$auth}
+Content Type
+application/x-www-form-urlencoded
+Payload
+{
+    "To": "{$to}",
+    "MessagingServiceSid": "{$$messagingservicesid}",
+    "Body": "{$text}"
+}
+```
+```
+Execute Formula Script
+$sid = json\retrieve($_lastHttpResponseBody, 'sid');
+twiliosid = $sid;
+deliveryStatus = 'sent';
+```
+![image](https://github.com/rodekruis/cash-information-management/assets/26323051/551897bc-5623-4c5f-8257-36b0548dbf2a)
+
+
+## Advanced setup (with status callbacks)
+TBI
+
 # Twilio Flex (DEH)
 
 The Digital Engagement Hub is developing a product which is a standardised engagement platform for use across all Red Cross National Societies. This is a product for deploying digital services worldwide and leverages Twilio's communication capabilities mainly via [Twilio Flex](https://www.twilio.com/en-us/flex) with EspoCRM as an underlying data store and agent interface. This is not to be confused with Twilio Messaging which is another product of Twilio and can also be integrated with EspoCRM.
