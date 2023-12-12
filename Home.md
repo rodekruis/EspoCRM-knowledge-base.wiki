@@ -52,15 +52,16 @@ Comparison with other providers
 
 ## EspoCRM interface
 ### Entities
-![image](https://github.com/rodekruis/CVAIM-remote-support/assets/62642010/4b3d67a7-4b5c-4ac8-98a4-270996e09e49)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/81edc258-bc5d-4733-8c40-5e4e18cadb1d)
+
 ### Fields/Properties of entities
-![image](https://github.com/rodekruis/CVAIM-remote-support/assets/62642010/2df0a89d-12fe-4ddb-831f-a2fa41080d17)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/b99a84bf-8470-4f5b-aeb0-790af6d7893d)
 ### Settings and configurations
-![image](https://github.com/rodekruis/CVAIM-remote-support/assets/62642010/b3e69eaa-dab7-40ff-b215-f3a7daa82bc3)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/9d5221c3-910d-4c7c-b3a3-4d756746d16b)
 ### User settings
-![image](https://github.com/rodekruis/CVAIM-remote-support/assets/62642010/c83b8435-fc82-4b93-b15f-e2c9723982d1)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/151fb417-65b3-4104-b8bc-23f71232a44b)
 ### Data modelling
-![image](https://github.com/rodekruis/CVAIM-remote-support/assets/62642010/cb3d7052-4456-4489-ae84-21e9564ff9a1)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/606b6922-aa64-4201-86b9-2c555ff9f8ba)
 
 # Data modelling
 
@@ -93,14 +94,14 @@ Comparison with other providers
 * Person Affected - Full name: text, Age: number, etc
 * Payment - Amount: number, Execution date: date, etc
 * Feedback message - Text: text, Phone number: number, etc
-![image](https://github.com/rodekruis/CVAIM-remote-support/assets/62642010/a9bbc65b-2ef7-45e7-a676-8b6af02ec5f1)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/f7d13824-3187-4398-a17b-9b4164acda7e)
 
 
 3. Identify relationships among entities
-![image](https://github.com/rodekruis/CVAIM-remote-support/assets/62642010/3556c786-3751-4fda-8f02-be7b656cc0d4)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/1da1ff6b-21b4-4752-b7d5-d3ef1c261514)
 
 4. Identify relationships among properties of entities
-![image](https://github.com/rodekruis/CVAIM-remote-support/assets/62642010/7e94ae3d-697a-4e01-976c-b96d7fe8e212)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/1e332d52-40b1-44f2-b101-ab14b3b25339)
 
 
 ## Relationships
