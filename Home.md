@@ -66,7 +66,7 @@ Comparison with other providers
 
 ## What is data modelling?
 
-* Data modeling is the process of **defining** and **representing** and **information system**, and how its parts connect with each other.
+* Data modeling is the process of **defining** and **representing** an **information system**, and how its parts connect with each other.
 * The goal is to **clarify** and **standardize** what **data** we collect, how we store it and what we can do with it.
 * Data can be modeled at various levels of abstraction, from high-level to very detailed.
 * Guiding principles, in order of importance:
