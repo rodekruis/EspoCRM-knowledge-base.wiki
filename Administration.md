@@ -174,3 +174,44 @@ How to configure automated Linux security updates in a VM hosting EspoCRM.
 - [OPTION 1] From the Maintenance Configuration [`security-updates-EspoCRM-VMs`](https://portal.azure.com/#@rodekruis.onmicrosoft.com/resource/subscriptions/b2d243bd-7fab-4a8a-8261-a725ee0e3b47/resourceGroups/510-espo-dev/providers/Microsoft.Maintenance/maintenanceConfigurations/security-updates-EspoCRM-VMs/overview), select `Machines` > `+ Add` > your VM > `Ok`.
 **Critical security updates will be installed on the last Sunday of every month, at midnight CET (UTC+01:00)**.
 - [OPTION 2] If you want to customize the Maintenance Configuration (e.g. install security updates every week): from the [Update Management Center](https://portal.azure.com/#view/Microsoft_Azure_Automation/UpdateCenterMenuBlade/~/overview) select `Maintenance Configurations` > `+ Create` > customize it. Then add your VM to your Maintenance Configuration as in option 1.
+
+# Renew SSL Certificate with Docker containers configuration
+The renewal of the certificate has to be done from the certbot docker container. For a video on how to do this you can watch the recording of a renewal for certificates for dchtest.510.global (development environment) [here](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?guestaccesstoken=DUELgQd%2BoR8DMcb1SquYSMaUbdzO22RPn1%2FkKVb3GrE%3D&docid=2_012df2ebf0a1c4ac19039b94b0415b122&rev=1&e=NKyVUI)
+
+It's recommended to do a dry-run first to see if it is well configurated with the following command:
+
+`sudo docker exec -it espocrm-certbot certbot renew --dry-run`
+
+If the dry run success, the following command can be executed:
+
+`sudo docker exec -it espocrm-certbot certbot renew`
+
+### ACME challenge error when renewing the certificate
+
+This is caused because letsencrypt doesn't have access to the acme-challenge folder through port 443 (HTTPS), only through port 80 (HTTP). To solve it we've to edit the following file:
+
+`/var/www/espocrm/data/nginx/conf.d/default.conf`
+
+In the server section listening on 443 we have to add the following lines (copied from the server section listening on 80):
+
+```
+     location /.well-known/acme-challenge/ {
+       root /var/www/certbot;
+   }
+```
+
+After that, reboot the nginx docker container:
+
+`sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart espocrm-nginx`
+
+If docker-compose is not found we should install it:
+
+`sudo apt install docker-compose`
+
+Then renew the certificate:
+
+`sudo docker exec -it espocrm-certbot certbot renew`
+
+And reboot the nginx server again:
+
+`sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart espocrm-nginx`
