@@ -147,8 +147,7 @@ Daily logs can be accessed via the following steps:
 - Navigate to the VM in Azure Portal
 - In the left menu navigate to "Backup"
 
-![Screenshot](media/azureBackup1.JPG)
-
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/fd6f0ef1-770d-4099-af95-1f2dae882861)
 - First select a Recovery Services Vault. Note that you do not always have to create a new vault. Look in the dropdown list if
   there is a vault in which you could store the backups. If not, select "Create new"
 - If "Create new" give your vault a sensible name and select the Resource Group the VM is also stored in
