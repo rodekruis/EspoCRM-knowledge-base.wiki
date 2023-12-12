@@ -1,3 +1,26 @@
+# Installation from script - SSL by letsencrypt
+
+Prerequisites:
+* Running Ubunty Server VM with:
+   * user name  
+   * password (or auth key)
+   * ip address
+   * Ports 22, 80 and 443 opened
+ * Domain with:
+   * Domain name with A-record pointing towards the IP of the VM
+   * Email
+
+Additional instructions:
+- [Installation by script in EspoCRM docs](https://docs.espocrm.com/administration/installation-by-script/)
+
+Steps:
+1. Open Windows PowerShell
+2. connect to the VM: `ssh [USER NAME]@[IP ADDRESS]`
+3. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
+4. `sudo bash install.sh -y --ssl --letsencrypt --domain=[DOMAIN NAME] --email=[EMAIL]` please substitute items with `[]`
+5. After the installation script is done, username and password will be printed in bash. 
+6. Login to the specific EspoCRM instance
+
 # Cloning a VM in Azure
 
 ## Preparation
