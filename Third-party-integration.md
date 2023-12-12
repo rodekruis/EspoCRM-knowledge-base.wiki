@@ -7,6 +7,64 @@ You can find documentation and step-by-step guide on how to integrate EspoCRM wi
 * Twilio Messaging
 * [Twilio Flex (DEH)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-flex-deh)
 
+# Integrate espoCRM with KoBo
+This article explains how to integrate espoCRM with kobotoolbox. In this example we are using the [IFRC server](https://kobonew.ifrc.org/). There are two options for doing this:
+1. [Make a direct connection between KoBo and espoCRM through the REST functionality of KoBo](#option-1-direct-connection-through-kobo-rest-service)
+2. [Use KoboConnect](#option-2-use-koboconnect)
+3. [DEPRECATED] [Use an Azure Logic App](#option-3-use-an-azure-logic-app)
+
+For option 1 you don't need additional resources, but it has the following drawbacks:
+- There is no support for images or other attachments
+- It can take a lot of time to configure in the xlsform
+- Debugging can be difficult and time consuming
+
+Option 2 only requires some extra configuration of the Kobo REST Service. 
+
+Option 3 requires some basic knowledge of python and Azure and costs money (although it is inexpensive). 
+
+All options are explained below, but first universal preparation steps are listed:
+
+## Preparation
+- Create all the fields in EspoCRM that you will need
+- Create the corresponding layout(s)
+- Create an API user in EspoCRM with a corresponding role
+
+## Option 1: Direct connection through KoBo REST service
+Below is a very short list of steps, this will be improved in the future
+- Create your form in your preferred way
+- Download the xlsform
+- Create hidden fields with the "name" corresponding to the fieldnames in espoCRM
+- Use calculations to "map" the answers to the questions of the survey, for example:
+- Upload the updated xlsForm in KoBo
+- Go to your form, click on settings and then REST Services
+- Fill in the following things
+    - endpoint: this is the API endpoint for the entity that you want to make an entity for
+    - Select fields subset: type all the fields you want to push to espoCRM (tip: you can paste a comma separated list)
+    - Custom HTTP Headers: X-Api-Key - copy & paste the api key from the api user in EspoCRM
+- Test and debug
+
+## Option 2: use KoboConnect
+See [KoboConnect docs](https://github.com/rodekruis/kobo-connect#espocrm).
+
+## Option 3: use an Azure Logic App
+
+**This option is DEPRECATED in favor of KoboConnect**, due to ongoing issues with docker containers.
+
+- Clone [this repository](https://github.com/rodekruis/kobo2espo)
+- Create the mapping of fields from KoBo to EspoCRM: .csv uder `data/`, [example](https://github.com/rodekruis/kobo2espo/blob/main/data/koboespomapping.csv) here
+- Add all necessary credentials: create a file called `.env` under `credentials/`, [example](https://github.com/rodekruis/kobo2espo/blob/main/credentials/example.env) here, and fill out neccesary information:
+    - TOKEN, your kobo api token, as retrieved [here](https://kobonew.ifrc.org/token/?format=json), if logged into KoBo
+    - ASSET, the asset id of your form, can be extracted from the url. Go to kobo, click on the form, the ASSET is in the url: https://kobonew.ifrc.org/#/forms/`ASSET`/landing
+    - ESPOURL, the url of your EspoCRM instance (make sure not to include a trailing `/`)
+    - ESPOAPIKEY = the API key can be copied from the API User in EspoCRM
+    - ESPOENTITY = The name of the entity that you want to push your information to
+- Configure the Logic App as explained [here](logicappgeneral.md)
+- Go to your form in kobo, click on settings and then REST Services
+- Fill in the following things
+    - endpoint: copy and paste the generated endpoint in the logic app workflow after you save the workflow
+    - Custom HTTP Headers: X-Api-Key - copy & paste the api key from the api user in EspoCRM
+- Test and debug
+
 # 121
 
 This article explains how to integrate espoCRM with 121. In this example we are using the APIs of the [121 staging server](https://staging.121.global/). For espoCRM we will use placeholder url `https://yourespourl.org`, so make sure to replace this when copying urls
