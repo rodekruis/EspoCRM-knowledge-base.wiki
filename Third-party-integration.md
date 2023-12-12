@@ -79,7 +79,7 @@ Preparations in PowerBI:
 4. Make sure to select connecting Anonymous in the "Access Web content" pop-up
 5. Repeat that for all entities that you would like to add to PBI 
 
-![image](https://github.com/rodekruis/cash-information-management/blob/main/docs/administration/img/PBI_Espo_API.png)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/e4d2abe2-f416-422d-8789-bf662313ca27)
 
 
 Tips
@@ -445,7 +445,7 @@ $sid = json\retrieve($_lastHttpResponseBody, 'sid');
 twiliosid = $sid;
 deliveryStatus = 'sent';
 ```
-![image](https://github.com/rodekruis/cash-information-management/assets/26323051/551897bc-5623-4c5f-8257-36b0548dbf2a)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/ed3584dc-be20-4cca-bfa8-93e2fecd967d)
 
 
 ## Advanced setup (with status callbacks)
