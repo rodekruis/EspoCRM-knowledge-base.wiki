@@ -76,3 +76,4 @@ Next, go into the docker container of the mysql and execute bash replacing <PASS
 ```
 sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWORD> espocrm > ~/backups/mysqldump_<DATE>.sql
 ```
+# Security
