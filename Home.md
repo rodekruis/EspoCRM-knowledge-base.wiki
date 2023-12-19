@@ -123,7 +123,7 @@ You need to check with your IT department what email account you can use for Esp
 
 To setup SMTP, do the following:
 * Go to Administration > Outbound Emails.
-* Enter your SMTP Host name, in SMTP security field select TLS for a secure connection. A proper SMTP Port will be set automatically.
+* Enter your SMTP Host name in SMTP security field select TLS for a secure connection. A proper SMTP Port will be set automatically.
 * Enter the password.
 * Click on Send Test Email to check whether everything was specified correctly. 
 
