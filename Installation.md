@@ -78,6 +78,21 @@ sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWO
 ```
 # Security
 
+## Limit ports to 80 and 443
+
+1. Go to the VM in Azure
+2. Go to the Networking tab
+3. Click 'create port rule' with settings: 
+   * Source: IP Addresses: Any
+   * Source port ranges: *
+   * Destination: Any
+   * Destination port ranges: 80
+   * Protocol: Any
+   * Action: Allow
+   * Priority: 310
+   * Description (optional): http
+4. Do the same for port 443 (https)
+
 ## Setup Access to VM with Jumpbox
 
 A jumpbox for a Virtual Machine is a secure gateway server that provides controlled access to other VMs within a network, often used for administrative tasks and enhanced security.
