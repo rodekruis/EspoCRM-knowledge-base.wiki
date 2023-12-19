@@ -43,9 +43,9 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 10. Review + Create
 11. Besides the VM, 5 other resources will also be created. Their names all start with the VM name. They support the VM functions such as disk, IP address, basic network security.
 
-# Installation from script - SSL by letsencrypt
+# Installation of EspoCRM from script 
 
-Prerequisites:
+### Prerequisites:
 * Running Ubunty Server VM with:
    * user name  
    * password (or auth key)
@@ -55,16 +55,20 @@ Prerequisites:
    * Domain name with A-record pointing towards the IP of the VM
    * Email
 
+### Steps: 
+1. Access the VM from a local machine (`ssh [USER NAME]@[IP ADDRESS]`)
+2. There are [three ways](https://docs.espocrm.com/administration/installation-by-script/) to install EspCRM. The preferred way is to install with SSL/TLS certificate. Run the following commands:
+   1. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
+   2. `sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS]`
+3. When the installation is completed, it will list important details of the Espo instance: (note these down in a password manager)
+   - Public domain IP address/ URL of Espo instance
+   - Admin username, password of Espo instance
+4. Login to the specific EspoCRM instance
+
+
 Additional instructions:
 - [Installation by script in EspoCRM docs](https://docs.espocrm.com/administration/installation-by-script/)
 
-## Steps:
-1. Open Windows PowerShell
-2. connect to the VM: `ssh [USER NAME]@[IP ADDRESS]`
-3. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
-4. `sudo bash install.sh -y --ssl --letsencrypt --domain=[DOMAIN NAME] --email=[EMAIL]` please substitute items with `[]`
-5. After the installation script is done, username and password will be printed in bash. 
-6. Login to the specific EspoCRM instance
 
 # Security
 
