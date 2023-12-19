@@ -125,6 +125,7 @@ To setup SMTP, do the following:
 Go to Administration > Outbound Emails.
 Enter your SMTP Host name, in SMTP security field select TLS for a secure connection. A proper SMTP Port will be set automatically.
 Enter the password.
-Click on Send Test Email to check whether everything was specified correctly. If the connection is successful, you will receive test email on the specified email address.
+Click on Send Test Email to check whether everything was specified correctly. 
+If the connection is successful, you will receive test email on the specified email address.
  
  
