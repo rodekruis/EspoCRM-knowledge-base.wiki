@@ -4,7 +4,7 @@ You can find documentation and step-by-step guide on how to integrate EspoCRM wi
 * [Power Query (Excel & Power BI)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#integrate-espocrm-with-powerbi-via-api)
 * [121](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#121)
 * RedRose
-* [Email sending]()
+* [Email sending](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#sending-email-messages)
 * [Twilio Messaging](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-messaging-integration)
 * [Twilio Flex (DEH)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-flex-deh)
 
