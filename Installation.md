@@ -13,7 +13,7 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 3. Give the following settings for the **Basics** page
    - Subscription: your subscription
    - Resource Group: your preferred RG under the selected subscription where the VM will be created within
-   - Give it a descriptive name. An example for DEH: 'deh-espocrm-<country>-<environment>'
+   - Give it a descriptive name. An example for DEH: `deh-espocrm-[country]-[environment]`
    - Region should be '(Europe) West Europe', unless there are specific data requirements. Warning: related resources to this VM configured with other regions could lead to conflicts.
    - Availability options: Availability zone
    - Availability zone: Zones 1
