@@ -92,7 +92,7 @@ Assumptions:
 3. Select the 'inbound port rule' with name 'SSH'
 4. Change the following settings: 
    * Source: IP Addresses
-   * Source IP addresses/CIDR ranges: <your jumpbox IP address>
+   * Source IP addresses/CIDR ranges: JUMP_IP_ADDRESS
    * Source port ranges: *
    * Destination: Any
    * Service: SSH
