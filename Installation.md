@@ -1,13 +1,14 @@
 # Install a Virtual Machine for EspoCRM in Azure 
 
+## Intention
 This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) in Azure. There are other ways to host EspoCRM as well but these are not supported in these docs. These docs are loosely inspired by this [tutorial](https://rodekruis.sharepoint.com/sites/510-Team/Gedeelde%20%20documenten/Forms/AllItems.aspx?id=%2Fsites%2F510%2DTeam%2FGedeelde%20%20documenten%2F%5BPRJ%5D%20Cash%20Thematic%20Area%2FEspoCRM%20Standardized%20documents%2FCreate%20an%20ESPO%20instance%20in%20Microsoft%20Azure%2Epdf&parent=%2Fsites%2F510%2DTeam%2FGedeelde%20%20documenten%2F%5BPRJ%5D%20Cash%20Thematic%20Area%2FEspoCRM%20Standardized%20documents&p=true&ga=1)
 
-Glossary: 
+## Glossary: 
 * **Resource Group**: A resource group is a container that stores related resources for an Azure solution. In our case, one of our resources would be a virtual machine for EspoCRM. The resources in the resource group can be managed as a group. Generally, add resources that are part of the same project, share the same lifecycle to the same resource group so you can easily deploy, update, and delete them as a group
 * **Virtual Machine**: A Virtual Machine is a compute resource that uses software instead of a physical computer to run programs and deploy apps. EspoCRM can be installed on local computer or laptop. However, we want to ensure that EspoCRM is running non stop. This means your computer would then need to ‘act’ like a server, meaning it should run all the time. This is sometimes not possible if your laptop is out of power, or has an issue. Therefore, it is recommended to install EspoCRM on a cloud based server.
 
 
-Steps to create VM specific for hosting EspoCRM:
+## Steps to create VM specific for hosting EspoCRM:
 1. Go to the Azure Resource Group where you want to create the VM
 2. Create a new resource called 'virtual machine'
 3. Give the following settings for the **Basics** page
@@ -58,13 +59,59 @@ Prerequisites:
 Additional instructions:
 - [Installation by script in EspoCRM docs](https://docs.espocrm.com/administration/installation-by-script/)
 
-Steps:
+## Steps:
 1. Open Windows PowerShell
 2. connect to the VM: `ssh [USER NAME]@[IP ADDRESS]`
 3. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
 4. `sudo bash install.sh -y --ssl --letsencrypt --domain=[DOMAIN NAME] --email=[EMAIL]` please substitute items with `[]`
 5. After the installation script is done, username and password will be printed in bash. 
 6. Login to the specific EspoCRM instance
+
+# Security
+
+## Limit ports to 80 and 443
+
+1. Go to the VM in Azure
+2. Go to the Networking tab
+3. Click 'create port rule' with settings: 
+   * Source: IP Addresses: Any
+   * Source port ranges: *
+   * Destination: Any
+   * Destination port ranges: 80
+   * Protocol: Any
+   * Action: Allow
+   * Priority: 310
+   * Description (optional): http
+4. Do the same for port 443 (https)
+
+## Setup Access to VM with Jumpbox
+
+A jumpbox for a Virtual Machine is a secure gateway server that provides controlled access to other VMs within a network, often used for administrative tasks and enhanced security.
+
+Assumptions: 
+* you are using a Virtual Machine in Azure and have the correct permissions to change settings.
+* you already have an existing jumpbox 
+
+### Setup the Jumpbox for the specific VM:
+1. Go to the VM in Azure
+2. Go to the Networking tab
+3. Select the 'inbound port rule' with name 'SSH'
+4. Change the following settings: 
+   * Source: IP Addresses
+   * Source IP addresses/CIDR ranges: JUMP_IP_ADDRESS
+   * Source port ranges: *
+   * Destination: Any
+   * Service: SSH
+   * Action: Allow
+   * Priority: 300
+   * Description (optional): Jumpbox
+5. You can check if the connection is now blocked by trying to login the VM via SSH with the VMs IP address. This should not be possible. 
+
+### Access the VM via Jumpbox
+1. To access the VM with the jumpbox, go to your preferred SSH-client ([PuTTY ](https://www.putty.org/)for example) and login with: <YOUR_USERNAME>@<JUMP_IP_ADDRESS> and port 22 (<YOUR_USERNAME> is usually your full email address)
+2. Go to [https://microsoft.com/devicelogin](https://microsoft.com/devicelogin) and enter <YOUR_ONE_TIME_CODE> to authenticate. Follow the verification process and hit 'enter' in the SSH-client when ready.
+3. Now you can enter the VM of your choice by using the command `ssh <USER>@<VM_IP_ADDRESS>` (user is usually `espoadmin`) and the relevant password. 
+
 
 # Cloning a VM in Azure
 
@@ -121,47 +168,3 @@ Next, go into the docker container of the mysql and execute bash replacing <PASS
 ```
 sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWORD> espocrm > ~/backups/mysqldump_<DATE>.sql
 ```
-# Security
-
-## Limit ports to 80 and 443
-
-1. Go to the VM in Azure
-2. Go to the Networking tab
-3. Click 'create port rule' with settings: 
-   * Source: IP Addresses: Any
-   * Source port ranges: *
-   * Destination: Any
-   * Destination port ranges: 80
-   * Protocol: Any
-   * Action: Allow
-   * Priority: 310
-   * Description (optional): http
-4. Do the same for port 443 (https)
-
-## Setup Access to VM with Jumpbox
-
-A jumpbox for a Virtual Machine is a secure gateway server that provides controlled access to other VMs within a network, often used for administrative tasks and enhanced security.
-
-Assumptions: 
-* you are using a Virtual Machine in Azure and have the correct permissions to change settings.
-* you already have an existing jumpbox 
-
-### Setup the Jumpbox for the specific VM:
-1. Go to the VM in Azure
-2. Go to the Networking tab
-3. Select the 'inbound port rule' with name 'SSH'
-4. Change the following settings: 
-   * Source: IP Addresses
-   * Source IP addresses/CIDR ranges: JUMP_IP_ADDRESS
-   * Source port ranges: *
-   * Destination: Any
-   * Service: SSH
-   * Action: Allow
-   * Priority: 300
-   * Description (optional): Jumpbox
-5. You can check if the connection is now blocked by trying to login the VM via SSH with the VMs IP address. This should not be possible. 
-
-### Access the VM via Jumpbox
-1. To access the VM with the jumpbox, go to your preferred SSH-client ([PuTTY ](https://www.putty.org/)for example) and login with: <YOUR_USERNAME>@<JUMP_IP_ADDRESS> and port 22 (<YOUR_USERNAME> is usually your full email address)
-2. Go to [https://microsoft.com/devicelogin](https://microsoft.com/devicelogin) and enter <YOUR_ONE_TIME_CODE> to authenticate. Follow the verification process and hit 'enter' in the SSH-client when ready.
-3. Now you can enter the VM of your choice by using the command `ssh <USER>@<VM_IP_ADDRESS>` (user is usually `espoadmin`) and the relevant password. 
