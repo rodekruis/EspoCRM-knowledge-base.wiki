@@ -451,35 +451,54 @@ deliveryStatus = 'sent';
 ## Advanced setup (with status callbacks)
 TBI
 
-# Twilio Flex (DEH)
+# Twilio Flex integration (DEH)
 
-The Digital Engagement Hub is developing a product which is a standardised engagement platform for use across all Red Cross National Societies. This is a product for deploying digital services worldwide and leverages Twilio's communication capabilities mainly via [Twilio Flex](https://www.twilio.com/en-us/flex) with EspoCRM as an underlying data store and agent interface. This is not to be confused with Twilio Messaging which is another product of Twilio and can also be integrated with EspoCRM.
+> [!IMPORTANT] 
+> The Digital Engagement Hub is developing a product which is a standardised engagement platform for use across the Red Cross movement. This is not to be confused with Twilio Messaging which is another product of Twilio and can also be integrated with EspoCRM as explained in the previous section. Please refer to the [latest docs](https://github.com/rodekruis/RED-X-DEH)
+
+An omni-channel contact center with CRM integration for use across all Red Cross National Societies. This is a product for deploying digital services worldwide and leverages Twilio's communication capabilities mainly via [Twilio Flex](https://www.twilio.com/docs/flex) with [EspoCRM](https://www.espocrm.com/) as an underlying data storage and agent interface. The backend of this product is partly made possible via shared resources in [Azure](https://azure.microsoft.com/en-gb/). 
 
 The product comprises two main tangible components:
 
-- A Twilio Flex instance providing agents with functionality for receiving calls, SMS, Facebook Messenger, and WhatsApp via their device. (Viber, Telegram, Google Chat, Webchat are also technically possible but currently not in scope)
-- An EspoCRM instance (embedded into an iframe in Twilio Flex) allowing agents to retrieve and store relevant information relating to a person affected (PA) such as personal details, case information, interactions, etc.
+- A Twilio Flex instance providing agents with functionality for receiving calls, Facebook Messenger, and WhatsApp via their device. (channels dependent on availability in country)
+- An EspoCRM instance (embedded into Flex) allowing agents to retrieve and store relevant information relating to a person affected (PA) such as personal details, case information, interactions, etc.
 
 ## Glossary
 
 | Terminology          | Definition                                                                                              |
-|----------------------|---------------------------------------------------------------------------------------------------------|
-| Red Cross (RC)       | A worldwide neutral charity aimed at humanitarian aid                                                   |
-| Caucasus             | Transcontinental region comprising mainly of Armenia, Azerbaijan, Georgia, and parts of Southern Russia |
+| -------------------- | ------------------------------------------------------------------------------------------------------- |
 | EspoCRM              | An open source CRM solution                                                                             |
+| Azure                | Microsoft's cloud computing platform serving as backend                                       |
 | Twilio Flex          | Cloud-based contact center solution provided by Twilio                                                  |
-| Person Affected (PA) | Person in need of assistance from the Red Cross                                                         |
+| Twilio Console       | UI of Twilio to manage accounts, buy and configure Twilio products such as Flex                                        |
+| Agent                | Role of a user in Twilio Flex who interacts with PAs                                                    |
+| Supervisor           | Role in Twilio Flex who manages agents and can see internal dashboards                                              |
+| Admin                | Role in Twilio Flex with privileged access. Admins can login via SSO and via the Console                 |
+| Person Affected (PA) | Person in need of assistance from the Red Cross, or more broadly speaking, these are the persons who engage with the Red Cross   |
 | Case                 | A request, pertaining to a PA, which relates to a particular service that the Red Cross can assist with |
 | Interaction          | Details contact between a PA & a Red Cross agent. This may be a call, SMS, WhatsApp, etc.               |
+| Contact              | The entity name for the a PA in EspoCRM               |
 
 ## Deployment
 
-See the [Deployment](https://github.com/rodekruis/RED-X-DEH/blob/main/docs/deployment/README.md) documentation.
+See the [Deployment](docs/deployment/README.md) documentation.
+
+## User Manuals
+
+Agent manuals can be found [here (in progress)](inprogress)
+
+Supervisor and admin manuals can be found [here (in progress)](inprogress)
+
 
 ## Operation
 
-See the [Architecture](https://github.com/rodekruis/RED-X-DEH/blob/main/docs/operation/architecture.md) documentation for an understanding of the product's components.
+See the [Architecture](docs/operation/architecture.md) documentation for an understanding of the product's components.
 
-See the [Troubleshooting](https://github.com/rodekruis/RED-X-DEH/blob/main/docs/operation/troubleshooting.md) guide for known issues and common problems.
+See the [Troubleshooting](docs/operation/troubleshooting.md) guide for known issues and common problems.
 
-If you want to adjust the Worker Skills configuration please see this [guide](https://github.com/rodekruis/RED-X-DEH/blob/main/docs/operation/worker-skills-structure.md)
+If you want to adjust the Worker Skills configuration please see this [guide](docs/operation/worker-skills-structure.md)
+
+See [Life Cycle Diagrams](docs/operation/lifecycle.md) for informaiton about the life-cycles of conversations and calls.
+
+If the Azure Resources Stack profiles need different settings, this can be done by [updating a scaling profile](docs/operation/stack-scaling.md). In a similar way, the Terraform (State) Files could be [adjusted here](terraform).
+ 
