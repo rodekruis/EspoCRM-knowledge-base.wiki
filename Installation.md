@@ -5,7 +5,7 @@ Prerequisites:
    * user name  
    * password (or auth key)
    * ip address
-   * Ports 22, 80 and 443 opened
+   * Ports 22 open for jumpbox and 443 opened for any
  * Domain with:
    * Domain name with A-record pointing towards the IP of the VM
    * Email
