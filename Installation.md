@@ -60,14 +60,10 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 2. There are [three ways](https://docs.espocrm.com/administration/installation-by-script/) to install EspCRM. The preferred way is to install with SSL/TLS certificate. Run the following commands:
    1. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
    2. `sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS]`
-3. When the installation is completed, it will list important details of the Espo instance: (note these down in a password manager)
+3. When the installation is completed, it will list important details of the Espo instance. Note these down in a password manager:
    - Public domain IP address/ URL of Espo instance
    - Admin username, password of Espo instance
-4. Login to the specific EspoCRM instance
-
-
-Additional instructions:
-- [Installation by script in EspoCRM docs](https://docs.espocrm.com/administration/installation-by-script/)
+4. Login to the newly created EspoCRM instance via the domain (or IP address) to ensure you have access
 
 
 # Security
