@@ -77,3 +77,31 @@ Next, go into the docker container of the mysql and execute bash replacing <PASS
 sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWORD> espocrm > ~/backups/mysqldump_<DATE>.sql
 ```
 # Security
+
+## Setup Access to VM with Jumpbox
+
+A jumpbox for a Virtual Machine is a secure gateway server that provides controlled access to other VMs within a network, often used for administrative tasks and enhanced security.
+
+Assumptions: 
+* you are using a Virtual Machine in Azure and have the correct permissions to change settings.
+* you already have an existing jumpbox 
+
+Setup the Jumpbox for the specific VM:
+1. Go to the VM in Azure
+2. Go to the Networking tab
+3. Select the 'inbound port rule' with name 'SSH'
+4. Change the following settings: 
+   * Source: IP Addresses
+   * Source IP addresses/CIDR ranges: <your jumpbox IP address>
+   * Source port ranges: *
+   * Destination: Any
+   * Service: SSH
+   * Action: Allow
+   * Priority: 300
+   * Description (optional): Jumpbox
+5. You can check if the connection is now blocked by trying to login the VM via SSH with the VMs IP address. This should not be possible. 
+
+Access the VM via Jumpbox
+1. To access the VM with the jumpbox, go to your preferred SSH-client ([PuTTY ](https://www.putty.org/)for example) and login with: <YOUR_USERNAME@JUMP_IP_ADDRESS> (username is usually your email address)
+2. Go to [https://microsoft.com/devicelogin](https://microsoft.com/devicelogin) and enter <YOUR_ONE_TIME_CODE> to authenticate. Follow the verification process and hit 'enter' in the SSH-client when ready.
+3. Now you can enter the VM of your choice by using `ssh <USER>@<VM_IP_ADDRESS>` (user is usually `espoadmin`) and the relevant password. 
