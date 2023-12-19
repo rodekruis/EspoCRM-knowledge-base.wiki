@@ -112,3 +112,19 @@ Comparison with other providers
 | One to one (1:1)     | Unique instances of A are related to unique inst. of B     | A: host family, B: host house   |
 | One to many (1:\*)   | One instance of A is related to multiple instances of B    | A: branch, B: volunteer         |
 | Many to many (\*:\*) | Multiple instances of A are related to multiple inst. of B | A: activity, B: person affected |
+
+
+
+## Sending email messages
+ 
+In order to send out email messages you need to set up Simple Mail Transfer Protocol. Users can set it up in Preferences as well as in their Personal Email Accounts. An administrator can also allow to use System SMTP (make it shared).
+ 
+You need to check with your IT department what email account you can use for EspoCRM.
+
+To setup SMTP, do the following:
+Go to Administration > Outbound Emails.
+Enter your SMTP Host name, in SMTP security field select TLS for a secure connection. A proper SMTP Port will be set automatically.
+Enter the password.
+Click on Send Test Email to check whether everything was specified correctly. If the connection is successful, you will receive test email on the specified email address.
+ 
+ 
