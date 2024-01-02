@@ -18,7 +18,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 There is an easy way to quickly grab the existing flowcharts, workflow or reports (these are part of the [Advanced Pack](https://www.espocrm.com/extensions/advanced-pack/)) from one instance and paste it to another instance. This can save a lot of time of manually creating and bug solving. Prerequisite is that the imported new flowchart/workflow/report uses fields of entities which are already available in the receiving instance.
 
 ## Export
-1. Go to the overview of whatever you want to copy (Flowcharts, Workflows via Administration; Reports is an entity so go the the List layout as a regular user)
+1. Go to the overview of whatever you want to copy (Flowcharts, Workflows via Administration; Reports is an entity so go the the List layout of this entity as a regular user)
 2. Select what you want to copy
 3. In the 'Actions' button, click 'Export'
 4. Select CSV as Format and export all fields
