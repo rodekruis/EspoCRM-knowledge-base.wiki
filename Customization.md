@@ -73,7 +73,7 @@ _2. Create an Entity Hook:_
 
 * Add the following code to the file:
 
-![image](https://github.com/rodekruis/cash-information-management/assets/130642075/cfcc4266-b716-45eb-a99e-e0099b04bbe2)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/d2abd1c6-42d7-42e3-9631-6686639a2a4e))
 
 
 _3. Clear cache:_
@@ -95,7 +95,7 @@ In a metadata hook, you define a PHP class with methods corresponding to specifi
 
 See code example below:
 
-![image](https://github.com/rodekruis/cash-information-management/assets/130642075/081bb04a-11d8-474e-81ec-fc1c7889b902)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/58b757f9-6e3c-4eb0-9e51-fc685477f0ce)
 
 
 In this example, the afterMetadataLoaded method is triggered after the metadata is loaded. It checks if the 'Cases' entity exists and then adds a new custom field named 'priority' to the 'Cases' entity.
