@@ -5,7 +5,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Create global filters for all users](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/globalFilters/globalFilter.md)
 * [Field validation with regex](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/fieldValidation/fieldValidation.md)
 * [Export and import flowcharts, workflows and reports](#export-and-import-flowcharts-workflows-and-reports)
-* [Using hooks]()
+* [Using hooks](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#using-hooks)
 
 # Make custom entities and fields "non-deletable"
 
