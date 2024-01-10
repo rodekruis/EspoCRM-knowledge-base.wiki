@@ -140,9 +140,16 @@ Daily logs can be accessed via the following steps:
 1. Install Putty https://www.putty.org/
 2. Open Putty and fill in Host Name (for example dchtest.510.global). Leave Port to 22 and Connection type to SSH.
 3. Click on Open and a new window should appear
-4. Fill in login credentials. The password will be invisible when you add this. 
+4. Fill in login credentials. The password will be invisible when you add this. You can paste the password by right-clicking on the password field. 
 5. Navigate to /var/www/espocrm/data/espocrm/data/logs via:
- `cd var/www/espocrm/data/espocrm/data/logs`
+First go up 2 directories by using:
+```
+cd ../../
+```
+Second, navigate to the folder containing the logs:
+```
+ cd var/www/espocrm/data/espocrm/data/logs
+```
 7. Use `ls` to see the list of available logs
 8. Open specific log (for example 'espo-2022-12-15.log') by following command: 
 `cat espo-2022-12-15.log`
