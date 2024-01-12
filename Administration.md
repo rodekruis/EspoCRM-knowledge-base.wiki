@@ -154,6 +154,7 @@ Second, navigate to the folder containing the logs:
 8. Open specific log (for example 'espo-2022-12-15.log') by following command: 
 `cat espo-2022-12-15.log`
 
+Protip: you can get more descriptive logs by [enabling the debug mode](https://docs.espocrm.com/administration/troubleshooting/#debug-mode).
 
 # Setting up backup schedule for VM
 
