@@ -1,10 +1,10 @@
 On this page, you can find documentation and step-by-step guide on how to install EspoCRM.
 
-* Install a Virtual Machine for EspoCRM in Azure
-* Installation of EspoCRM from script
-* Security
-* Cloning a VM in Azure
-* Dump database from the MySQL container
+* [Install a Virtual Machine for EspoCRM in Azure](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Installation#install-a-virtual-machine-for-espocrm-in-azure)
+* [Installation of EspoCRM from script](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Installation#installation-of-espocrm-from-script)
+* [Security](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Installation#security)
+* [Cloning a VM in Azure](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Installation#cloning-a-vm-in-azure)
+* [Dump database from the MySQL container](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Installation#dump-database-from-the-mysql-container)
 
 # Install a Virtual Machine for EspoCRM in Azure 
 
