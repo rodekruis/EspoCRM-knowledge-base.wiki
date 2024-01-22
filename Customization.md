@@ -1,6 +1,6 @@
 You can find documentation and step-by-step guide on how to customize EspoCRM.
 
-* [Template deployment]()
+* [Template deployment](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#template-deployment)
 * [Make custom entities and fields "non-deletable"](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#make-custom-entities-and-fields-non-deletable)
 * [Duplicate checking for custom fields](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/duplication/dupecheck.md)
 * [Create global filters for all users](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/globalFilters/globalFilter.md)
