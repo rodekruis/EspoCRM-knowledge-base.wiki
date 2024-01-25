@@ -6,6 +6,7 @@ On this page you can find here information on how to:
 * [Setting up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-up-backup-schedule-for-vm)
 * [Automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#automated-security-updates)
 * [Renew SSL Certificate with Docker containers configuration](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate-with-docker-containers-configuration)
+* [Single Sign On Active Directory]()
 
 
 # Setting binary logs expiry policy
@@ -232,3 +233,46 @@ Then renew the certificate:
 And reboot the nginx server again:
 
 `sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart espocrm-nginx`
+
+# Single Sign On Active Directory
+
+Based on the following [manual](https://devcrm.it/how-to-configure-microsoft-sso/)
+
+1. Log in to the Azure portal
+2. Select the “Azure Active Directory” option from the left-hand menu
+3. Select the “App registrations” option
+4. Click on the “New registration” button
+5. Enter a name for the app (e.g. EspoCRM)
+7. Click on the “Register” button to create the app and get the “Application (client) ID”.
+
+Now that you have the necessary information from the Azure portal, you can configure EspoCRM for Office 365 integration. To do this, follow these steps:
+
+1. In your EspoCRM instance, go to Administration -> Authentication and change the Authentication Method to “OIDC”.
+2. Disable 'Only one auth token per user'
+3. If your Active Directory SSO has 2 factor authentication then disable 'Enable 2-Factor Authentication' (or you will have double 2FA). Otherwise enable.
+4. Enable 'Disable password recovery'. Passwords have to be recovered through the Active Directory regular process
+5. In the Azure Portal, in the App Registration, go to API permissions. Set the following permissions:
+ ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/42efab4d-e577-42a8-a140-7c8d1ce19c61)
+7. Scroll down to the “OIDC” section and enter the “Application (client) ID” that you copied from the Azure Portal into the “Client ID” field.
+8. In the Azure Portal, go to the “Certificates & secrets” tab on the left-hand side and click on the “New client secret” button to create a new secret key for your app.
+9. Copy the value of the newly created secret key and paste it into the “Client Secret” field in the “OIDC” section of EspoCRM.
+10. In the Azure Portal, go to the “Authentication” tab on the left-hand side and paste the “Authorization Redirect URI” that you copied from EspoCRM into the “Web Redirect URIs” section.
+11. In the Azure Portal, go to the Overview page, and in the right screen, click Endpoints
+  1. In EspoCRM, copy the “OAuth 2.0 authorization endpoint (v2)” value from the “Endpoints” section of your Azure app and paste it into the “Authorization Endpoint” field in the “OIDC” section.
+  2. Copy the “OAuth 2.0 authorization endpoint (v2)” value from the “Endpoints” section of your Azure app and paste it into the “Authorization Endpoint” field in the “OIDC” section, inside EspoCRM.
+  3. Similarly, copy the “OAuth 2.0 token endpoint (v2)” value and paste it into the “Token Endpoint” field.
+  4. Open the “OpenID Connect metadata document endpoint” in your browser, copy the value of the “jwks_uri” parameter, and paste it into the “JSON Web Key Set Endpoint” field in EspoCRM. Also, copy the value of the “end_session_endpoint” parameter and paste it into the “Logout URL” field in EspoCRM.
+10. Change content of Username Claim in EspoCRM to email. Thanks to that username will be matched by email address from Microsoft.
+11. Ensure all Users in Espocrm have their Email address as username (can be migrated using a report and workflow, or a formula script)
+12. Disable checkbox under Create User, unless you want all users in the Active Directory to have access to the CRM by default
+13. Enable checkbox under Allow OIDC login for admin users.
+14. Enable fall back login for admin users. Disable for regular users 
+15. Finally click on the “Save” button in EspoCRM.
+
+You need to make a change in the EspoCRM config. Login to the terminal through SSH and edit the configuration file
+1. In data/config.php, add 'oidcAuthorizationPrompt' => 'login'.
+2. Save the file
+
+Now open your espocrm instance, and test the login. The login page should look like this:
+
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/66999851-98ba-4a3d-92ef-6cd040c98f32)
