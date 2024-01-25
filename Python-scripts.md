@@ -13,6 +13,11 @@ On this page we explain how to programmatically interact with EspoCRM in Python.
 ## Why using scripts with EspoCRM?
 Some admin operations can be **very easy to write in scripts** while being complex to build in EspoCRM. And if those operations need to be executed only once, there is **no added value in building a flowchart**. Also, you might want to integrate EspoCRM with other systems, and again you might hit the limits of what you can do with flowcharts. In these and many more cases, _just write a (Python) script_.
 
+Notable examples for which you _should_ use a script:
+* Migrate records from one EspoCRM instance to another
+* Fix something in all records, once and never again
+* Use [fuzzy logic to find/match records](https://en.wikipedia.org/wiki/Approximate_string_matching), e.g. for deduplication
+
 ## What can I do with scripts?
 Let's dive into a few **examples**. Remember to download [espo_api_client.py](https://docs.espocrm.com/development/api-client-python/) locally before running your scripts. The API client can be initialized with
 ```
