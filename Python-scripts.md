@@ -1,4 +1,4 @@
-On this page we explain how to programmatically interact with EspoCRM in Python. It is based on the [EspoCRM API](https://docs.espocrm.com/development/api/), and in particular on the [API Client implementation in Python](https://docs.espocrm.com/development/api-client-python/).
+On this page we explain how to programmatically interact with EspoCRM in Python. We use the [EspoCRM API](https://docs.espocrm.com/development/api/), and in particular the [API Client implementation in Python](https://docs.espocrm.com/development/api-client-python/).
 
 ## What is Python?
 [Python](https://www.python.org/) is a high-level programming language with a simple syntax, which makes it easily readable and extremely user-friendly. It is commonly used to build websites and software, automate tasks, and conduct data analysis.
