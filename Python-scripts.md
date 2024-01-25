@@ -11,7 +11,7 @@ On this page we explain how to programmatically interact with EspoCRM in Python.
 * **It has a broad standard library.** This [library](https://docs.python.org/3/library/) is available for anyone to access and means that users don’t have to write code for every single function—they can access built-in modules that help with issues in everyday programming and more.
 
 ## Why using scripts with EspoCRM?
-Some admin operations can be **very easy to write in scripts** while being complex to build in EspoCRM (see examples below). And if those operations need to be executed only once, there is **no added value in building a flowchart**. Also, you might want to integrate EspoCRM with other systems, and again you might hit the limits of what you can do with flowcharts. In these and many more cases, _just write a (Python) script_.
+Some admin operations can be **very easy to write in scripts** while being complex to build in EspoCRM. And if those operations need to be executed only once, there is **no added value in building a flowchart**. Also, you might want to integrate EspoCRM with other systems, and again you might hit the limits of what you can do with flowcharts. In these and many more cases, _just write a (Python) script_.
 
 ## What can I do with scripts?
 Let's dive into a few **examples**. Remember to download [espo_api_client.py](https://docs.espocrm.com/development/api-client-python/) locally before running your scripts. The API client can be initialized with
