@@ -63,9 +63,9 @@ Comparison with other providers
 ### Data modelling
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/606b6922-aa64-4201-86b9-2c555ff9f8ba)
 
-# Data modelling
+## Data modelling
 
-## What is data modelling?
+### What is data modelling?
 
 * Data modeling is the process of **defining** and **representing** an **information system**, and how its parts connect with each other.
 * The goal is to **clarify** and **standardize** what **data** we collect, how we store it and what we can do with it.
@@ -75,15 +75,14 @@ Comparison with other providers
 1. Logical consistency
 2. Simplicity
 
-## Why data modelling?
+### Why data modelling?
 
 * Easier to **explain** how the system works and hand it over to NS / colleague
 * Easier to **integrate** with other systems, because requirements are specified
 * Nudges your programmatic counterpart (e.g. CVA Co.) to take decisions and define processes
 * By defining the data model upfront, easier to **avoid bottlenecks**, redundancies and inefficiencies later in the process. (F.e. Inconsistencies in how data is collected among NS branches, Manual copy-paste of data from one format to the other, Impossible to integrate with FSP because of missing data)
 
-## Data modelling process
-
+### Data modelling process
 
 1. Identify the entities, i.e. the main objects of your information system
 * Person Affected
@@ -96,15 +95,13 @@ Comparison with other providers
 * Feedback message - Text: text, Phone number: number, etc
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/f7d13824-3187-4398-a17b-9b4164acda7e)
 
-
 3. Identify relationships among entities
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/1da1ff6b-21b4-4752-b7d5-d3ef1c261514)
 
 4. Identify relationships among properties of entities
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/1e332d52-40b1-44f2-b101-ab14b3b25339)
 
-
-## Relationships
+### Relationships
 
 | Cardinality          | When to use it                                             | Example                         |
 | -------------------- | ---------------------------------------------------------- | ------------------------------- |
