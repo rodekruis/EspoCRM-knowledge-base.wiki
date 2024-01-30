@@ -45,7 +45,7 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
    - Public IP: _default_
    - NIC network security group: _Basic_
 6. Settings of the next pages **Management**, **Monitoring**, **Advanced**, **Tags** can be kept as default
-10. Go to **Review + Create** for final check of the settings and then choose _Create_ to deploy the VM.
+7. Go to **Review + Create** for final check of the settings and then choose _Create_ to deploy the VM.
 **Note:** besides the VM, 5 other resources will also be created. Their names all start with the VM name. They support the VM functions such as disk, IP address, basic network security. In case the VM needs to be removed, those accompanied resources to the VM should be manually removed as well.
 
 # Installation of EspoCRM from script 
@@ -65,6 +65,7 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 2. There are [three ways](https://docs.espocrm.com/administration/installation-by-script/) to install EspCRM. The preferred way is to install with SSL/TLS certificate. Run the following commands:
    1. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
    2. `sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS]`
+   3. In case you do not have a domain and need to use an IP address to access EspoCRM page, you can run the previous step without the flag `--ssl`
 3. When the installation is completed, it will list important details of the Espo instance. Note these down in a password manager:
    - Public domain IP address/ URL of Espo instance
    - Admin username, password of Espo instance
