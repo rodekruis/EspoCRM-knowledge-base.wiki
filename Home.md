@@ -93,13 +93,13 @@ Comparison with other providers
 * Person Affected - Full name: text, Age: number, etc
 * Payment - Amount: number, Execution date: date, etc
 * Feedback message - Text: text, Phone number: number, etc
-![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/f7d13824-3187-4398-a17b-9b4164acda7e)
+![image](assets/images/entity_properties.png)
 
 3. Identify relationships among entities
-![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/1da1ff6b-21b4-4752-b7d5-d3ef1c261514)
+![image](assets/images/entity_relationships.png)
 
 4. Identify relationships among properties of entities
-![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/1e332d52-40b1-44f2-b101-ab14b3b25339)
+![image](assets/images/entity_properties_relationships.png)
 
 ### Relationships
 
