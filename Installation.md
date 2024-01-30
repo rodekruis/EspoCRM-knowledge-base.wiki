@@ -12,44 +12,41 @@ On this page, you can find documentation and step-by-step guide on how to instal
 This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) in Azure. There are other ways to host EspoCRM as well but these are not supported in these docs. These docs are loosely inspired by this [tutorial](https://rodekruis.sharepoint.com/sites/510-Team/Gedeelde%20%20documenten/Forms/AllItems.aspx?id=%2Fsites%2F510%2DTeam%2FGedeelde%20%20documenten%2F%5BPRJ%5D%20Cash%20Thematic%20Area%2FEspoCRM%20Standardized%20documents%2FCreate%20an%20ESPO%20instance%20in%20Microsoft%20Azure%2Epdf&parent=%2Fsites%2F510%2DTeam%2FGedeelde%20%20documenten%2F%5BPRJ%5D%20Cash%20Thematic%20Area%2FEspoCRM%20Standardized%20documents&p=true&ga=1)
 
 * **Resource Group**: A resource group is a container that stores related resources for an Azure solution. In our case, one of our resources would be a virtual machine for EspoCRM. The resources in the resource group can be managed as a group. Generally, add resources that are part of the same project, share the same lifecycle to the same resource group so you can easily deploy, update, and delete them as a group
+![image](assets/images/resource_group.png)
 * **Virtual Machine**: A Virtual Machine is a compute resource that uses software instead of a physical computer to run programs and deploy apps. EspoCRM can be installed on local computer or laptop. However, we want to ensure that EspoCRM is running non stop. This means your computer would then need to ‘act’ like a server, meaning it should run all the time. This is sometimes not possible if your laptop is out of power, or has an issue. Therefore, it is recommended to install EspoCRM on a cloud based server.
 
 
 ### Steps to create VM specific for hosting EspoCRM:
 1. Go to the Azure Resource Group where you want to create the VM
-2. Create a new resource called 'virtual machine'
-3. Give the following settings for the **Basics** page
+2. Find in the Azure _Market Place_ and create a new resource called 'virtual machine'
+3. Give the following settings for the **Basics** page. If needed, adapt the settings to your own case.
    - Subscription: your subscription
    - Resource Group: your preferred RG under the selected subscription where the VM will be created within
    - Give it a descriptive name. An example for DEH: `deh-espocrm-[country]-[environment]`
-   - Region should be '(Europe) West Europe', unless there are specific data requirements. Warning: related resources to this VM configured with other regions could lead to conflicts.
-   - Availability options: Availability zone
-   - Availability zone: Zones 1
-   - Security Type: trusted launch virtual machines
-   - Image: Ubuntu Server 20.04 LTS - x64 Gen2
-   - VM architecture: x64
-   - Size: Standard_DS1_v2 - 1 vcpu, 3.5 GiB memory (should be about 40 euros a month)
-   - Authentication type: Password
-   - Username: espoadmin
-   - Generate a strong password and save it in a password manager like [Bitwarden](https://bitwarden.com/)
-   - Public inbound ports: Allow selected ports
-   - Select inbound ports: SSH (22), HTTP (80), HTTPS (443)
-4. Following settings for the **Disk** page: 
-   - OS disk size: image default (30 GiB)
-   - OS disk type: Premium SSD (locally-redundant storage)
-   - Delete with VM: TRUE
-   - Key management: Platform-managed key
+   - Region should be _West Europe_, unless there are specific data requirements. Warning: related resources to this VM configured with other regions could lead to conflicts.
+   - Availability options: _Availability zone_
+   - Availability zone: _Zones 1_
+   - Security Type: _Trusted launch virtual machines_
+   - Image: _Ubuntu Server 20.04 LTS - x64 Gen2_ or the latest version
+   - VM architecture: _x64_
+   - Size: _Standard_DS1_v2 - 1 vcpu, 3.5 GiB memory_ (should be about 40 euros a month)
+   - Authentication type: _Password_
+   - Username: name your admin VM user name
+   - Password: generate a strong password and save it in a password manager like [Bitwarden](https://bitwarden.com/)
+   - Public inbound ports: _Allow selected ports_
+   - Select inbound ports: _SSH (22), HTTP (80), HTTPS (443)_
+4. Following settings for the **Disk** page, or adjust them to your needs: 
+   - OS disk size: _Image default (30 GiB)_
+   - OS disk type: _Premium SSD (locally-redundant storage)_
+   - Delete with VM: _TRUE_
 5. Settings for **Networking** page:
    - Create a new virtual network or select an existing one (when would we want to create a new virtual network)
-   - Subnet: default
-   - Public IP: default
-   - NIC network security group: Basic
-6. Settings for **Management** page:
-7. Settings for **Monitoring** page:
-8. Settings for **Advanced** page:
-9. Settings for **Tags**:
-10. Review + Create
-11. Besides the VM, 5 other resources will also be created. Their names all start with the VM name. They support the VM functions such as disk, IP address, basic network security.
+   - Subnet: _default_
+   - Public IP: _default_
+   - NIC network security group: _Basic_
+6. Settings of the next pages **Management**, **Monitoring**, **Advanced**, **Tags** can be kept as default
+10. Go to **Review + Create** for final check of the settings and then choose _Create_ to deploy the VM.
+**Note:** besides the VM, 5 other resources will also be created. Their names all start with the VM name. They support the VM functions such as disk, IP address, basic network security. In case the VM needs to be removed, those accompanied resources to the VM should be manually removed as well.
 
 # Installation of EspoCRM from script 
 
