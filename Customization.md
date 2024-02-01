@@ -7,6 +7,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Field validation with regex](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/fieldValidation/fieldValidation.md)
 * [Export and import flowcharts, workflows and reports](#export-and-import-flowcharts-workflows-and-reports)
 * [Using hooks](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#using-hooks)
+* [Translations]()
 
 # Template deployment
 
@@ -106,3 +107,6 @@ In this example, the afterMetadataLoaded method is triggered after the metadata 
 
 By using metadata hooks, we can dynamically adjust the structure of EspoCRM to suit our needs without directly modifying core files, making it easier to manage customizations and updates.
 
+### Translations
+
+Translations in EspoCRM can be done by changing the labels in the [Label Manager](https://www.espocrm.com/tips/label-manager/). Since this can be a lot of work to translate manually, there is a [special script ](https://www.espocrm.com/tips/label-manager/)to translate all the custom only (!) entities automatically. After automatic translation, one should still check the quality of the translations in the Label Manager and potentially add or edit translations.
