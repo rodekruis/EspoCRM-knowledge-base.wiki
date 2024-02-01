@@ -109,4 +109,4 @@ By using metadata hooks, we can dynamically adjust the structure of EspoCRM to s
 
 # Translations
 
-Translations in EspoCRM can be done by changing the labels in the [Label Manager](https://www.espocrm.com/tips/label-manager/). Since this can be a lot of work to translate manually, there is a [special script ](https://www.espocrm.com/tips/label-manager/)to translate all the custom only (!) entities automatically. After automatic translation, one should still check the quality of the translations in the Label Manager and potentially add or edit translations.
+Translations in EspoCRM can be done by changing the labels in the [Label Manager](https://www.espocrm.com/tips/label-manager/). Since this can be a lot of work to translate manually, there is a [special script ](https://github.com/rodekruis/espo-translate)to translate all the custom only (!) entities automatically. After automatic translation, one should still check the quality of the translations in the Label Manager and potentially add or edit translations.
