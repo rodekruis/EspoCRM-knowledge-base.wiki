@@ -238,7 +238,7 @@ And reboot the nginx server again:
 
 Based on the following [manual](https://devcrm.it/how-to-configure-microsoft-sso/)
 
-1. Log in to the Azure portal
+1. Log in to the Azure portal or [Entra Admin Center (for non-Azure, 365 tenants](https://entra.microsoft.com/)
 2. Select the “Azure Active Directory” option from the left-hand menu
 3. Select the “App registrations” option
 4. Click on the “New registration” button
