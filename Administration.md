@@ -253,7 +253,7 @@ Now that you have the necessary information from the Azure portal, you can confi
 4. Enable 'Disable password recovery'. Passwords have to be recovered through the Active Directory regular process
 5. In the Azure Portal, in the App Registration, go to API permissions. Set the following permissions:
  ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/42efab4d-e577-42a8-a140-7c8d1ce19c61)
-7. Scroll down to the “OIDC” section and enter the “Application (client) ID” that you copied from the Azure Portal into the “Client ID” field.
+7. Scroll down to the “OIDC” section in EspoCRM and enter the “Application (client) ID” that you copied from the Azure Portal into the “Client ID” field.
 8. In the Azure Portal, go to the “Certificates & secrets” tab on the left-hand side and click on the “New client secret” button to create a new secret key for your app.
 9. Copy the value of the newly created secret key and paste it into the “Client Secret” field in the “OIDC” section of EspoCRM.
 10. In the Azure Portal, go to the “Authentication” tab on the left-hand side and paste the “Authorization Redirect URI” that you copied from EspoCRM into the “Web Redirect URIs” section.
@@ -270,8 +270,18 @@ Now that you have the necessary information from the Azure portal, you can confi
 15. Finally click on the “Save” button in EspoCRM.
 
 You need to make a change in the EspoCRM config. Login to the terminal through SSH and edit the configuration file
-1. In data/config.php, add 'oidcAuthorizationPrompt' => 'login'.
-2. Save the file
+1. Navigate to and open config.php with the following commands: 
+```
+cd ../../
+```
+```
+cd var/www/espocrm/data/espocrm/data
+```
+```
+sudo nano config.php
+```
+2. In data/config.php, add 'oidcAuthorizationPrompt' => 'login'.
+2. Save the file (Ctrl + X and Y and Enter)
 
 Now open your espocrm instance, and test the login. The login page should look like this:
 
