@@ -42,10 +42,11 @@ Below is a very short list of steps, this will be improved in the future
     - endpoint: this is the API endpoint for the entity that you want to make an entity for
     - Select fields subset: type all the fields you want to push to espoCRM (tip: you can paste a comma separated list)
     - Custom HTTP Headers: X-Api-Key - copy & paste the api key from the api user in EspoCRM
-- Test and debug
+- Test and [debug](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#access-logs-via-ssh-putty)
 
 ## Option 2: use KoboConnect
 See [KoboConnect docs](https://github.com/rodekruis/kobo-connect#espocrm).
+Note: if debugging is needed, this can be done by [checking the logs of EspoCRM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#access-logs-via-ssh-putty)
 
 ## Option 3: use an Azure Logic App
 
