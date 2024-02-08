@@ -34,7 +34,7 @@ If you do espoCRM configuration, try to stick to these best practices:
 * Do not create many-to-many for assigned users, instead use follow
 
 
-# Data Responsibility and Data Protection Impact Assessment
+# Data Responsibility and Data Protection Impact Assessment (DPIA)
 * Be critical regarding data resposibility: reflect on the wishes of the users, not necessary to implement right away
 * Users should never share email addresses
 * Do not share credentials to admin account, rather make multiple admin accounts
