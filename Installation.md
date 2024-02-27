@@ -19,7 +19,7 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 
 ### Steps to create VM specific for hosting EspoCRM:
 1. Go to the Azure Resource Group where you want to create the VM
-2. Find in the Azure _Market Place_ and create a new resource called 'virtual machine'
+2. Find in the Azure _Market Place_ and create a new resource called 'virtual machine' (you could check which VMs and regions Azure has in offer [here](https://azure.microsoft.com/en-gb/pricing/vm-selector/))
 3. Give the following settings for the **Basics** page. If needed, adapt the settings to your own case.
    - Subscription: your subscription
    - Resource Group: your preferred RG under the selected subscription where the VM will be created within
