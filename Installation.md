@@ -61,9 +61,9 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
    * Domain name with A-record pointing towards the IP of the VM
    * Email
 
-### Steps: 
+### Steps to install EspoCRM: 
 1. Access the VM from a local machine (`ssh [USER NAME]@[IP ADDRESS]`)
-2. There are [three ways](https://docs.espocrm.com/administration/installation-by-script/) to install EspCRM. The preferred way is to install with SSL/TLS certificate. Run the following commands for using this preferred way:
+2. There are [three ways](https://docs.espocrm.com/administration/installation-by-script/) to install EspCRM. The preferred way is to install with SSL/TLS certificate but this requires that you have run the next step called 'Steps to 'connect' a public IP address to a URL:'. Run the following commands for using this preferred way:
    1. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
    2. `sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS]`
    3. In case you do not have a domain and need to use an IP address to access EspoCRM page, you can run the previous step without the flag `--ssl`
@@ -72,7 +72,7 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
    - Admin username, password of Espo instance
 4. Login to the newly created EspoCRM instance via the domain (or IP address) to ensure you have access
 
-Steps to 'connect' a public IP address to a URL: (this is called creating a new DNS rule)
+### Steps to 'connect' a public IP address to a URL: (this is called creating a new DNS rule)
 1. Make sure you have access to the Domain Name System (DNS) of the National Society. These docs assume that there is an existing domain. If not, you can buy one via the DNS.
 2. Find the page within the DNS where you can add new rule
 3. Usually, there are three variables needed when adding an new rule:
