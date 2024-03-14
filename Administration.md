@@ -7,7 +7,7 @@ On this page you can find here information on how to:
 * [Automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#automated-security-updates)
 * [Renew SSL Certificate with Docker containers configuration](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate-with-docker-containers-configuration)
 * [Single Sign On Active Directory](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)
-* [Set up the outbound email configuration](#setup-outbound-email-configuration)
+* [Set up the outbound email configuration](#set-up-outbound-email-configuration)
 
 
 # Setting binary logs expiry policy
