@@ -72,6 +72,14 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
    - Admin username, password of Espo instance
 4. Login to the newly created EspoCRM instance via the domain (or IP address) to ensure you have access
 
+Steps to 'connect' a public IP address to a URL: (this is called creating a new DNS rule)
+1. Make sure you have access to the Domain Name System (DNS) of the National Society. These docs assume that there is an existing domain. If not, you can buy one via the DNS.
+2. Find the page within the DNS where you can add new rule
+3. Usually, there are three variables needed when adding an new rule:
+    1. Record type: A ([most used type](https://en.wikipedia.org/wiki/List_of_DNS_record_types))
+    2. Name: the URL name including the NS domain (e.g. deh.demo.510.global)
+    3. Content: the IP address from the VM (e.g. 172.205.203.9)
+4. Add this new rule and test it by going to the newly created URL and confirm it leads to the same page as the IP address leads to
 
 # Security
 
