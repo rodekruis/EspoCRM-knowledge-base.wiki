@@ -7,6 +7,7 @@ On this page you can find here information on how to:
 * [Automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#automated-security-updates)
 * [Renew SSL Certificate with Docker containers configuration](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate-with-docker-containers-configuration)
 * [Single Sign On Active Directory](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)
+* [Set up the outbound email configuration](#setup-outbound-email-configuration)
 
 
 # Setting binary logs expiry policy
@@ -286,3 +287,24 @@ sudo nano config.php
 Now open your espocrm instance, and test the login. The login page should look like this:
 
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/66999851-98ba-4a3d-92ef-6cd040c98f32)
+
+# Set up outbound email configuration
+EspoCRM documentation can be found [here.](https://docs.espocrm.com/user-guide/imap-smtp-configuration/#smtp-configuration)
+
+Prerequisites: 
+* SMTP server (e.g. smtp.sendgrid.net)
+* API key
+* API secret
+
+Note: most Outlook accounts don't support SMTP service. 
+
+Steps to get a SMTP server **with** Sendgrid:
+1. [?????](https://docs.sendgrid.com/for-developers/sending-email/getting-started-smtp)
+
+Steps to get a SMTP server **without** Sendgrid:
+1. ?????
+
+Steps to configure outbound email configuration in EspoCRM:
+1. Administration -> Outbound Emails
+2. In case of using Sendgrid, use the following settings: (crm@510.global as an example but should be removed later)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/110089322/947fcfdb-4f9e-40d2-be86-7a7eeaf0ffca)
