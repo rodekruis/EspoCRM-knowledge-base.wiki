@@ -85,6 +85,13 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 
 The following recommendations follow a dedicated EspoCRM [penetration test](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=Eeg1Sf1COPREqHhyVOxMOtYBPVHY-WRSW60oUeMhRpXwZg&e=paiyBC) and [server hardening assessment](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=EZ6wHkeflb9NhCDzQgRCCb8BfG6pOp5h2f2lIHxNP-ZMrw&e=NEUHrR), see those documents for the rationale and more details.
 
+### Disable iframe dashlet to prevent XSS attack
+
+```commandline
+sudo rm /var/www/espocrm/data/espocrm/application/Espo/Resources/metadata/dashlets/Iframe.json
+sudo /var/www/espocrm/command.sh rebuild
+```
+
 ### Enable security headers
 
 Enable security headers in `/var/www/espocrm/data/espocrm/data/config-internal.php`
