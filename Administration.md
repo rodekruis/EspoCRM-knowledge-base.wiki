@@ -194,46 +194,15 @@ How to configure automated Linux security updates in a VM hosting EspoCRM.
 **Critical security updates will be installed on the last Sunday of every month, at midnight CET (UTC+01:00)**.
 - [OPTION 2] If you want to customize the Maintenance Configuration (e.g. install security updates every week): from the [Update Management Center](https://portal.azure.com/#view/Microsoft_Azure_Automation/UpdateCenterMenuBlade/~/overview) select `Maintenance Configurations` > `+ Create` > customize it. Then add your VM to your Maintenance Configuration as in option 1.
 
-# Renew SSL Certificate with Docker containers configuration
-The renewal of the certificate has to be done from the certbot docker container.
+# Renew SSL Certificate (Automatically)
 
-It's recommended to do a dry-run first to see if it is well configurated with the following command:
+The renewal of the certificate can be done in one command from the VM
 
-`sudo docker exec -it espocrm-certbot certbot renew --dry-run`
+`sudo /var/www/espocrm/command.sh cert-renew`
 
-If the dry run success, the following command can be executed:
+To run this command automatically every day, use [`systemd-run`](https://man.archlinux.org/man/systemd-run.1.en)
 
-`sudo docker exec -it espocrm-certbot certbot renew`
-
-## ACME challenge error when renewing the certificate
-
-This is caused because letsencrypt doesn't have access to the acme-challenge folder through port 443 (HTTPS), only through port 80 (HTTP). To solve it we've to edit the following file:
-
-`/var/www/espocrm/data/nginx/conf.d/default.conf`
-
-In the server section listening on 443 we have to add the following lines (copied from the server section listening on 80):
-
-```
-     location /.well-known/acme-challenge/ {
-       root /var/www/certbot;
-   }
-```
-
-After that, reboot the nginx docker container:
-
-`sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart espocrm-nginx`
-
-If docker-compose is not found we should install it:
-
-`sudo apt install docker-compose`
-
-Then renew the certificate:
-
-`sudo docker exec -it espocrm-certbot certbot renew`
-
-And reboot the nginx server again:
-
-`sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart espocrm-nginx`
+`sudo systemd-run --no-ask-password --on-calendar=23:35 --unit=certbot-renew.service sudo /var/www/espocrm/command.sh cert-renew`
 
 # Single Sign On Active Directory
 
