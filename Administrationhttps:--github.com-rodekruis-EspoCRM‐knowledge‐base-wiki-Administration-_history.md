@@ -197,12 +197,13 @@ How to configure automated Linux security updates in a VM hosting EspoCRM.
 # Renew SSL Certificate (Automatically)
 
 The renewal of the certificate can be done in one command from the VM
-
-`sudo /var/www/espocrm/command.sh cert-renew`
-
+```
+sudo /var/www/espocrm/command.sh cert-renew
+````
 To run this command automatically every day, use [`systemd-run`](https://man.archlinux.org/man/systemd-run.1.en)
-
-`sudo systemd-run --no-ask-password --on-calendar=23:35 --unit=certbot-renew.service sudo /var/www/espocrm/command.sh cert-renew`
+```
+sudo systemd-run --no-ask-password --on-calendar=23:35 --unit=certbot-renew.service sudo /var/www/espocrm/command.sh cert-renew
+```
 
 # Single Sign On Active Directory
 
