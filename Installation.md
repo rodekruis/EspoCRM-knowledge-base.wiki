@@ -83,22 +83,87 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 
 # Security
 
-## Limit ports to 80 and 443
+The following recommendations follow a dedicated EspoCRM [penetration test](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=Eeg1Sf1COPREqHhyVOxMOtYBPVHY-WRSW60oUeMhRpXwZg&e=paiyBC) and [server hardening assessment](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=EZ6wHkeflb9NhCDzQgRCCb8BfG6pOp5h2f2lIHxNP-ZMrw&e=NEUHrR), see those documents for the rationale and more details.
 
-1. Go to the VM in Azure
-2. Go to the Networking tab
-3. Click 'create port rule' with settings: 
-   * Source: IP Addresses: Any
-   * Source port ranges: *
-   * Destination: Any
-   * Destination port ranges: 80
-   * Protocol: Any
-   * Action: Allow
-   * Priority: 310
-   * Description (optional): http
-4. Do the same for port 443 (https)
+### Enable security headers
 
-## Setup Access to VM with Jumpbox
+Enable security headers in `/var/www/espocrm/data/espocrm/data/config-internal.php`
+```php
+ `clientSecurityHeadersDisabled` => `false`
+ `clientCspDisabled` => `false`
+ `clientCspScriptSourceList` => [
+    0 => 'https://maps.googleapis.com'
+  ]
+ `clientStrictTransportSecurityHeaderDisabled` => `false`
+ `clientXFrameOptionsHeaderDisabled` => `false`
+```
+
+### Restrict permissions on server files
+
+```commandline
+sudo chmod 600 /etc/ssh/sshd_config
+sudo chmod 600 /etc/at.deny
+sudo chmod 600 /etc/crontab
+sudo chmod 600 /var/log/*
+sudo chmod 700 /etc/cron.daily
+sudo chmod 700 /etc/cron.hourly
+sudo chmod 700 /etc/cron.weekly
+sudo chmod 700 /etc/cron.monthly
+sudo chmod 750 /home/*
+```
+
+### Install auditd
+install `auditd`
+```commandline
+sudo apt install -y auditd audispd-plugins
+sudo systemctl --now enable auditd
+```
+edit `/etc/default/grub` for automatic startup and to have enough space for logging
+```commandline
+GRUB_CMDLINE_LINUX="audit=1"
+GRUB_CMDLINE_LINUX="audit_backlog_limit=8192"
+```
+update grub2 configuration
+```commandline
+sudo update-grub
+```
+
+### Install Chkrootkit (malaware scanner)
+```commandline
+sudo apt-get install -y chkrootkit
+sudo chkrootkit
+```
+
+### Restrict SSH config
+edit `/etc/ssh/sshd_config` as follows
+```commandline
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256
+KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256
+X11Forwarding no
+LogLevel VERBOSE
+AllowTcpForwarding no
+Compression no
+MaxAuthTries 3
+TPCKeepAlive no
+AllowAgentForwarding no
+LoginGraceTime 2m
+MaxStartups 10:30:60
+```
+
+### Restrict umask setting
+Edit `/etc/login.defs` and edit the `UMASK` and `USERGROUPS_ENAB` lines as follows
+```commandline
+UMASK 027
+USERGROUPS_ENAB no
+```
+
+### Configure journald
+Edit `/etc/systemd/journald.conf` and add the following lines
+```
+Storage=persistent
+```
+
+### [510 only] Setup Access to VM with Jumpbox
 
 A jumpbox for a Virtual Machine is a secure gateway server that provides controlled access to other VMs within a network, often used for administrative tasks and enhanced security.
 
