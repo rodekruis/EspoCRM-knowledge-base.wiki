@@ -66,11 +66,13 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 2. There are [three ways](https://docs.espocrm.com/administration/installation-by-script/) to install EspCRM. The preferred way is to install with SSL/TLS certificate but this requires that you have run the next step called 'Steps to 'connect' a public IP address to a URL:'. Run the following commands for using this preferred way:
    1. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
    2. `sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS]`
-   3. In case you do not have a domain and need to use an IP address to access EspoCRM page, you can run the previous step without the flag `--ssl`
+   3. In case you do not have a domain and need to use an IP address to access EspoCRM page, you can run the previous step without the flag `--ssl`. Note that this is not recommended due to security matters with HTTP.
 3. When the installation is completed, it will list important details of the Espo instance. Note these down in a password manager (like in a Collection in Bitwarden):
    - Public domain IP address/ URL of Espo instance
    - Admin username, password of Espo instance
-4. Login to the newly created EspoCRM instance via the domain (or IP address) to ensure you have access
+4. Login to the newly created EspoCRM instance via the domain (or IP address) to ensure you have access.
+If the public IP address/ URL of the Espo instance is not accessible, make sure the Inbound port rules set/created in VM's Network settings to allow any HTTPS and HTTP. For the latter, it is highly recommended to allow HTTP inbound from specific IP addresses such as (yours, office's) to restrict less secured access.
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/45565029/1f3b2e4b-6f9c-421f-8353-0c4a79b1883f)
 
 ### Steps to 'connect' a public IP address to a URL: (this is called creating a new DNS rule)
 1. Make sure you have access to the Domain Name System (DNS) of the National Society. These docs assume that there is an existing domain. If not, you can buy one via the DNS.
