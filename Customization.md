@@ -11,8 +11,19 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Translations](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#translations)
 
 # Extension creation
+1. Open WinSCP (right the VM (remote), left is local) & login with VM credentials.
+		a. If cannot access check if VM is accessible from your IP address (Azure -> network -> set SSH IP address to your own). 
+2. In /var/www/espocrm/data/espocrm/ find the custom folder. Here all the custom entities + layouts + formulas + labels are stored. 
+3. Copy the whole custom folder to your local computer (drag and drop in WinSCP)
+4. Structure of the "custom" folder: a "manifest.json" file and a "files" folder. 
+5. Now on your local computer
+	1. Create a new folder called "files" and copy the entire "custom" folder in "files". (Don't use the "client" folder).
+	2. Create a template manifest file (copy-paste the deh "manifest.json") and place it in "temp"
+	3. Zip the "files" folder and the "manifest.json" 
+Upload the .zip to your new EspoCRM as an extension. 
 
 More extensive documentation can be found [here](https://github.com/rodekruis/DEH-EspoCRM-Deployment) 
+
 # Template deployment
 
 
