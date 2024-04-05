@@ -1,7 +1,6 @@
 You can find documentation and step-by-step guide on how to customize EspoCRM.
 
-* [Extension Creation]()
-* [Template deployment](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#template-deployment)
+* [Extension Creation](#extensions)
 * [Make custom entities and fields "non-deletable"](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#make-custom-entities-and-fields-non-deletable)
 * [Duplicate checking for custom fields](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/duplication/dupecheck.md)
 * [Create global filters for all users](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/globalFilters/globalFilter.md)
@@ -10,9 +9,25 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Using hooks](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#using-hooks)
 * [Translations](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#translations)
 
-# Extension creation
-1. Open WinSCP (right the VM (remote), left is local) & login with VM credentials.
-		a. If cannot access check if VM is accessible from your IP address (Azure -> network -> set SSH IP address to your own). 
+# Extensions
+## Introduction
+Extensions for EspoCRM can be considered as pre-made templates that you can deploy very fast. This extension can include entities, fields, layouts, formulas and other settings related to entities. This also allows you to quickly copy over a (custom) data model from one instance (e.g. dev) to another EspoCRM instance (e.g. production). The company behind EspoCRM uses [extensions ](https://www.espocrm.com/extensions/)for their offering of paid extra functionality. 
+
+## Structure
+The file structure of the extension package:
+
+1. manifest.json – a file that contains extension properties such as name and version;
+2. files/ – a directory that contains extension files;
+3. scripts/ – a directory that contains extension scripts. (optional)
+
+`NOTE: Extension Name can be configured in the manifest.json`
+
+## Creating an extension
+Prerequisite: a file manager that can handle SSH, for this purpose, [WinSCP ](https://winscp.net/eng/index.php)is recommended, but [PuTTY ](https://www.putty.org/)can most probably also be used
+
+Steps:
+1. Open WinSCP (right the VM (remote), left is your local machine) & login with VM credentials.
+		a. If cannot access: check if VM is accessible from your IP address (Azure -> network -> set SSH IP address to your own). 
 2. In /var/www/espocrm/data/espocrm/ find the custom folder. Here all the custom entities + layouts + formulas + labels are stored. 
 3. Copy the whole custom folder to your local computer (drag and drop in WinSCP)
 4. Structure of the "custom" folder: a "manifest.json" file and a "files" folder. 
@@ -22,10 +37,37 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 	3. Zip the "files" folder and the "manifest.json" 
 Upload the .zip to your new EspoCRM as an extension. 
 
-More extensive documentation can be found [here](https://github.com/rodekruis/DEH-EspoCRM-Deployment) 
+More extensive documentation can be found [here](https://github.com/rodekruis/DEH-EspoCRM-Deployment). Note: the more extensive docs should be moved to this knowledge base in the future. 
 
-# Template deployment
+## Extension deployment
+There are two ways you can deploy an extension onto your EspoCRM: manual deployment via the UI of EspoCRM or via the command line in the Virtual Machine. The easier and preferred way is to deploy it manually via the UI.
 
+### 1. Manual Deployment
+
+Open your espo CRM, as an Admin, and navigate to the extensions page. Click on choose file and select the ZIP
+
+![upload extension](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/110089322/f4134c0c-7e14-4ea4-a1f4-9a749f272b38)
+
+
+Once the Zip is selected click upload and you'll get this pop-up.
+
+![installation](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/110089322/ba442e5f-4f7d-426f-a479-4f933bc7acc7)
+
+Click on Install and that should apply the changes to your espo.
+
+### 2. Via the command line in the Virtual Machine.
+
+Connect to the server where you are hosting EspoCRM via SSH, and navigate to:
+
+`/var/www/espocrm/data/espocrm$`
+
+If you list out the files in this directory, you should see the command.php file. This is what we can use to deploy the extension.
+
+```bash
+php command.php extension --file="path/to/extension/package.zip"
+```
+
+It's important to note, the path to the extension can be a local ZIP  on the computer your're connecting to the VM from.
 
 # Make custom entities and fields "non-deletable"
 
