@@ -21,6 +21,7 @@ The file structure of the extension package:
 3. scripts/ – a directory that contains extension scripts. (optional)
 
 `NOTE: Extension Name can be configured in the manifest.json`
+There is more detailed information on the specifics in this [repository](https://github.com/rodekruis/DEH-EspoCRM-Deployment/blob/main/create-espo-extension-and-entity-using-extension.md#2-entity-specifics)
 
 ## Creating an extension
 Prerequisite: a file manager that can handle SSH, for this purpose, [WinSCP ](https://winscp.net/eng/index.php)is recommended, but [PuTTY ](https://www.putty.org/)can most probably also be used
