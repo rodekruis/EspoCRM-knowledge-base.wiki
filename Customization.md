@@ -105,7 +105,7 @@ There is an easy way to quickly grab the existing flowcharts, workflow or report
 5. Click 'Next' and then 'Run Import'
 6. Confirm if the import status is Complete
 
-## Fields Dynamic Logic
+# Fields Dynamic Logic
 
 Dynamic Logic parameters are available for every field (Administration) > Entity Manager > Fields 
 
