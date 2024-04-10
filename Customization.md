@@ -107,7 +107,7 @@ There is an easy way to quickly grab the existing flowcharts, workflow or report
 
 ## Fields Dynamic Logic
 
-Dynamic Logic parameters are available for every field (Administration > Entity Manager > {Entity Type} > Fields > {field}.
+Dynamic Logic parameters are available for every field (Administration) > Entity Manager > Fields 
 
 The Dynamic Logic allows to define conditions making certain fields visible, required or read-only. Conditions will be checked automatically when data in the form is changed.
 
