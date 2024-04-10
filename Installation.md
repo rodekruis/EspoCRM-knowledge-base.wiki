@@ -137,14 +137,17 @@ update grub2 configuration
 sudo update-grub
 ```
 
-### Install Chkrootkit (malaware scanner)
+### Install Chkrootkit (malware scanner)
 ```commandline
 sudo apt-get install -y chkrootkit
+```
+Run the malware scan and review the result.
+```commandline
 sudo chkrootkit
 ```
 
 ### Restrict SSH config
-edit `/etc/ssh/sshd_config` as follows
+edit `/etc/ssh/sshd_config` as follows. Edited lines should also be uncommented (hash removed).
 ```commandline
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256
 KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256
