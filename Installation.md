@@ -300,7 +300,7 @@ Next, export the current EspoCRM database (inside its own docker container) into
 sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWORD> espocrm > ~/backups/mysqldump_<DATE>.sql
 ```
 
-Once done, the file .sql should be created in the backups folder. The exporting might take long depending on how large the exisiting database is.
+Once done, the file .sql should be created in the backups folder. The exporting might take long depending on how large the existing database is.
 
 ### Step 2: Create a new MySQL database server
 
@@ -358,24 +358,25 @@ Continue in the VM terminal from step 1.
 
     Exit the connection to the database server and return to the VM. Copy the dump .sql created in step 1 to the created database in the server in the previous step :
     ```
-    mysql -h espo-db.mysql.database.azure.com -u <username> -p --database <db-name> < mysqldump_<date>.sql;
+    mysql -h <db-host-url> -u <username> -p --database <db-name> < mysqldump_<date>.sql;
     ```
 
 4. Point EspoCRM to the external database
+
     In the VM, go to the EspoCRM data configuration directory :
     ```
     cd /var/www/espocrm/data/espocrm/data
     ```
 
     Edit the _config-internal.php_ file using your preferred text editor (e.g. [VIM](https://www.linuxfoundation.org/blog/blog/classic-sysadmin-vim-101-a-beginners-guide-to-vim)) by changing :
-    - _host_, _username_, _password_ of the created user of the database, 
-    - _actualDatabaseType_ to _"mysql"_, _actualDatabaseVersionto_ to its version (e.g _8.0_)
+    - _host_, _dbname_, _username_, _password_ of the created user of the database, 
+    - _actualDatabaseType_ to _"mysql"_, _actualDatabaseVersion_ to its version (e.g _8.0_)
 
     ![image](assets/images/config_internal_php.png)
 
     Restart the docker container with the command below. The external MySQL database should then be connected to the Espo.
     ```
-    docker-compose restart
+    sudo /var/www/espocrm/command.sh restart
     ```
 
 ### [Optional] Secure connection to the database server
@@ -383,18 +384,18 @@ Continue in the VM terminal from step 1.
 The secure connection here is done with SSL certificate provided by Azure MySQL.
 1. Download the SSL certificate from the _Networking_ of the Azure MySQL database resource.
 ![image](assets/images/SSL_cert.png)
-2. Copy the certificate to the Espo VM under `/var/www/html/data/` using the command:
+2. Copy the certificate to the Espo VM using the command below, or use (S)FTP client software like [WinSCP](https://winscp.net/eng/index.php):
    ```
-   scp .\<certificatename>.crt.pem <espo-username>@<espo-ip-address>:/home/espo_admin
-   sudo mv DigiCertGlobalRootCA.crt.pem /var/www/espocrm/data/espocrm/data
+   scp .\<certificatename>.crt.pem <espo-username>@<espo-ip-address>:/home/<your-home-dir>
+   sudo mv <certificatename>.crt.pem /var/www/espocrm/data/espocrm/data
    ```
 3. Edit the Espo data configuration file config-internal.php by adding file under `database` this line:
    ```
-   'sslCA' => '/var/www/html/data/ <certificatename>.crt.pem'
+   'sslCA' => '/var/www/espocrm/data/espocrm/data/<certificatename>.crt.pem'
    ```
 4. Restart the docker and SSL should be then used.
    ```
-   docker-compose restart
+   sudo /var/www/espocrm/command.sh restart
    ```
 
 
