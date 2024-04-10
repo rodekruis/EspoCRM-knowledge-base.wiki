@@ -122,7 +122,10 @@ Options − conditions that determine which options are available (for Enum, Arr
 Invalidity − conditions making the field invalid 
 
 Conditions are configured through user interface, no coding required.
+
 ![Screenshot (519)](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/109222295/6bd3b120-2dbe-4f15-83fc-2feb0450367e)
+![Screenshot (520)](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/109222295/3a1d577f-a38c-43a9-b85e-d2f59b3832dd)
+
 
 
 # Using hooks
