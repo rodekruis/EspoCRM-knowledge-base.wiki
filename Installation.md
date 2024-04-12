@@ -97,14 +97,18 @@ sudo /var/www/espocrm/command.sh rebuild
 ### Enable security headers
 
 Enable security headers in `/var/www/espocrm/data/espocrm/data/config-internal.php`
+```
+sudo nano /var/www/espocrm/data/espocrm/data/config-internal.php
+```
+Check if the following is already in this file and if not, add the appropriate lines:
 ```php
- `clientSecurityHeadersDisabled` => `false`
- `clientCspDisabled` => `false`
- `clientCspScriptSourceList` => [
+ 'clientSecurityHeadersDisabled' => false,
+ 'clientCspDisabled' => false,
+ 'clientCspScriptSourceList' => [
     0 => 'https://maps.googleapis.com'
-  ]
- `clientStrictTransportSecurityHeaderDisabled` => `false`
- `clientXFrameOptionsHeaderDisabled` => `false`
+  ],
+ 'clientStrictTransportSecurityHeaderDisabled' => false,
+ 'clientXFrameOptionsHeaderDisabled' => false,
 ```
 
 ### Restrict permissions on server files
@@ -123,7 +127,7 @@ sudo chmod 750 /home/*
 
 ### Install auditd
 install `auditd`
-```commandline
+```
 sudo apt install -y auditd audispd-plugins
 sudo systemctl --now enable auditd
 ```
