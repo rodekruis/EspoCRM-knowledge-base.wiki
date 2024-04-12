@@ -259,22 +259,13 @@ Now open your espocrm instance, and test the login. The login page should look l
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/66999851-98ba-4a3d-92ef-6cd040c98f32)
 
 # Set up outbound email configuration
-EspoCRM documentation can be found [here.](https://docs.espocrm.com/user-guide/imap-smtp-configuration/#smtp-configuration)
 
-Prerequisites: 
-* SMTP server (e.g. smtp.sendgrid.net)
-* API key
-* API secret
+### using SendGrid
+[SendGrid](https://sendgrid.com/en-us) is a cloud-based mass email service owned by Twilio. It offers a free plan with 100 emails/day; 510 has a paid account, contact Maarten to get access.
 
-Note: most Outlook accounts don't support SMTP service. 
-
-Steps to get a SMTP server **with** Sendgrid:
-1. [?????](https://docs.sendgrid.com/for-developers/sending-email/getting-started-smtp)
-
-Steps to get a SMTP server **without** Sendgrid:
-1. ?????
-
-Steps to configure outbound email configuration in EspoCRM:
-1. Administration -> Outbound Emails
-2. In case of using Sendgrid, use the following settings: (crm@510.global as an example but should be removed later)
-![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/110089322/947fcfdb-4f9e-40d2-be86-7a7eeaf0ffca)
+Set up:
+1. Sign up and check the [Setup Guide](https://app.sendgrid.com/guide?integrate=true)
+2. Create a [**sender identity**](https://app.sendgrid.com/settings/sender_auth), i.e. the “from” email address your recipients see in their inbox
+3. Select [**SMTP relay**](https://app.sendgrid.com/guide/integrate/langs/smtp) and create an API key
+4. in EspoCRM, go to Administration -> Outbound Emails, and configure as shown on [SendGrid -> SMTP Relay](https://app.sendgrid.com/guide/integrate/langs/smtp)
+5. select `Send Test Email` and verify that it works
