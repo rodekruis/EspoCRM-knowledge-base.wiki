@@ -110,6 +110,7 @@ Check if the following is already in this file and if not, add the appropriate l
  'clientStrictTransportSecurityHeaderDisabled' => false,
  'clientXFrameOptionsHeaderDisabled' => false,
 ```
+Press `ctrl+x` to exit. Then, press `y` to save the changes
 
 ### Restrict permissions on server files
 
@@ -132,10 +133,16 @@ sudo apt install -y auditd audispd-plugins
 sudo systemctl --now enable auditd
 ```
 edit `/etc/default/grub` for automatic startup and to have enough space for logging
+```
+sudo nano /etc/default/grub
+```
+Changing the following (note for later: it seems that this is a duplicate but this was being recommended by security experts anyway)
 ```commandline
 GRUB_CMDLINE_LINUX="audit=1"
 GRUB_CMDLINE_LINUX="audit_backlog_limit=8192"
 ```
+Press `ctrl+x` to exit. Then, press `y` to save the change
+
 update grub2 configuration
 ```commandline
 sudo update-grub
@@ -151,7 +158,11 @@ sudo chkrootkit
 ```
 
 ### Restrict SSH config
-edit `/etc/ssh/sshd_config` as follows. Edited lines should also be uncommented (hash removed).
+Edit `/etc/ssh/sshd_config` as follows. Edited lines should also be uncommented (hash removed).
+```
+sudo nano /etc/ssh/sshd_config
+```
+
 ```commandline
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256
 KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256
@@ -165,19 +176,30 @@ AllowAgentForwarding no
 LoginGraceTime 2m
 MaxStartups 10:30:60
 ```
+Press `ctrl+x` to exit. Then, press `y` to save the change
 
 ### Restrict umask setting
-Edit `/etc/login.defs` and edit the `UMASK` and `USERGROUPS_ENAB` lines as follows
+Edit `/etc/login.defs` and edit the `UMASK` and `USERGROUPS_ENAB` lines 
+```
+sudo nano /etc/login.defs
+```
+Search for UMASK or USERGROUPS_ENAB with `ctrl + w` and edit it as follows:
+
 ```commandline
 UMASK 027
 USERGROUPS_ENAB no
 ```
+Press `ctrl+x` to exit. Then, press `y` to save the changes
 
 ### Configure journald
 Edit `/etc/systemd/journald.conf` and add the following lines
 ```
+sudo nano /etc/systemd/journald.conf
+```
+```
 Storage=persistent
 ```
+Press `ctrl+x` to exit. Then, press `y` to save the changes
 
 ### [510 only] Setup Access to VM with Jumpbox
 
