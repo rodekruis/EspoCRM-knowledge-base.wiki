@@ -49,6 +49,7 @@ See [KoboConnect docs](https://github.com/rodekruis/kobo-connect#espocrm).
 Note: if debugging is needed, this can be done by [checking the logs of EspoCRM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#access-logs-via-ssh-putty)
 > [!WARNING]  
 > Be aware that boolean values are not send over the REST service by Kobo 
+> Also, fields in EspoCRM cannot be Read-only, because it doesnot allow the REST service to enter information
 
 ## Option 3: use an Azure Logic App
 
