@@ -47,6 +47,8 @@ Below is a very short list of steps, this will be improved in the future
 ## Option 2: use KoboConnect
 See [KoboConnect docs](https://github.com/rodekruis/kobo-connect#espocrm).
 Note: if debugging is needed, this can be done by [checking the logs of EspoCRM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#access-logs-via-ssh-putty)
+> [!WARNING]  
+> Be aware that boolean values are not send over the REST service by Kobo 
 
 ## Option 3: use an Azure Logic App
 
