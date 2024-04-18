@@ -132,6 +132,10 @@ install `auditd`
 sudo apt install -y auditd audispd-plugins
 sudo systemctl --now enable auditd
 ```
+If the above comments do not work. Run the following (to update apt-get), and then try again:
+```
+sudo apt-get update
+```
 edit `/etc/default/grub` for automatic startup and to have enough space for logging
 ```
 sudo nano /etc/default/grub
