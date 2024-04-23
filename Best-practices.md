@@ -10,6 +10,7 @@ If you do espoCRM configuration, try to stick to these best practices:
 
 
 # Fields
+* Make all fields audited - it will help track changes made to data
 * Never use integer fields for phone numbers, as the have a [technical maximum](https://learn.microsoft.com/en*us/cpp/cpp/integer*limits?view=msvc*170) of 2147483647
 * For regular expression *> varchar (also phone number)
 * All fields should be audited (change history)
