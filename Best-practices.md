@@ -18,6 +18,7 @@ If you do espoCRM configuration, try to stick to these best practices:
 * For calculated fields, only show if populated
 
 # Entities
+* Use entity type "Person" for entities containing PII (it gives you the possibility to have phone number field type and more control over PII)
 * Not use default contact entity but create new one for more flexibility / has too prominent role in espo
 * Avoid naming ENTITIES as following to avoid possible conflicts: `Match`
 
