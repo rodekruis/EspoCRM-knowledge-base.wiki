@@ -33,8 +33,8 @@ Steps:
 3. Copy the whole custom folder to your local computer (drag and drop in WinSCP)
 4. Structure of the "custom" folder: a "manifest.json" file and a "files" folder. 
 5. Now on your local computer
-	1. Create a new folder called "files" and copy the entire "custom" folder in "files". (Don't use the "client" folder).
-	2. Create a template manifest file (copy-paste the deh "manifest.json") and place it in "temp"
+	1. Create a new folder called "files" and copy the entire "custom" folder in "files". (Don't use the "client" folder if that exists).
+	2. Create a template manifest file (copy-paste the deh "manifest.json") and place it on the same folder level next to the "files" folder
 	3. Zip the "files" folder and the "manifest.json" 
 Upload the .zip to your new EspoCRM as an extension. 
 
