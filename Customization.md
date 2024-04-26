@@ -6,6 +6,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Create global filters for all users](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/globalFilters/globalFilter.md)
 * [Field validation with regex](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/fieldValidation/fieldValidation.md)
 * [Export and import flowcharts, workflows and reports](#export-and-import-flowcharts-workflows-and-reports)
+* [Data retention flowcharts]()
 * [Using hooks](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#using-hooks)
 * [Translations](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#translations)
 
@@ -126,7 +127,18 @@ Conditions are configured through user interface, no coding required.
 ![Screenshot (519)](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/109222295/6bd3b120-2dbe-4f15-83fc-2feb0450367e)
 ![Screenshot (520)](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/109222295/3a1d577f-a38c-43a9-b85e-d2f59b3832dd)
 
+# Data retention flowcharts
+It is best practice to remove unused data periodicallly. This is to avoid doing harm with unnecessary storing personal data and to make sure the database is kept clean. 
 
+Removing data can be done in multiple methods:
+1. With Flowcharts and Reports. This requires to purchase the EspoCRM Advanced Pack
+2. With a cron job on the VM that queries the database on specific conditions for deletion and then sets deleted = true
+3. With a central service (logic app or web app / API) that goes through all registered EspoCRM instances and deletes certain unused data.
+
+Only the first method (flowcharts and reports) is currently implemented.
+
+## Removing data with flowcharts and reports
+This solution requires the Advanced Package from EspoCRM and at least one report and one flowchart. For DEH, the following [data retention flowchart and report](https://github.com/rodekruis/EspoCRM-knowledge-base/tree/main/customization/dataRetention) have been made. This template will only work if there are Cases (specific entity from DEH) in your instance. If you have another entity that you want to remove records from, you can adjust these templates accordingly. The templates can be imported via the Import module in EspoCRM UI.
 
 # Using hooks
 
