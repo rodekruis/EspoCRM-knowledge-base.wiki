@@ -21,3 +21,16 @@ Given an Integer field `age` and a Date field `dateOfBirth`
 
 `age = datetime\diff(datetime\today(), dateOfBirth, 'years'); `
 Also see: [datetime - EspoCRM Documentation](https://docs.espocrm.com/administration/formula/datetime/#datetimediff)
+
+
+### Set name of record
+`name = <fieldname>;`
+This name will also show if there is relationships and the related record is shown in the layout.
+
+
+### Get information from related record
+`record\attribute(ENTITY_TYPE, ID, ATTRIBUTE)`
+For example get the date of visit for a patient record, where the Patient and Visit entities are related:
+`$refField = record\attribute(‘Visit’, visitId, ’dateOfVisit’);`
+
+See: [record - EspoCRM Documentation](https://docs.espocrm.com/administration/formula/record/#recordattribute)
