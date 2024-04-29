@@ -15,3 +15,6 @@ if (age < 5) {
     ageGroup = "60+";
 };
 ```
+
+### Calculate age
+$age = datetime\diff(datetime\today(), $dateofBirth, 'years'); Also see: [datetime - EspoCRM Documentation](https://docs.espocrm.com/administration/formula/datetime/#datetimediff)
