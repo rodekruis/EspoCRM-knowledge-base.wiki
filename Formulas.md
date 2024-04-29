@@ -17,7 +17,7 @@ if (age < 5) {
 ```
 
 ### Calculate age
-Given an Integer field `age` and a Date field 'dateOfBirth'
+Given an Integer field `age` and a Date field `dateOfBirth`
 
 `age = datetime\diff(datetime\today(), dateOfBirth, 'years'); `
 Also see: [datetime - EspoCRM Documentation](https://docs.espocrm.com/administration/formula/datetime/#datetimediff)
