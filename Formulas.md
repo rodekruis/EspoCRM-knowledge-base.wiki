@@ -30,6 +30,7 @@ This name will also show if there is relationships and the related record is sho
 
 ### Get information from related record
 `record\attribute(ENTITY_TYPE, ID, ATTRIBUTE)`
+
 For example get the date of visit for a patient record, where the Patient and Visit entities are related:
 `$refField = record\attribute(‘Visit’, visitId, ’dateOfVisit’);`
 
