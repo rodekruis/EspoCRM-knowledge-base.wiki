@@ -84,3 +84,9 @@ espo_client.request('PUT', "MyEntity/myID", {"myfield": "mynewvalue"})
 > for record in records:
 >     espo_client.request('PUT', f"MyEntity/{record['id']}", {"myfield": "mynewvalue"})
 > ```
+
+## Inspect API calls done by EspoCRM
+- If you do any action within Espo, you can inspect the website and see which API calls are used to execute the action you just did.
+- So, when being on the EspoCRM site, you can right click and choose “Inspect”, then go to “Network” and see the different actions that have taken place (eg. after creating a new field with conditionality).
+- You can go through it and find the one you are interested in and inspect both the “Headers” and “Payload”.
+- The information there could support you in writing your script.
