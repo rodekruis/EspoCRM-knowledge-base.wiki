@@ -8,6 +8,7 @@ On this page you can find here information on how to:
 * [Renew SSL Certificate (Automatically)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate-automatically)
 * [Single Sign On Active Directory](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)
 * [Set up the outbound email configuration](#set-up-outbound-email-configuration)
+* [Increase disk size](#increase-disk-size)
 
 
 # Setting binary logs expiry policy
