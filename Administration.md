@@ -269,3 +269,5 @@ Set up:
 3. Select [**SMTP relay**](https://app.sendgrid.com/guide/integrate/langs/smtp) and create an API key
 4. in EspoCRM, go to Administration -> Outbound Emails, and configure as shown on [SendGrid -> SMTP Relay](https://app.sendgrid.com/guide/integrate/langs/smtp)
 5. select `Send Test Email` and verify that it works
+
+# Increase disk size
