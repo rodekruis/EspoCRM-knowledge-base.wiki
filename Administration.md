@@ -274,9 +274,10 @@ Set up:
 # Increase disk size
 
 Problems with your EspoCRM instance arise when the disk is full, you will probably get an Error 500 and things won't work. _More information on what happens?_
+
 To solve, follow the next steps:
-1. Review the disk usage to see if indeed the disk is full
-2. If full, increase the disk size
+1. [Review the disk usage](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#review-disk-usage) to see if indeed the disk is full
+2. If full, [increase the disk size](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#increase-disk-size-1)
 
 ## Review disk usage
 - Log in to the VM
