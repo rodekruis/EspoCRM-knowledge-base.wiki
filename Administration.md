@@ -272,3 +272,28 @@ Set up:
 5. select `Send Test Email` and verify that it works
 
 # Increase disk size
+
+Problems with your EspoCRM instance arise when the disk is full, you will probably get an Error 500 and things won't work. _More information on what happens?_
+To solve, follow the next steps:
+1. Review the disk usage to see if indeed the disk is full
+2. If full, increase the disk size
+
+## Review disk usage
+- Log in to the VM
+- Run the following command: `df -h`
+- The output will show you the amount of disk space available per file/folder
+- Inspect if `/dev/root` is on 100%
+
+## Increase disk size
+- In Azure, go to the VM
+- Stop the VM
+  - Important! The EspoCRM instance will not be accessible, so make sure to inform the correct people and plan well
+- Go to Settings > Disks
+- Select the disk that needs to be increased in size
+- Go to Settings > Size + performance
+- Select the new disk size needed
+- Click on "Resize"
+- Start VM again
+  - Review if EspoCRM is live again, update relevant people
+
+Also see: [Resize a managed disk in the Azure portal](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/expand-os-disk)
