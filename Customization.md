@@ -204,9 +204,10 @@ By using metadata hooks, we can dynamically adjust the structure of EspoCRM to s
 
 Translations in EspoCRM can be done by changing the labels in the [Label Manager](https://www.espocrm.com/tips/label-manager/). Since this can be a lot of work to translate manually, there is a [special script ](https://github.com/rodekruis/espo-translate)to translate all the custom only (!) entities automatically. After automatic translation, one should still check the quality of the translations in the Label Manager and potentially add or edit translations. The preferred language can be selected by users by clicking on the three dots in the top-right of the screen and then selecting Language.
 
-*Translate headers in the list view*
+**Translate headers in the list view**
+
 In some DEH cases the headings in the list-view of the entities were not translated even though the label manager was filled in correctly. 
-- A solution has been found for this item by editing the *espocrm extension*. 
+- A solution has been found for this item by editing the **espocrm extension**.
 - Go to the *\custom\Espo\Custom\Resources\layouts\Entity\list.json).
 - Delete the list .json file for each field. This will enable the translations provided in the i18n folders to be used instead.
 - Repeat for listSmall.
