@@ -206,7 +206,7 @@ Translations in EspoCRM can be done by changing the labels in the [Label Manager
 
 **Bug fix: translate headers in the list view**
 
-In some cases the headings in the list-view are not translated even though the translations were correctly filled in the label manager. A solution has been found for this item by editing the EspoCRM backend:
+In some cases the headings in the list-view are not translated even though the translations are correctly filled in the label manager. A solution has been found for this item by editing the EspoCRM backend:
 - Go to `/var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/layouts`.
 - For each entity, go into its folder and delete `list.json`; this will enable the translations provided in the i18n folders to be used instead.
 - Repeat for `listSmall.json`.
