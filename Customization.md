@@ -78,6 +78,20 @@ It's important to note, the path to the extension can be a local ZIP  on the com
 - to make a Field non-deletable set `"isCustom": false` under `fields/<MyField>` in
 `custom/Espo/Custom/Resources/metadata/entityDefs/<MyEntity>.json`
 
+# Calculate fields continuously without flowcharts
+If a field can be calculated with [EspoCRM-compatible SQL expressions](https://docs.espocrm.com/user-guide/complex-expressions/), you can configure it so that it will be calculated "at runtime", i.e. each time it is visualized in any layout, automatically. For example, to calculate `age` from `dateofBirth` in the entity `cPersonAffected`, edit the `age` field in `.../Custom/Resources/metadata/entityDefs/cPersonAffected.json` as 
+```
+...
+"age": {
+            "type": "int",
+            "notStorable": true,
+            "readOnly": true,
+            "isCustom": true,
+            "select": "YEAR(NOW())-YEAR(cPersonAffected.dateof_birth)"
+        },
+...
+```
+
 # Duplicate checking for custom fields
 Click [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/duplication/dupecheck.md)
 
