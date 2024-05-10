@@ -81,7 +81,6 @@ It's important to note, the path to the extension can be a local ZIP  on the com
 # Calculate fields continuously without flowcharts
 If a field can be calculated with [EspoCRM-compatible SQL expressions](https://docs.espocrm.com/user-guide/complex-expressions/), you can configure it so that it will be calculated "at runtime", i.e. each time it is visualized in any layout, automatically. For example, to calculate `age` from `dateofBirth` in the entity `cPersonAffected`, edit the `age` field in `.../Custom/Resources/metadata/entityDefs/cPersonAffected.json` as 
 ```
-...
 "age": {
             "type": "int",
             "notStorable": true,
@@ -89,7 +88,6 @@ If a field can be calculated with [EspoCRM-compatible SQL expressions](https://d
             "isCustom": true,
             "select": "YEAR(NOW())-YEAR(cPersonAffected.dateof_birth)"
         },
-...
 ```
 
 # Duplicate checking for custom fields
