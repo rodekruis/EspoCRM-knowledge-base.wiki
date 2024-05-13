@@ -86,7 +86,7 @@ If a field can be calculated with [EspoCRM-compatible SQL expressions](https://d
             "notStorable": true,
             "readOnly": true,
             "isCustom": true,
-            "select": "YEAR(NOW())-YEAR(cPersonAffected.dateof_birth)"
+            "select": "YEAR(NOW()) - YEAR(cPersonAffected.dateof_birth) - IF(MONTH(NOW()) < MONTH(cPersonAffected.dateof_birth) OR (MONTH(NOW()) = MONTH(cPersonAffected.dateof_birth) AND DAY(NOW()) < DAY(cPersonAffected.dateof_birth)), 1, 0)"
         },
 ```
 
