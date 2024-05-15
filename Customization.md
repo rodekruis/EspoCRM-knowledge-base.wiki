@@ -245,46 +245,7 @@ Store this JSON file on your local machine.
 
 The JSON structure for implementing cascade selections appears as follows:
 
-
-{
-    "controller": "controllers/record",
-    "boolFilterList": [
-        "onlyMy"
-    ],
-    "dynamicLogic": {
-        "options": {
-            "TEST2": [
-                {
-                    "optionList": [
-                        "C",
-                        "D"
-                    ],
-                    "conditionGroup": [
-                        {
-                            "type": "equals",
-                            "attribute": "TEST1",
-                            "value": "A"
-                        }
-                    ]
-                },
-                {
-                    "optionList": [
-                        "E",
-                        "F",
-                        "G"
-                    ],
-                    "conditionGroup": [
-                        {
-                            "type": "equals",
-                            "attribute": "TEST1",
-                            "value": "B"
-                        }
-                    ]
-                }
-            ]
-        }
-    }
-}
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/130642075/18fe0e58-bd16-4904-8661-37f00bd49f03)
 
 This configuration links two enum fields, TEST1 and TEST2. The selections available in TEST2 depend on the option chosen in TEST1. For instance, selecting 'A' in TEST1 offers 'C' and 'D' in TEST2.
 
