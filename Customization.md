@@ -250,20 +250,10 @@ The JSON structure for implementing cascade selections appears as follows:
 
 This configuration links two enum fields, TEST1 and TEST2. The selections available in TEST2 depend on the option chosen in TEST1. For instance, selecting 'A' in TEST1 offers 'C' and 'D' in TEST2.
 
-3. Bulk Updating Options
+### 3. Bulk Updating Options
 This method should only be used when there are a large number of options that need to be edited, prepare your data in the following CSV format:
 
-letter | word
-A | Apple
-A | Acrobat
-A | Arrow
-B | Bull
-B | Bear
-B | Bee
-C | Crab
-C | Cow
-C | Cat
-
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/130642075/0362b2b9-b34c-4426-b192-aa235b4d05e2)
 
 Where the column headers are the internal field names, and the cells refer to the internal options name in EspoCRM.
 
@@ -281,7 +271,7 @@ Store the json file, and the csv you created in the same directory, along with t
 Access the VM via SSH and delete the original JSON file using the following SSH command:
 rm /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/YourEntity.json
 
-**Important: **This action is irreversible, so proceed with caution.
+**Important**: This action is irreversible, so proceed with caution.
 
 ### 6. Transfer the New JSON File
 
