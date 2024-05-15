@@ -2,6 +2,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 
 * [Extension Creation](#extensions)
 * [Make custom entities and fields "non-deletable"](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#make-custom-entities-and-fields-non-deletable)
+* [Calculate fields continuously without flowcharts](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#calculate-fields-continuously-without-flowcharts)
 * [Duplicate checking for custom fields](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/duplication/dupecheck.md)
 * [Create global filters for all users](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/globalFilters/globalFilter.md)
 * [Field validation with regex](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/fieldValidation/fieldValidation.md)
