@@ -222,3 +222,69 @@ In some cases the headings in the list-view are not translated even though the t
 - Go to `/var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/layouts`.
 - For each entity, go into its folder and delete `list.json`; this will enable the translations provided in the i18n folders to be used instead.
 - Repeat for `listSmall.json`.
+
+
+
+# Cascading Select Customisation via backend
+
+## Guidelines for Modifying Cascade Selections in EspoCRM
+
+**To efficiently update cascade selections within EspoCRM for your custom entities, follow the detailed steps outlined below:**
+
+### 1. Access the JSON Configuration
+
+SSH into your server and navigate to the directory containing the relevant JSON file for your entity:
+
+For example:
+
+cd /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/YourEntity.json
+
+Store this JSON file on your local machine.
+
+### 2. JSON Configuration for Cascade Selection
+
+The JSON structure for implementing cascade selections appears as follows:
+
+
+{
+    "controller": "controllers/record",
+    "boolFilterList": [
+        "onlyMy"
+    ],
+    "dynamicLogic": {
+        "options": {
+            "TEST2": [
+                {
+                    "optionList": [
+                        "C",
+                        "D"
+                    ],
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "TEST1",
+                            "value": "A"
+                        }
+                    ]
+                },
+                {
+                    "optionList": [
+                        "E",
+                        "F",
+                        "G"
+                    ],
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "TEST1",
+                            "value": "B"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}
+
+This configuration links two enum fields, TEST1 and TEST2. The selections available in TEST2 depend on the option chosen in TEST1. For instance, selecting 'A' in TEST1 offers 'C' and 'D' in TEST2.
+
