@@ -250,3 +250,53 @@ The JSON structure for implementing cascade selections appears as follows:
 
 This configuration links two enum fields, TEST1 and TEST2. The selections available in TEST2 depend on the option chosen in TEST1. For instance, selecting 'A' in TEST1 offers 'C' and 'D' in TEST2.
 
+3. Bulk Updating Options
+This method should only be used when there are a large number of options that need to be edited, prepare your data in the following CSV format:
+
+letter | word
+A | Apple
+A | Acrobat
+A | Arrow
+B | Bull
+B | Bear
+B | Bee
+C | Crab
+C | Cow
+C | Cat
+
+
+Where the column headers are the internal field names, and the cells refer to the internal options name in EspoCRM.
+
+Make sure these fields already exist in your CRM!
+
+### 4. Backup and Automation
+
+Create a copy of the json file you took from the VM, and store it as a back up, in case this may be required later.
+
+Store the json file, and the csv you created in the same directory, along with this following Python script.
+
+
+### 5. Remove the Old JSON File
+
+Access the VM via SSH and delete the original JSON file using the following SSH command:
+rm /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/YourEntity.json
+
+**Important: **This action is irreversible, so proceed with caution.
+
+### 6. Transfer the New JSON File
+
+Copy the updated JSON file from your local machine to the VM using SCP, as direct writing may be restricted, you should use the following workaround, copy the file to a temporary folder on the vm using the following command:
+
+scp C:\path\to\local\file.json username@vm_ip:/var/tmp/
+
+
+### 7. Move the File into Place
+
+If you had to place the file in a temporary SSH into the VM and move the file to the final directory using:
+
+sudo mv /var/tmp/your_file.json /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/
+
+### 8. Final Steps in EspoCRM
+
+Log into the admin panel of EspoCRM.
+Clear the cache, rebuild the backend, and refresh the page to apply changes.
