@@ -263,8 +263,9 @@ Make sure these fields already exist in your CRM!
 
 Create a copy of the json file you took from the VM, and store it as a back up, in case this may be required later.
 
-Store the json file, and the csv you created in the same directory, along with this following Python script.
+Store the json file, and the csv you created in the same directory, along with the following [Python script](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/CascadingSelect.py).
 
+Make sure to add the names of your JSON files and the CSV at the top of the script. Some adjustments may be required, as this script assumes the cascading select is based on the answer equaling an option in another field, if you need the options to only when it does not equal, or some other option, you will need to adjust the script.
 
 ### 5. Remove the Old JSON File
 
