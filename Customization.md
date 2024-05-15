@@ -283,7 +283,7 @@ scp C:\path\to\local\file.json username@vm_ip:/var/tmp/
 
 ### 7. Move the File into Place
 
-If you had to place the file in a temporary SSH into the VM and move the file to the final directory using:
+If you had to place the file in a temporary folder, SSH into the VM and move the file to the final directory using:
 
 sudo mv /var/tmp/your_file.json /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/
 
