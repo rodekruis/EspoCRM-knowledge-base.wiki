@@ -521,4 +521,60 @@ If you want to adjust the Worker Skills configuration please see this [guide](do
 See [Life Cycle Diagrams](docs/operation/lifecycle.md) for informaiton about the life-cycles of conversations and calls.
 
 If the Azure Resources Stack profiles need different settings, this can be done by [updating a scaling profile](docs/operation/stack-scaling.md). In a similar way, the Terraform (State) Files could be [adjusted here](terraform).
- 
+
+# AfricasTalking integration
+
+It is possible to send SMS messages through [AfricasTalking](https://africastalking.com/) from EspoCRM. We need:
+1. An active AfricasTalking Account, with an active App.
+2. The [EspoCRM Advanced Pack](https://www.espocrm.com/extensions/advanced-pack), to use flowcharts.
+3. A dedicated entity in EspoCRM, e.g. `Message`.
+4. [OPTIONAL] A dedicated webhook for status callbacks, e.g. an Azure Function.
+
+## Simple setup (without status callbacks)
+
+The `Message` entity needs to contain the following fields:
+* `text` (`text`)
+* `to` (`varchar`)
+* `sentAt` (`datetime`)
+* `messageId` (`varchar`)
+* `cost` (`varchar`)
+* `status` (`varchar`)
+* `statusCode` (`enum`), with values 100, 101, 102, 401, etc. see complete list in the [AfricasTalking API docs](https://developers.africastalking.com/docs/sms/sending/bulk)
+
+Recover your AfricasTalking username and API key (find it in AfricasTalking > Home > Apps).
+
+The messages can then be sent via a dedicated Flowchart, which needs to contain at least:
+
+1. One `task` that first `Send HTTP Request` to the AfricasTalking API then `Execute Formula Script` to save the AfricasTalking  message ID
+```
+Request Type
+POST
+URL
+https://api.africastalking.com/version1/messaging
+Headers
+Accept: application/json
+apiKey: <your API key>
+Content Type
+application/x-www-form-urlencoded
+Payload
+{
+    "username": "<your username>",
+    "to": "{$to}",
+    "message": "{$text}"
+}
+```
+```
+Execute Formula Script
+status = json\retrieve($_lastHttpResponseBody, 'SMSMessageData.Recipients.0.status');
+statusCode = json\retrieve($_lastHttpResponseBody, 'SMSMessageData.Recipients.0.statusCode');
+cost = json\retrieve($_lastHttpResponseBody, 'SMSMessageData.Recipients.0.cost');
+messageId = json\retrieve($_lastHttpResponseBody, 'SMSMessageData.Recipients.0.messageId');
+if (status == "Success") {
+    sentAt = datetime\now();
+}
+```
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/26323051/92e80767-a4ab-4676-a45a-0fb1d610f769)
+
+
+## Advanced setup (with status callbacks)
+TBI
