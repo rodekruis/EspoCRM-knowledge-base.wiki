@@ -253,7 +253,7 @@ This configuration links two enum fields, TEST1 and TEST2. The selections availa
 ### 3. Bulk Updating Options
 This method should only be used when there are a large number of options that need to be edited, prepare your data in the following CSV format:
 
-![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/130642075/0362b2b9-b34c-4426-b192-aa235b4d05e2)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/130642075/80922e8b-dad0-43d6-bee0-fa244a77e792)
 
 Where the column headers are the internal field names, and the cells refer to the internal options name in EspoCRM.
 
