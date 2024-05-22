@@ -246,9 +246,10 @@ Store this JSON file on your local machine.
 
 The JSON structure for implementing cascade selections appears as follows:
 
-![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/130642075/18fe0e58-bd16-4904-8661-37f00bd49f03)
+![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/130642075/9b16a1b8-aa6d-4e99-802a-e8f245dcaeb5)
 
-This configuration links two enum fields, TEST1 and TEST2. The selections available in TEST2 depend on the option chosen in TEST1. For instance, selecting 'A' in TEST1 offers 'C' and 'D' in TEST2.
+
+This configuration links two enum fields, for example, Country and Province. The selections available in Province depend on the option chosen in Country. For instance, selecting 'Hungary' in TEST1 offers 'Budapest', 'Bacs Kiskun', and others in Province.
 
 ### 3. Bulk Updating Options
 This method should only be used when there are a large number of options that need to be edited, prepare your data in the following CSV format:
