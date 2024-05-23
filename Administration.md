@@ -261,15 +261,20 @@ Now open your espocrm instance, and test the login. The login page should look l
 
 # Set up outbound email configuration
 
-### using SendGrid
-[SendGrid](https://sendgrid.com/en-us) is a cloud-based mass email service owned by Twilio. It offers a free plan with 100 emails/day; 510 has a paid account, contact Maarten to get access.
+> [!IMPORTANT]
+> **The recommended service to handle emails is SendGrid, see [how to set it up](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#).**
 
-Set up:
-1. Sign up and check the [Setup Guide](https://app.sendgrid.com/guide?integrate=true)
-2. Create a [**sender identity**](https://app.sendgrid.com/settings/sender_auth), i.e. the “from” email address your recipients see in their inbox
-3. Select [**SMTP relay**](https://app.sendgrid.com/guide/integrate/langs/smtp) and create an API key
-4. in EspoCRM, go to Administration -> Outbound Emails, and configure as shown on [SendGrid -> SMTP Relay](https://app.sendgrid.com/guide/integrate/langs/smtp)
-5. select `Send Test Email` and verify that it works
+In general, you need to set up Simple Mail Transfer Protocol. Users can set it up in Preferences as well as in their Personal Email Accounts. An administrator can also allow to use System SMTP (make it shared).
+ 
+You need to check with your IT department what email account you can use for EspoCRM.
+
+To setup SMTP, do the following:
+* Go to Administration > Outbound Emails.
+* Enter your SMTP Host name; in SMTP security field select TLS for a secure connection. A proper SMTP Port will be set automatically.
+* Enter the password.
+* Click on Send Test Email to check whether everything was specified correctly. 
+
+If the connection is successful, you will receive test email on the specified email address.
 
 # Increase disk size
 
