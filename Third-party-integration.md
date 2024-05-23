@@ -4,9 +4,10 @@ You can find documentation and step-by-step guide on how to integrate EspoCRM wi
 * [Power Query (Excel & Power BI)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#integrate-espocrm-with-powerbi-via-api)
 * [121](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#121)
 * RedRose
-* [SendGrid](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#SendGrid)
-* [Twilio Messaging](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-messaging-integration)
+* [SendGrid](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#SendGrid) (emails)
+* [Twilio Messaging](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-messaging-integration) (SMS, WhatsApp)
 * [Twilio Flex (DEH)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-flex-deh)
+* [Africa's Talking](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#AfricasTalking) (SMS)
 
 # Integrate espoCRM with KoBo
 This article explains how to integrate espoCRM with kobotoolbox. In this example we are using the [IFRC server](https://kobonew.ifrc.org/). There are two options for doing this:
@@ -519,7 +520,7 @@ See [Life Cycle Diagrams](docs/operation/lifecycle.md) for informaiton about the
 
 If the Azure Resources Stack profiles need different settings, this can be done by [updating a scaling profile](docs/operation/stack-scaling.md). In a similar way, the Terraform (State) Files could be [adjusted here](terraform).
 
-# AfricasTalking integration
+# AfricasTalking
 
 It is possible to send SMS messages through [AfricasTalking](https://africastalking.com/) from EspoCRM. We need:
 1. An active AfricasTalking Account, with an active App.
