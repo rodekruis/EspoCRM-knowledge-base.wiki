@@ -4,7 +4,7 @@ You can find documentation and step-by-step guide on how to integrate EspoCRM wi
 * [Power Query (Excel & Power BI)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#integrate-espocrm-with-powerbi-via-api)
 * [121](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#121)
 * RedRose
-* [Email sending](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#sending-email-messages)
+* [SendGrid](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#SendGrid)
 * [Twilio Messaging](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-messaging-integration)
 * [Twilio Flex (DEH)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-flex-deh)
 
@@ -392,19 +392,16 @@ This article explains how to integrate espoCRM with 121. In this example we are 
       ```
     - Create an end event and draw arrows
 
-# Sending email messages
- 
-In order to send out email messages you need to set up Simple Mail Transfer Protocol. Users can set it up in Preferences as well as in their Personal Email Accounts. An administrator can also allow to use System SMTP (make it shared).
- 
-You need to check with your IT department what email account you can use for EspoCRM.
+# SendGrid
 
-To setup SMTP, do the following:
-* Go to Administration > Outbound Emails.
-* Enter your SMTP Host name; in SMTP security field select TLS for a secure connection. A proper SMTP Port will be set automatically.
-* Enter the password.
-* Click on Send Test Email to check whether everything was specified correctly. 
+[SendGrid](https://sendgrid.com/en-us) is a cloud-based mass email service owned by Twilio. It offers a free plan with 100 emails/day; 510 has a paid account, contact Maarten to get access.
 
-If the connection is successful, you will receive test email on the specified email address.
+Set up:
+1. Sign up and check the [Setup Guide](https://app.sendgrid.com/guide?integrate=true)
+2. Create a [**sender identity**](https://app.sendgrid.com/settings/sender_auth), i.e. the “from” email address your recipients see in their inbox
+3. Select [**SMTP relay**](https://app.sendgrid.com/guide/integrate/langs/smtp) and create an API key
+4. in EspoCRM, go to Administration -> Outbound Emails, and configure as shown on [SendGrid -> SMTP Relay](https://app.sendgrid.com/guide/integrate/langs/smtp)
+5. select `Send Test Email` and verify that it works
 
 
 # Twilio Messaging integration
