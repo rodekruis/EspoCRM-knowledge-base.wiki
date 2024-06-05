@@ -7,6 +7,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Create global filters for all users](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/globalFilters/globalFilter.md)
 * [Field validation with regex](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/fieldValidation/fieldValidation.md)
 * [Export and import flowcharts, workflows and reports](#export-and-import-flowcharts-workflows-and-reports)
+* [Fields Dynamic Logic](#fields-dynamic-logic)
 * [Data retention flowcharts](#data-retention-flowcharts)
 * [Using hooks](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#using-hooks)
 * [Translations](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#translations)
@@ -140,6 +141,20 @@ Conditions are configured through user interface, no coding required.
 ![Screenshot (519)](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/109222295/6bd3b120-2dbe-4f15-83fc-2feb0450367e)
 ![Screenshot (520)](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/109222295/3a1d577f-a38c-43a9-b85e-d2f59b3832dd)
 
+## Conditional Options
+
+Here are some scrips to efficiently set up advanced conditional options.
+
+### Cascading Enum Fields
+Add conditional options to an enum field (`targetfield`) based on the values of another enum field (`conditionalfield`).
+
+Example: if `conditionalfield` has values X and Y, then `targetfield` can only have values X and Y.
+
+See [addEnumConditionalField.py](https://github.com/rodekruis/EspoCRM-knowledge-base/tree/main/customization/conditionalOptions#addenumconditionalfieldpy)
+
+### Custom Cascading Select
+Under constructions, see [CascadingSelect.py](https://github.com/rodekruis/EspoCRM-knowledge-base/tree/main/customization/conditionalOptions#cascadingselectpy)
+
 # Data retention flowcharts
 It is best practice to remove unused data periodicallly. This is to avoid doing harm with unnecessary storing personal data and to make sure the database is kept clean. 
 
@@ -215,7 +230,7 @@ By using metadata hooks, we can dynamically adjust the structure of EspoCRM to s
 
 # Translations
 
-Translations in EspoCRM can be done by changing the labels in the [Label Manager](https://www.espocrm.com/tips/label-manager/). Since this can be a lot of work to translate manually, there is a [special script ](https://github.com/rodekruis/espo-translate)to translate all the custom only (!) entities automatically. After automatic translation, one should still check the quality of the translations in the Label Manager and potentially add or edit translations. The preferred language can be selected by users by clicking on the three dots in the top-right of the screen and then selecting Language.
+Translations in EspoCRM can be done by changing the labels in the [Label Manager](https://www.espocrm.com/tips/label-manager/). Since this can be a lot of work to translate manually, there is a [special script](https://github.com/rodekruis/espo-translate) to translate everything automatically. One can choose whether to translate only custom entities or the whole application. After automatic translation, one should still check the quality of the translations in the Label Manager and potentially add or edit translations. The preferred language can be selected by users by clicking on the three dots in the top-right of the screen and then selecting Language.
 
 **Bug fix: translate headers in the list view**
 
@@ -223,72 +238,3 @@ In some cases the headings in the list-view are not translated even though the t
 - Go to `/var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/layouts`.
 - For each entity, go into its folder and delete `list.json`; this will enable the translations provided in the i18n folders to be used instead.
 - Repeat for `listSmall.json`.
-
-
-
-# Cascading Select Customisation via backend
-
-## Guidelines for Modifying Cascade Selections in EspoCRM
-
-**To efficiently update cascade selections within EspoCRM for your custom entities, follow the detailed steps outlined below:**
-
-### 1. Access the JSON Configuration
-
-SSH into your server and navigate to the directory containing the relevant JSON file for your entity:
-
-For example:
-
-cd /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/YourEntity.json
-
-Store this JSON file on your local machine.
-
-### 2. JSON Configuration for Cascade Selection
-
-The JSON structure for implementing cascade selections appears as follows:
-
-![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/130642075/9b16a1b8-aa6d-4e99-802a-e8f245dcaeb5)
-
-
-This configuration links two enum fields, for example, Country and Province. The selections available in Province depend on the option chosen in Country. For instance, selecting 'Hungary' in TEST1 offers 'Budapest', 'Bacs Kiskun', and others in Province.
-
-### 3. Bulk Updating Options
-This method should only be used when there are a large number of options that need to be edited, prepare your data in the following CSV format:
-
-![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/130642075/80922e8b-dad0-43d6-bee0-fa244a77e792)
-
-Where the column headers are the internal field names, and the cells refer to the internal options name in EspoCRM.
-
-Make sure these fields already exist in your CRM!
-
-### 4. Backup and Automation
-
-Create a copy of the json file you took from the VM, and store it as a back up, in case this may be required later.
-
-Store the json file, and the csv you created in the same directory, along with the following [Python script](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/CascadingSelect.py).
-
-Make sure to add the names of your JSON files and the CSV at the top of the script. Some adjustments may be required, as this script assumes the cascading select is based on the answer equaling an option in another field, if you need the options to only when it does not equal, or some other option, you will need to adjust the script.
-
-### 5. Remove the Old JSON File
-
-Access the VM via SSH and delete the original JSON file using the following SSH command:
-rm /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/YourEntity.json
-
-**Important**: This action is irreversible, so proceed with caution.
-
-### 6. Transfer the New JSON File
-
-Copy the updated JSON file from your local machine to the VM using SCP, as direct writing may be restricted, you should use the following workaround, copy the file to a temporary folder on the vm using the following command:
-
-scp C:\path\to\local\file.json username@vm_ip:/var/tmp/
-
-
-### 7. Move the File into Place
-
-If you had to place the file in a temporary folder, SSH into the VM and move the file to the final directory using:
-
-sudo mv /var/tmp/your_file.json /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/
-
-### 8. Final Steps in EspoCRM
-
-Log into the admin panel of EspoCRM.
-Clear the cache, rebuild the backend, and refresh the page to apply changes.
