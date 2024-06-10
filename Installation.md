@@ -89,7 +89,7 @@ The following recommendations follow two dedicated EspoCRM penetration tests (se
 
 ### Web Application
 
-#### 1. Enforce short session timeout and strong passwords
+#### Enforce short session timeout and strong passwords
 In `Administration`  > `Authentication` select
 * Auth Token Max Idle Time (hours): 4
 * Length of generated passwords: 10
@@ -98,14 +98,14 @@ In `Administration`  > `Authentication` select
 * Password must contain letters of both upper and lower case: yes
 * Number of digits required in password: 1
 
-#### 2. Disable iframe dashlet to prevent XSS attack
+#### Disable iframe dashlet to prevent XSS attack
 
 ```commandline
 sudo rm /var/www/espocrm/data/espocrm/application/Espo/Resources/metadata/dashlets/Iframe.json
 sudo /var/www/espocrm/command.sh rebuild
 ```
 
-#### 3. Enable security headers
+#### Enable security headers
 
 Enable security headers in `/var/www/espocrm/data/espocrm/data/config-internal.php`
 ```
@@ -125,7 +125,7 @@ Press `ctrl+x` to exit. Then, press `y` to save the changes
 
 ### Linux Hardening
 
-#### 4. Restrict permissions on server files
+#### Restrict permissions on server files
 
 ```commandline
 sudo chmod 600 /etc/ssh/sshd_config
@@ -139,7 +139,7 @@ sudo chmod 700 /etc/cron.monthly
 sudo chmod 750 /home/*
 ```
 
-#### 5. Install auditd
+#### Install auditd
 install `auditd`
 ```
 sudo apt install -y auditd audispd-plugins
@@ -165,7 +165,7 @@ update grub2 configuration
 sudo update-grub
 ```
 
-#### 6. Install Chkrootkit (malware scanner)
+#### Install Chkrootkit (malware scanner)
 ```commandline
 sudo apt-get install -y chkrootkit
 ```
@@ -174,7 +174,7 @@ Run the malware scan and review the result.
 sudo chkrootkit
 ```
 
-#### 7.  Restrict SSH config
+#### Restrict SSH config
 Edit `/etc/ssh/sshd_config` as follows. Edited lines should also be uncommented (hash removed).
 ```
 sudo nano /etc/ssh/sshd_config
@@ -195,7 +195,7 @@ MaxStartups 10:30:60
 ```
 Press `ctrl+x` to exit. Then, press `y` to save the change
 
-#### 8. Restrict umask setting
+#### Restrict umask setting
 Edit `/etc/login.defs` and edit the `UMASK` and `USERGROUPS_ENAB` lines 
 ```
 sudo nano /etc/login.defs
@@ -208,7 +208,7 @@ USERGROUPS_ENAB no
 ```
 Press `ctrl+x` to exit. Then, press `y` to save the changes
 
-#### 9. Configure journald
+#### Configure journald
 Edit `/etc/systemd/journald.conf` and add the following lines
 ```
 sudo nano /etc/systemd/journald.conf
@@ -218,7 +218,7 @@ Storage=persistent
 ```
 Press `ctrl+x` to exit. Then, press `y` to save the changes
 
-#### 10. [510 only] Setup Access to VM with Jumpbox
+#### [510 only] Setup Access to VM with Jumpbox
 
 A jumpbox for a Virtual Machine is a secure gateway server that provides controlled access to other VMs within a network, often used for administrative tasks and enhanced security.
 
@@ -246,6 +246,9 @@ To **setup the Jumpbox for the specific VM:**
 2. Go to [https://microsoft.com/devicelogin](https://microsoft.com/devicelogin) and enter <YOUR_ONE_TIME_CODE> to authenticate. Follow the verification process and hit 'enter' in the SSH-client when ready.
 3. Now you can enter the VM of your choice by using the command `ssh <USER>@<VM_IP_ADDRESS>` (user is usually `espoadmin`) and the relevant password. 
 
+### Azure
+
+####
 
 # Cloning a VM in Azure
 
