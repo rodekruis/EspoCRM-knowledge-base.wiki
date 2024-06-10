@@ -85,16 +85,27 @@ If the public IP address/ URL of the Espo instance is not accessible, make sure 
 
 # Security
 
-The following recommendations follow a dedicated EspoCRM [penetration test](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=Eeg1Sf1COPREqHhyVOxMOtYBPVHY-WRSW60oUeMhRpXwZg&e=paiyBC) and [server hardening assessment](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=EZ6wHkeflb9NhCDzQgRCCb8BfG6pOp5h2f2lIHxNP-ZMrw&e=NEUHrR), see those documents for the rationale and more details.
+The following recommendations follow two dedicated EspoCRM penetration tests (see [here](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=Eeg1Sf1COPREqHhyVOxMOtYBPVHY-WRSW60oUeMhRpXwZg&e=paiyBC) and [here](https://github.com/user-attachments/files/15511591/PRAUDIT_IFRC_Digital_Engagement_Hub_security_test_20240530.xlsx)) and a [server hardening assessment](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=EZ6wHkeflb9NhCDzQgRCCb8BfG6pOp5h2f2lIHxNP-ZMrw&e=NEUHrR), see those documents for the rationale and more details.
 
-### Disable iframe dashlet to prevent XSS attack
+### Web Application
+
+#### 1. Enforce short session timeout and strong passwords
+In `Administration`  > `Authentication` select
+* Auth Token Max Idle Time (hours): 4
+* Length of generated passwords: 10
+* Minimum password length: 10
+* Number of letters required in password: 2
+* Password must contain letters of both upper and lower case: yes
+* Number of digits required in password: 1
+
+#### 2. Disable iframe dashlet to prevent XSS attack
 
 ```commandline
 sudo rm /var/www/espocrm/data/espocrm/application/Espo/Resources/metadata/dashlets/Iframe.json
 sudo /var/www/espocrm/command.sh rebuild
 ```
 
-### Enable security headers
+#### 3. Enable security headers
 
 Enable security headers in `/var/www/espocrm/data/espocrm/data/config-internal.php`
 ```
@@ -112,7 +123,9 @@ Check if the following is already in this file and if not, add the appropriate l
 ```
 Press `ctrl+x` to exit. Then, press `y` to save the changes
 
-### Restrict permissions on server files
+### Linux Hardening
+
+#### 4. Restrict permissions on server files
 
 ```commandline
 sudo chmod 600 /etc/ssh/sshd_config
@@ -126,7 +139,7 @@ sudo chmod 700 /etc/cron.monthly
 sudo chmod 750 /home/*
 ```
 
-### Install auditd
+#### 5. Install auditd
 install `auditd`
 ```
 sudo apt install -y auditd audispd-plugins
@@ -152,7 +165,7 @@ update grub2 configuration
 sudo update-grub
 ```
 
-### Install Chkrootkit (malware scanner)
+#### 6. Install Chkrootkit (malware scanner)
 ```commandline
 sudo apt-get install -y chkrootkit
 ```
@@ -161,7 +174,7 @@ Run the malware scan and review the result.
 sudo chkrootkit
 ```
 
-### Restrict SSH config
+#### 7.  Restrict SSH config
 Edit `/etc/ssh/sshd_config` as follows. Edited lines should also be uncommented (hash removed).
 ```
 sudo nano /etc/ssh/sshd_config
@@ -182,7 +195,7 @@ MaxStartups 10:30:60
 ```
 Press `ctrl+x` to exit. Then, press `y` to save the change
 
-### Restrict umask setting
+#### 8. Restrict umask setting
 Edit `/etc/login.defs` and edit the `UMASK` and `USERGROUPS_ENAB` lines 
 ```
 sudo nano /etc/login.defs
@@ -195,7 +208,7 @@ USERGROUPS_ENAB no
 ```
 Press `ctrl+x` to exit. Then, press `y` to save the changes
 
-### Configure journald
+#### 9. Configure journald
 Edit `/etc/systemd/journald.conf` and add the following lines
 ```
 sudo nano /etc/systemd/journald.conf
@@ -205,7 +218,7 @@ Storage=persistent
 ```
 Press `ctrl+x` to exit. Then, press `y` to save the changes
 
-### [510 only] Setup Access to VM with Jumpbox
+#### 10. [510 only] Setup Access to VM with Jumpbox
 
 A jumpbox for a Virtual Machine is a secure gateway server that provides controlled access to other VMs within a network, often used for administrative tasks and enhanced security.
 
@@ -213,7 +226,7 @@ Assumptions:
 * you are using a Virtual Machine in Azure and have the correct permissions to change settings.
 * you already have an existing jumpbox 
 
-### Setup the Jumpbox for the specific VM:
+To **setup the Jumpbox for the specific VM:**
 1. Go to the VM in Azure
 2. Go to the Networking tab
 3. Select the 'inbound port rule' with name 'SSH'
@@ -228,7 +241,7 @@ Assumptions:
    * Description (optional): Jumpbox
 5. You can check if the connection is now blocked by trying to login the VM via SSH with the VMs IP address. This should not be possible. 
 
-### Access the VM via Jumpbox
+**Access the VM via Jumpbox**
 1. To access the VM with the jumpbox, go to your preferred SSH-client ([PuTTY ](https://www.putty.org/)for example) and login with: <YOUR_USERNAME>@<JUMP_IP_ADDRESS> and port 22 (<YOUR_USERNAME> is usually your full email address)
 2. Go to [https://microsoft.com/devicelogin](https://microsoft.com/devicelogin) and enter <YOUR_ONE_TIME_CODE> to authenticate. Follow the verification process and hit 'enter' in the SSH-client when ready.
 3. Now you can enter the VM of your choice by using the command `ssh <USER>@<VM_IP_ADDRESS>` (user is usually `espoadmin`) and the relevant password. 
