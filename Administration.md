@@ -318,8 +318,11 @@ These are the steps you can take to increase the PHP memory limit:
     - _To leave the container, use CTRL+D_
 2. Review the current memory limit, by using one of these methods:
     - Execute from anywhere in the docker container
+      
       a. `php -r "echo ini_get('memory_limit').PHP_EOL;"`
+      
       b. `php -i | grep "memory_limit"`
+    
     c. Go to the file and inspect
       - Go to the correct folder: `cd usr/local/etc/php/conf.d`
       - Open the espocrm.ini file by executing `cat espocrm.ini`
