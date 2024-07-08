@@ -311,5 +311,7 @@ When running large flows, it is possible to run into PHP memory limits.
 
 These are the steps you can take to increase the PHP memory limit:
 
-1. xxx
-2. sss
+1. SSH into the VM
+2. Make sure docker container is running, by executing `docker ps` (might need to do `sudo docker ps`)
+3. Go into the espocrm docker container, by executing `docker exec -it espocrm /bin/bash`
+4. 
