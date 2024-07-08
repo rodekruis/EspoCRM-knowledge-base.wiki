@@ -336,4 +336,4 @@ These are the steps you can take to increase the PHP memory limit:
     - Click Enter to confirm you want to save this in espocr.ini
     - Close the editor by using `ctrl+x`
 
-4. Review memory limit again, as explained in step 2
+4. Review memory limit again, as explained in step 2, you can also see this under Administration -> System Requirements -> memory_limit
