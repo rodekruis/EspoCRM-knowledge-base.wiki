@@ -327,3 +327,13 @@ These are the steps you can take to increase the PHP memory limit:
       - Go to the correct folder: `cd usr/local/etc/php/conf.d`
       - Open the espocrm.ini file by executing `cat espocrm.ini`
       - Review the `memory_limit` in the file
+
+3. Update memory limit
+    - Execute from conf.d folder `nano espocrm.ini`
+      - If nano not installed use: `sudo apt-get update` and then `sudo apt-get install nano`
+    - Change the `memory_limit` in the file (e.g. to "512M")
+    - Save changes, by using `ctrl+O`
+    - Click Enter to confirm you want to save this in espocr.ini
+    - Close the editor by using `ctrl+x`
+
+4. Review memory limit again, as explained in step 2
