@@ -9,6 +9,7 @@ On this page you can find here information on how to:
 * [Single Sign On Active Directory](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)
 * [Set up the outbound email configuration](#set-up-outbound-email-configuration)
 * [Increase disk size](#increase-disk-size)
+* [Increase PHP memory limit](#increase-disk-size)
 
 
 # Setting binary logs expiry policy
@@ -303,3 +304,9 @@ To solve, follow the next steps:
   - Review if EspoCRM is live again, update relevant people
 
 Also see: [Resize a managed disk in the Azure portal](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/expand-os-disk)
+
+
+# Increase PHP memory limit
+When running large flows, it is possible to run into PHP memory limits. 
+These are the steps you can take to increase the PHP memory limit:
+1. 
