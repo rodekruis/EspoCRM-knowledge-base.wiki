@@ -337,3 +337,19 @@ These are the steps you can take to increase the PHP memory limit:
     - Close the editor by using `ctrl+x`
 
 4. Review memory limit again, as explained in step 2, you can also see this under Administration -> System Requirements -> memory_limit
+
+
+# Upgrade EspoCRM version
+Why? Good to keep up to date, security, xxx
+1. Review release notes on EspoCRM GitHub and check if anything changed that could potentially cause issues
+2. Enter Maintenance Mode
+3. Make backup of VM 
+    - Go to the VM in Azure > Backup + disaster recovery > Backup > Backup now
+4. If external database is used: Make backup of database
+    - Go to database in Azure > Settings > Backup and restore > Backup now
+5. In your Espo instance, go to Administration > System requirements > Check your PHP version - Compare to PHP version supported by version you want to upgrade to
+6. Review if there is enough memory for the upgrade
+    - SSH into VM
+    - Review system information that is shown
+7. Disable cron in EspoCRM > Administration > Settings
+8. 
