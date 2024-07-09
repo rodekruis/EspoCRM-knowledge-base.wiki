@@ -351,24 +351,22 @@ Why? Good to keep up to date, security, xxx
 3. Review if PHP version is compatible with EspoCRM version you're going to upgrade to
     - In your Espo instance, go to Administration > System requirements > Check your PHP version
     - Compare to PHP version supported by version you want to upgrade to (can be found online)
+4. Review if php opcache.enable_cli parameter in PHP is false
+    - SSH into the VM
+    - Go into the docker container
+    - `php -i | grep 'opcache.enable'`
 
 ## Preparation before upgrading
-4. Make backup of VM 
+5. Make backup of VM 
     - Go to the VM in Azure > Backup + disaster recovery > Backup > Backup now
-5. If external database is used: Make backup of database
+6. If external database is used: Make backup of database
     - Go to database in Azure > Settings > Backup and restore > Backup now
 
 ## Actual upgrade
-6. Enter Maintenance Mode
-7. Disable cron in EspoCRM > Administration > Settings
-8. Review if php xxx is false
-    - SSH into the VM
-    - docker ps
-    - Go into the docker container
-    - php -i | grep 'opcache.enable'
+7. Enter Maintenance Mode in EspoCRM instance
+8. Disable cron in EspoCRM > Administration > Settings
 9. Upgrade EspoCRM
     - SSH into the VM
-    - docker ps
     - Go into the docker container
     - Run `php command.php upgrade`
 
