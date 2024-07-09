@@ -10,6 +10,7 @@ On this page you can find here information on how to:
 * [Set up the outbound email configuration](#set-up-outbound-email-configuration)
 * [Increase disk size](#increase-disk-size)
 * [Increase PHP memory limit](#increase-php-memory-limit)
+* [Upgrade EspoCRM version](#upgrade-espocrm-version)
 
 
 # Setting binary logs expiry policy
