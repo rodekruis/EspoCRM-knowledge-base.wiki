@@ -353,4 +353,13 @@ Why? Good to keep up to date, security, xxx
     - SSH into VM
     - Review system information that is shown
 7. Disable cron in EspoCRM > Administration > Settings
-8. 
+8. Review if php xxx is false
+    - SSH into the VM
+    - docker ps
+    - Go into the docker container
+    - php -i | grep 'opcache.enable'
+9. Upgrade EspoCRM
+    - SSH into the VM
+    - docker ps
+    - Go into the docker container
+    - Run `php command.php upgrade`
