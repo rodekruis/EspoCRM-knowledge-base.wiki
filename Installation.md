@@ -428,20 +428,20 @@ Continue in the VM terminal from step 1.
 ### [Optional] Secure connection to the database server
 
 The secure connection here is done with SSL certificate provided by Azure MySQL.
-1. Download the SSL certificate from the _Networking_ of the Azure MySQL database resource.
+1. Download the SSL certificate `Digicert Global Root CA` from the _Networking_ of the Azure MySQL database resource. It should be a `.pem` certificate.
 ![image](assets/images/SSL_cert.png)
-2. Copy the certificate to the Espo VM using the command below, or use (S)FTP client software like [WinSCP](https://winscp.net/eng/index.php):
+2. Copy the certificate to the EspoCRM VM somewhere in its `data` (e.g. `data/certs`) directory using the command below or use (S)FTP client software like [WinSCP](https://winscp.net/eng/index.php):
    ```
-   scp .\<certificatename>.crt.pem <espo-username>@<espo-ip-address>:/home/<your-home-dir>
-   sudo mv <certificatename>.crt.pem /var/www/espocrm/data/espocrm/data
+   scp .\<certificatename>.pem <espo-username>@<espo-ip-address>:/home/<your-home-dir>
+   sudo mv <certificatename>.pem /var/www/espocrm/data/espocrm/data/certs
    ```
 3. Edit the Espo data configuration file config-internal.php by adding file under `database` this line:
    ```
-   'sslCA' => '/var/www/espocrm/data/espocrm/data/<certificatename>.crt.pem'
+   'sslCA' => '/var/www/espocrm/data/espocrm/data/certs/<certificatename>.pem'
    ```
 4. Restart the docker and SSL should be then used.
    ```
    sudo /var/www/espocrm/command.sh restart
    ```
-
+5. The cert is successfully installed if accessing the EspoCRM instance returns no error `500`. If error raises, check the EspoCRM log.
 
