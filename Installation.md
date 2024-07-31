@@ -83,6 +83,21 @@ If the public IP address/ URL of the Espo instance is not accessible, make sure 
     3. Content: the IP address from the VM (e.g. 172.205.203.9)
 4. Add this new rule and test it by going to the newly created URL and confirm it leads to the same page as the IP address leads to
 
+### Steps to switch EspoCRM instance from HTTP to secure HTTPS with own SSL certificates
+1. In a directory in the EspoCRM instance, e.g. _~/certs_, create a Certificate Signing Request (CSR) and private key files:
+```
+openssl req -new -newkey rsa:2048 -nodes -keyout <domain_ulr>.key -out <domain_ulr>.csr
+```
+You might need to fill in information when prompted, particularly when your expected url is a subdomain:
+   - Country Name
+   - Org Name e.g. _org-name_ 
+   - Common Name (CN): *.<main-domain> e.g. _*.org-name.com_
+   - Subject Alternative Name (SAN): e.g. _org-name.com_
+2. Use the CSR file to request a SSL cert. When downloading the SSL cert, choose _nginx_ as server platform. 
+3. Reinstall EspoCRM with SSL settings with step 1-2 in this [manual installation](https://docs.espocrm.com/administration/installation-by-script/#manually-advanced-users-only). 
+4. Replace the command in step 3 of the manual installation with [this command](https://docs.espocrm.com/administration/installation-by-script/#from-http-to-own-ssltls-certificate). Then continue the manual from step 4.
+5. Once finished the manual, add the SSL and private key certificates with [these steps](https://docs.espocrm.com/administration/installation-by-script/#2-own-ssltls-certificate)
+
 # Security
 
 The following recommendations follow two dedicated EspoCRM penetration tests (see [here](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=Eeg1Sf1COPREqHhyVOxMOtYBPVHY-WRSW60oUeMhRpXwZg&e=paiyBC) and [here](https://github.com/user-attachments/files/15511591/PRAUDIT_IFRC_Digital_Engagement_Hub_security_test_20240530.xlsx)) and a [server hardening assessment](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=EZ6wHkeflb9NhCDzQgRCCb8BfG6pOp5h2f2lIHxNP-ZMrw&e=NEUHrR), see those documents for the rationale and more details.
