@@ -115,6 +115,13 @@ In `Administration`  > `Authentication` select
 * Password must contain letters of both upper and lower case: yes
 * Number of digits required in password: 1
 
+##### Set up user roles with no right to disable 2 factor authentication
+When setting up roles, make sure that users are not able to disable mandatory 2 factor authentication:
+* Within the role
+* Under `Field Level`
+* Go to entity `Users`
+* Set `Type` to Read -> no
+
 #### Disable iframe dashlet to prevent XSS attack
 
 ```commandline
