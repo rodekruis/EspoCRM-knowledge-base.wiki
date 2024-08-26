@@ -106,9 +106,11 @@ The following recommendations follow two dedicated EspoCRM penetration tests (se
 
 ### Web Application
 
-#### Enforce short session timeout and strong passwords
+#### Enforce short session timeout, strong passwords and 2FA
 In `Administration`  > `Authentication` select
 * Auth Token Max Idle Time (hours): 4
+* Enable 2-Factor Authentication: yes
+* Force regular users to set up 2FA: yes
 * Length of generated passwords: 10
 * Minimum password length: 10
 * Number of letters required in password: 2
