@@ -124,7 +124,7 @@ When setting up roles, make sure that users are not able to disable mandatory 2 
 * Go to entity `Users`
 * Set `Type` to Read -> no
 
-Extra information: If this is not done, users can disable 2FA from their user page. If `Force regular users to set up 2FA` is set to `yes` (as above), when the user logs out and logs in again, (s)he will have to enable 2FA. Still, this means that in the meanwhile 2FA is disabled for that user.
+Extra information: If this is not done, users can disable 2FA from their user page. If `Force regular users to set up 2FA` is set to `yes` (as above), when the user logs out and logs in again, (s)he is enforced to set up 2FA. Still, this means that in the meanwhile 2FA is disabled for that user.
 
 #### Disable iframe dashlet to prevent XSS attack
 
