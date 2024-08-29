@@ -193,7 +193,7 @@ How to configure automated Linux security updates in a VM hosting EspoCRM.
 
 - From the [Azure Portal](https://portal.azure.com/), select your VM > `Operations` > `Updates` > `Update settings`.
 - Under `Patch orchestration` select `Customer Managed Schedules` then `Save`.
-- [OPTION 1] From the Maintenance Configuration [`weekly-security-updates`](https://portal.azure.com/#@rodekruis.onmicrosoft.com/resource/subscriptions/b2d243bd-7fab-4a8a-8261-a725ee0e3b47/resourceGroups/510Global/providers/Microsoft.Maintenance/maintenanceConfigurations/weekly-security-updates/overview), select `Resources` > `+ Add` > your VM > `Ok`.
+- [OPTION 1] From the Maintenance Configuration [`weekly-security-updates`](https://portal.azure.com/#@rodekruis.onmicrosoft.com/resource/subscriptions/b2d243bd-7fab-4a8a-8261-a725ee0e3b47/resourceGroups/510Global/providers/Microsoft.Maintenance/maintenanceConfigurations/weekly-security-updates/overview), select `Settings` > `Resources` > `+ Add` > your VM > `Ok`.
 **Critical security updates will be installed each Sunday, at midnight CET (UTC+01:00)**.
 - [OPTION 2] If you want to customize the Maintenance Configuration (e.g. install security updates every week): from the [Update Management Center](https://portal.azure.com/#view/Microsoft_Azure_Automation/UpdateCenterMenuBlade/~/overview) select `Maintenance Configurations` > `+ Create` > customize it. Then add your VM to your Maintenance Configuration as in option 1.
 
