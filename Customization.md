@@ -33,7 +33,7 @@ Steps:
 1. Open WinSCP (right the VM (remote), left is your local machine) & login with VM credentials.
     - Host name is the IP address
     - Port number is 22
-    a. If cannot access: check if VM is accessible from your IP address (Azure -> network -> set SSH IP address to your own). 
+    - If cannot access: check if VM is accessible from your IP address (Azure -> network -> set SSH IP address to your own). 
 2. In /var/www/espocrm/data/espocrm/ find the custom folder. Here all the custom entities + layouts + formulas + labels are stored. 
 3. Copy the whole custom folder to your local computer (drag and drop in WinSCP)
 4. Structure of the "custom" folder: a "manifest.json" file and a "files" folder. 
