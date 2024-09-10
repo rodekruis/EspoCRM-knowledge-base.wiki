@@ -241,7 +241,7 @@ Now that you have the necessary information from the Azure portal, you can confi
 12. Disable checkbox under Create User, unless you want all users in the Active Directory to have access to the CRM by default
 13. Enable checkbox under Allow OIDC login for admin users.
 14. Enable fall back login for admin users. Disable for regular users 
-15. Disable checkbox of Sync (this prevents Name + other fields to be synced with Azure, whereas details need to be filled in and stored in EspoCRM)
+15. If you want to configure the Name in EspoCRM interface, make sure to disable checkbox of Sync (this prevents this field be synced with Azure)
 15. Finally click on the “Save” button in EspoCRM.
 
 You need to make a change in the EspoCRM config. Login to the terminal through SSH and edit the configuration file
