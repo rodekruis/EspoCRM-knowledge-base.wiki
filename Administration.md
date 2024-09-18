@@ -210,7 +210,7 @@ sudo systemd-run --no-ask-password --on-calendar=23:35 --unit=certbot-renew.serv
 
 # Single Sign On Active Directory
 
-Based on the following [manual](https://devcrm.it/how-to-configure-microsoft-sso/)
+Based on the following [manual](https://devcrm.it/how-to-configure-microsoft-sso/). More background information on Entra ID can be found [here](https://learn.microsoft.com/en-gb/training/modules/describe-azure-identity-access-security/2-directory-services).
 
 1. Log in to the Azure portal or [Entra Admin Center (for non-Azure, 365 tenants](https://entra.microsoft.com/)
 2. Select the “Azure Active Directory” option from the left-hand menu
