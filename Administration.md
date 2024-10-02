@@ -140,20 +140,17 @@ The logs are useful to check for numerous reasons:
 * Check errors related to API calls
 * more to add..
 
+In one of the newest [versions](https://github.com/espocrm/espocrm/issues/3047) of EspoCRM, you can access the logs via the admin UI, so the below docs are not necessary anymore
 
-Daily logs can be accessed via the following steps:
+If you want to access logs via the VM, these can be accessed via the following steps:
 1. Install Putty https://www.putty.org/
 2. Open Putty and fill in Host Name (for example dchtest.510.global). Leave Port to 22 and Connection type to SSH.
 3. Click on Open and a new window should appear
 4. Fill in login credentials. The password will be invisible when you add this. You can paste the password by right-clicking on the password field. 
 5. Navigate to /var/www/espocrm/data/espocrm/data/logs via:
-First go up 2 directories by using:
+First go up 2 directories and navigate to the folder containing the logs:
 ```
-cd ../../
-```
-Second, navigate to the folder containing the logs:
-```
- cd var/www/espocrm/data/espocrm/data/logs
+cd ../../var/www/espocrm/data/espocrm/data/logs
 ```
 7. Use `ls` to see the list of available logs
 8. Open specific log (for example 'espo-2022-12-15.log') by following command: 
