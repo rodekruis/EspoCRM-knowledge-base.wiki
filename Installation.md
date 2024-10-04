@@ -349,6 +349,8 @@ Therefore, it is recommended to set up for the EspoCRM instance an external data
 
 This guide assumes that you have an EspoCRM hosted an Azure Virtual Machine (VM). This guide is inspired by this [detailed tutorial](https://rodekruis.sharepoint.com/sites/510-Team/Gedeelde%20%20documenten/%5BPRJ%5D%20Cash%20Thematic%20Area/EspoCRM%20Standardized%20documents/Create%20an%20external%20database%20for%20ESPO%20instance.pdf?csf=1&web=1&e=aOJGVY).
 
+Note: a preferred method would be to install EspoCRM with an already existing database upon installation. This would mean directly pointing EspoCRM to the right database, instead of first dumping, building and then reconnecting (which is prone to errors). An [issue ](https://github.com/espocrm/espocrm-installer/issues/8)has been created on the EspoCRM Repo regarding this topic.
+
 ## Set up
 ### Step 1: Dump existing EspoCRM database
 The goal is to export the current internal EspoCRM database into a file to be copied to the external database server.
