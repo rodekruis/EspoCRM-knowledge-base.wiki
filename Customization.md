@@ -249,7 +249,7 @@ In some cases the headings in the list-view are not translated even though the t
 5. In the terminal, use commands provided in the readme
 6. In the terminal, build docker image with ``docker build .``
 7. Check image id with ``docker image ls``
-8. Run docker image with ``docker run [imageID]``
+8. Run docker image with ``docker run -p 8000:8000 [imageID]``
 9. After run was done, open browser with localhost port 8000 (port was specified before) http://[localhost](http://localhost:8000/):8000/ 
 10. Use the API
 11. If you like to see what docker containers are running use ``docker ps -a``, also use this to check for the name
