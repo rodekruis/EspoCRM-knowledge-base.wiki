@@ -240,3 +240,19 @@ In some cases the headings in the list-view are not translated even though the t
 - Go to `/var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/layouts`.
 - For each entity, go into its folder and delete `list.json`; this will enable the translations provided in the i18n folders to be used instead.
 - Repeat for `listSmall.json`.
+
+**Run translation script locally**
+1. Clone repo locally
+2. Start docker
+3. Add the URL + keys of the translator to the script
+4. Open your terminal
+5. In the terminal, use commands provided in the readme
+6. In the terminal, build docker image with ``docker build .``
+7. Check image id with ``docker image ls``
+8. Run docker image with ``docker run [imageID]``
+9. After run was done, open browser with localhost port 8000 (port was specified before) http://[localhost](http://localhost:8000/):8000/ 
+10. Use the API
+11. If you like to see what docker containers are running use ``docker ps -a``, also use this to check for the name
+12. If you like to stop the docker container that is running use ``docker stop [name]``
+13. If you like to remove the docker container, make sure it stopped running and use ``docker rm [name]``
+14. If you like to remove the image use ``docker image rm [imageID]``
