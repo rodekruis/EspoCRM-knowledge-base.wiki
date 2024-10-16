@@ -98,7 +98,7 @@ Tips
             "https://rodekruis.sharepoint.com/sites/team-XXXX/key.txt"),
             null, null, 1252)})))], RelativePath=path])),
    ```
-3. Espo API has a limit of 200 results. The document has to change it is [here](https://github.com/rodekruis/cash-information-management/blob/main/docs/administration/APIlimit.md)
+3. Espo API has a limit of 200 results. The document has to change it is [here](https://github.com/rodekruis/cash-information-management/blob/e1abd025d199ecb6f0ed152cef44a22c03751eb0/docs/administration/APIlimit.md)
 4. Instead of changing the limit, you can also apply pagination within PowerBI to make sure all records in Espo are loaded into the dashboard. To do so, you will need two Powerbi queries for each entity that you want to load.
   - The first query defines a function that will be used to load 1000 records from the entity in Espo:
     ```
