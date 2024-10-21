@@ -1,4 +1,5 @@
-On this page you can find here information on how to:
+On this page you can find here information on:
+* [Advanced Pack](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#advanced-package)
 * [Setting binary logs expiry policy](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-binary-logs-expiry-policy)
 * [Disable binlogs through docker compose file](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#disable-binlogs-through-docker-compose-file)
 * [Setting the GET api limit](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-the-get-api-limit)
@@ -12,6 +13,15 @@ On this page you can find here information on how to:
 * [Increase PHP memory limit](#increase-php-memory-limit)
 * [Upgrade EspoCRM version](#upgrade-espocrm-version)
 
+# Advanced Pack
+The Advanced Pack can be installed following these steps:
+1. Buy the [Advanced Pack](https://www.espocrm.com/extensions/advanced-pack/)
+2. It will be available on the [EspoCRM Portal](https://portal.espocrm.com/)
+3. At "Product Releases" on the Home page, Download the desired version of the Advanced Pack
+4. In your EspoCRM instance, go to "Administration" > "Extensions"
+5. Upload the file that was downloaded from the EspoCRM Portal
+
+NB. For updating the Advanced Pack, follow step 2 to 5.
 
 # Setting binary logs expiry policy
 The default retention rate of mysql binary logs is 30 days, which can result in large files. Therefore it is good practice to change this value.
