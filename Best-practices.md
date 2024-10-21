@@ -3,7 +3,7 @@ If you do espoCRM configuration, try to stick to these best practices:
 # Naming conventions
 * for names of entities, fields, options: alsways use lowerCamelCase without `_`
 * when having multiple fields (or entities) in the same category put that in the start of the field/entity name, e.g. `financeIncome`, `financeRent`, 
-* naming ENTITIES: singular
+* naming ENTITIES: singular 
 * naming LABELS: all first letter capital
 * Naming convention records: (related)entity - UUID or (related)entity - datetime(now)
 * Do not write whole questions in labels
