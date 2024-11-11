@@ -619,6 +619,11 @@ ifThen(type=='type3',
 
 ![image](https://github.com/user-attachments/assets/cfdda0c9-ee68-48b6-ba47-8332b5017c25)
 
+10. Save Flowchart. It should look like: 
+
+![image](https://github.com/user-attachments/assets/b4377d12-ef9f-4379-9a7a-31d0dce184db)
+
+
 </details> 
 
 # Twilio Messaging integration SMS
