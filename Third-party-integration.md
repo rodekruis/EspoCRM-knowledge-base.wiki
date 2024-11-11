@@ -422,11 +422,11 @@ Enabling **one-way** WhatsApp notifications in EspoCRM.
 1. Create new entity and add fields: 
 
 * ID (optionally, automatically generated)
-* status (enum, 'sent' & 'scheduled')
-* scheduledFor (date)
+* status (enum, 'sent' & 'scheduled') - read only & default 'scheduled'
+* scheduledFor (date) - default today()
 * whatsAppReceiver (phone number OR linked Entity) (include country code in format: +316XXXXXXXX) 
-* twilioSid (text)
-* deliveryStatus (text)
+* twilioSid (text) - read only & default 'no twiliosid received'
+* deliveryStatus (text) - read only & default 'no twiliosid received'
 
 If multiple template notifications: 
 
@@ -462,13 +462,13 @@ It should take just a minute to get your message approved. If not, please check 
 <br>
 
 
-1. Template message "Text" basic. 
+A. Template message **"Text"** basic. 
 
 > This is a test message for WhatsApp notification in EspoCRM Cameroon.
 
 ![image](https://github.com/user-attachments/assets/275c6b0f-f70e-466b-bcd1-042221559ec1)
 
-2. Template message "Call to action". 
+B. Template message **"Call to action"**. 
 
 > Dear, 
 > This notification is an example for a call to action. Please notify your team member in one of the following ways. 
@@ -478,7 +478,7 @@ It should take just a minute to get your message approved. If not, please check 
 
 ![image](https://github.com/user-attachments/assets/c0a65b7d-1f36-4c05-a462-6bd48ef03dde)
 
-3. Template message "Text" including variables. 
+C. Template message **"Text" including variables.** 
 
 > Dear {{name}},
 > This is a test notification that includes number {{1}} and {{2}}. Also, it returns your phone number {{phonenumber}}.
@@ -526,18 +526,27 @@ It should take just a minute to get your message approved. If not, please check 
 **Or manual method**
 
 1. Create flowchart for "Notification Overview" Entity
-2. Add Timer Start Event for 9am daily (00 9 * * *) + apply timezone
+2. Add Timer Start Event for 9am daily (`00 9 * * *`) + `apply timezone = true`.
 3. Add Task with Formula script to count the number of messages that were already send out today. 
 
-`$notificationIds = record\findMany('CSendMessages', 1000, 'createdAt', 'desc', 'date=', datetime\today(), 'status=', 'sent');
-$notificationCount = array\length($notificationIds);`
+```
+$notificationIds = record\findMany('CSendMessages', 1000, 'createdAt', 'desc', 'date=', datetime\today(), 'status=', 'sent');
+$notificationCount = array\length($notificationIds);
+```
 
 ![image](https://github.com/user-attachments/assets/930f2aaf-56d1-442d-a1bf-cc57286b6749)
 
 4. Add exclusive gateway (no action yet, proceed for now)
 5. Add Task with: 
-* Add: Execute Formula script
-`$twilioPayload = object\create();
+* Add: Execute Formula script 
+* Adjust `To` into the phone number of your WhatsApp Receiver stored in "Notification Overview" (include country code, format: +316XXXXXXXX)
+* Adjust `From` into your [WhatsApp sender in Twilio](https://console.twilio.com/us1/develop/sms/senders/whatsapp-senders)
+* Adjust your [MessagingServiceSid](https://console.twilio.com/us1/develop/sms/services)
+* Adjust your [ContentSid](https://console.twilio.com/us1/develop/sms/content-template-builder)
+* Or add more ContentSid's in you have multiple templates you like to use.
+* If you need variables, add them.
+```
+$twilioPayload = object\create();
 object\set($twilioPayload, "To", string\concatenate("whatsapp:", assignedUser.phoneNumber) );
 object\set($twilioPayload, "From", "whatsapp:+3197010255102");
 
@@ -569,7 +578,8 @@ ifThen(type=='type3',
 // object\set($twilioPayload, "To", assignedUser.phoneNumber );
 // object\set($twilioPayload, "From", "+3197010255102");
 
-// object\set($twilioPayload, "ContentVariables", json\encode(2, "TEST3455"));`
+// object\set($twilioPayload, "ContentVariables", json\encode(2, "TEST3455"));
+```
 
 ![image](https://github.com/user-attachments/assets/328018f2-129c-4913-b95d-f98a36b1cda7)
 
