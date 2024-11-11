@@ -416,7 +416,6 @@ Enabling **one-way** WhatsApp notifications in EspoCRM.
 <details>
 <summary>1. Create logger in 'Notification Overview' Entity. </summary>
 <br>
-**Create Notification Overview**
 
 1. Create new entity and add fields: 
 
@@ -445,7 +444,6 @@ If multiple template notifications:
 <details>
 <summary>2. Prepare template messages. </summary>
 <br>
-**Prepare template messages.**
 
 1. In the Twilio Console go to the [template builder](https://console.twilio.com/us1/develop/sms/content-template-builder). 
 2. Press "Create new" & create a message. For inspiration check the below examples. 
@@ -458,7 +456,7 @@ It should take just a minute to get your message approved. If not, please check 
 <details>
 <summary>Example template messages </summary>
 <br>
-**Example template messages**
+
 
 1. Template message "Text" basic. 
 
@@ -515,6 +513,7 @@ It should take just a minute to get your message approved. If not, please check 
 <details>
 <summary>4. Create flowchart to trigger WhatsApp notifications</summary>
 <br>
+
 **Easy method**
 
 1. Import [this flowchart](https://github.com/user-attachments/files/17707264/Export_BpmnFlowchart.4.xlsx) and adjust formula script according to your setup.
