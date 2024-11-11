@@ -423,18 +423,10 @@ Enabling **one-way** WhatsApp notifications in EspoCRM.
 
 * ID (optionally, automatically generated)
 * status (enum, 'sent' & 'scheduled') 
-
-_read only & default 'scheduled'_
 * scheduledFor (date) - default today()
 * whatsAppReceiver (phone number OR linked Entity) 
-
- _(include country code in format: +316XXXXXXXX) _
 * twilioSid (text) 
-
-_read only & default 'no twiliosid received'_
 * deliveryStatus (text) 
-
-_read only & default 'no twiliosid received'_
 
 If multiple template notifications: 
 
