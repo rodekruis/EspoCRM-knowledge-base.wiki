@@ -404,19 +404,205 @@ Set up:
 4. in EspoCRM, go to Administration -> Outbound Emails, and configure as shown on [SendGrid -> SMTP Relay](https://app.sendgrid.com/guide/integrate/langs/smtp)
 5. select `Send Test Email` and verify that it works
 
+# WhatsApp integration for notifications
+Enabling **one-way** WhatsApp notifications in EspoCRM. 
 
-# Twilio Messaging integration
+##Prerequisites: 
+1. Active Twilio Account (ask CEA Data Specialist). 
+2. EspoCRM Advanced Pack installed. 
 
+##Steps: 
 
-It is possible to send SMS and/or Whatsapp messages through Twilio Messaging from EspoCRM. We need:
-1. An active Twilio Account, with an active Messaging Service.
-2. The [EspoCRM Advanced Pack](https://www.espocrm.com/extensions/advanced-pack), to use flowcharts.
-3. A dedicated entity in EspoCRM, e.g. `Message`.
+<details>
+<summary>1. Create logger in 'Notification Overview' Entity. </summary>
+<br>
+### Create Notification Overview
+1. Create new entity and add fields: 
+* ID (optionally, automatically generated)
+* status (enum, 'sent' & 'scheduled')
+* scheduledFor (date)
+* whatsAppReceiver (phone number OR linked Entity) (include country code in format: +316XXXXXXXX) 
+* twilioSid (text)
+* deliveryStatus (text)
+
+If multiple template notifications: 
+* type (enum) - add dropdowns that represent the various message templates
+* variable1 (text, appear if type includes variables) - or more in case of multiple variables
+
+2. Create a flowchart that generates a new record in "Notification Overview" based upon your trigger. 
+* status = 'scheduled'
+* scheduledFor = ideal date to send out the message
+* whatsAppReceiver = phone number or relatedEntity.phoneNumber (include country code in format: +316XXXXXXXX) 
+
+![image](https://github.com/user-attachments/assets/da5528a3-52b9-4e16-bbc5-9d17598c0d86)
+![image](https://github.com/user-attachments/assets/a012e31d-7781-47bb-af7b-f4899d039bfc)
+</details> 
+
+<details>
+<summary>2. Prepare template messages. </summary>
+<br>
+### Prepare template messages.
+1. In the Twilio Console go to the [template builder](https://console.twilio.com/us1/develop/sms/content-template-builder). 
+2. Press "Create new" & create a message. For inspiration check the below examples. 
+3. Press "Save and submit for approval". 
+It should take just a minute to get your message approved. If not, please check what is wrong.
+4. The details of the message should look like below. You will need the Content Template SID at a later stage. 
+
+<details>
+<summary>Example template messages </summary>
+<br>
+#### Example template messages
+1. Template message "Text" basic. 
+
+> This is a test message for WhatsApp notification in EspoCRM Cameroon.
+
+![image](https://github.com/user-attachments/assets/275c6b0f-f70e-466b-bcd1-042221559ec1)
+
+2. Template message "Call to action". 
+
+> Dear, 
+> This notification is an example for a call to action. Please notify your team member in one of the following ways. 
+> Best, The Red Cross 510
+> [Button: Call with Emie]
+> [Button: access 510 website]
+
+![image](https://github.com/user-attachments/assets/c0a65b7d-1f36-4c05-a462-6bd48ef03dde)
+
+3. Template message "Text" including variables. 
+
+> Dear {{name}},
+> This is a test notification that includes number {{1}} and {{2}}. Also, it returns your phone number {{phonenumber}}.
+> Thank you,
+> Best, The Red Cross 510
+
+![image](https://github.com/user-attachments/assets/dcc838e0-c13b-49cb-bfdb-db0985184bf7)
+</details> 
+
+</details> 
+
+![image](https://github.com/user-attachments/assets/8904db38-fb92-4415-85c6-18e96d39608e)
+
+<details>
+<summary>3. Create a report with records on "Notification Overview"</summary>
+<br>
+### Easy method
+1. Import [this report](https://github.com/user-attachments/files/17707287/Export_Report.csv) and adjust the Entity & filters according to your setup.
+
+### Or manual method
+1. Create a new report type "List" on "Notification Overview"
+2. Add columns
+
+![image](https://github.com/user-attachments/assets/ef76e8d5-f4c6-413d-9975-492a8d0110e5)
+
+3. Add filters  
+* that find records with status = scheduled
+* that find records scheduled for today or past
+
+![image](https://github.com/user-attachments/assets/a4ce12a4-520b-4b44-b304-bc47b087e2d8)
+
+4. Save & check it includes the correct records.
+</details> 
+
+<details>
+<summary>4. Create flowchart to trigger WhatsApp notifications</summary>
+<br>
+### Easy method
+1. Import [this flowchart](https://github.com/user-attachments/files/17707264/Export_BpmnFlowchart.4.xlsx) and adjust formula script according to your setup.
+
+### Or manual method
+1. Create flowchart for "Notification Overview" Entity
+2. Add Timer Start Event for 9am daily (00 9 * * *) + apply timezone
+3. Add Task with Formula script to count the number of messages that were already send out today. 
+
+`$notificationIds = record\findMany('CSendMessages', 1000, 'createdAt', 'desc', 'date=', datetime\today(), 'status=', 'sent');`
+`$notificationCount = array\length($notificationIds);`
+
+![image](https://github.com/user-attachments/assets/930f2aaf-56d1-442d-a1bf-cc57286b6749)
+
+4. Add exclusive gateway (no action yet, proceed for now)
+5. Add Task with: 
+* Add: Execute Formula script
+`$twilioPayload = object\create();`
+`object\set($twilioPayload, "To", string\concatenate("whatsapp:", assignedUser.phoneNumber) );`
+`object\set($twilioPayload, "From", "whatsapp:+3197010255102");`
+
+`object\set($twilioPayload, "MessagingServiceSid", "MG5a04705b4e02b9838fc0ca67985df14f");`
+
+`// Set only one notification`
+`// object\set($twilioPayload, "ContentSid", "HXfa95c750dbb4653e47bcb1fbc6feda96");`
+
+`// Set multiple notifications`
+`// Option 1: just text (basic)`
+`ifThen(type=='type1', `
+    `object\set($twilioPayload, "ContentSid", "HX39e730b56bf19d7a4a0cd1817d449bbb"));`
+    
+`// Option 2: include variables`
+`ifThen(type=='type2', object\set($twilioPayload, "ContentSid", "HX331041a50856bf733ec12cc407bfd8bc"));`
+
+`ifThen(type=="type2", object\set($twilioPayload, "ContentVariables", string\concatenate("{\"name\": \"" , assignedUser.name               , "\",`
+                         `\"1\": \"" ,    variable1                       , "\", `
+                         `\"2\": \"" ,    variable2                       , "\",`
+                         `\"phonenumber\": \"" , assignedUser.phoneNumber , "\"`
+                        `}")));`
+
+`// Option 3: include pre-programmed call to action`
+`ifThen(type=='type3', `
+    `object\set($twilioPayload, "ContentSid", "HXfa95c750dbb4653e47bcb1fbc6feda96"));`
+
+`// If Sending SMS or freetext`
+`// object\set($twilioPayload, "Body", body);`
+`// object\set($twilioPayload, "To", assignedUser.phoneNumber );`
+`// object\set($twilioPayload, "From", "+3197010255102");`
+
+`// object\set($twilioPayload, "ContentVariables", json\encode(2, "TEST3455"));`
+
+![image](https://github.com/user-attachments/assets/328018f2-129c-4913-b95d-f98a36b1cda7)
+
+* Add: Send HTTP Request
+  * RequestType: `POST`
+  * URL with [Twilio Account SID](https://www.twilio.com/console/projects/summary?_gl=1*1xftg69*_gcl_aw*R0NMLjE3MzAxMTczNTYuQ2owS0NRanc3UHk0QmhDYkFSSXNBTU14LV9LWjlMWFNXeVp1UXVfc1FDbEwzT2NQSnplQmt6TGxDV3d6YmJQWnFRVGNCU0lYaTJkanZ3Z2FBbzhXRUFMd193Y0I.*_gcl_au*MTQyNjM0MTA2MS4xNzI4NTQzOTkz*_ga*MjY2ODkzMzcyLjE3Mjg0NjA0MDQ.*_ga_RRP8K4M4F3*MTczMTM0ODMxNy44OS4xLjE3MzEzNTA3NjMuMC4wLjA.): 
+`https://api.twilio.com/2010-04-01/Accounts/[twilio account SID]/Messages.json`
+  * Headers: 
+    * Generate encoded authentication header with [this website](https://www.blitter.se/utils/basic-authentication-header-generator/) and your [Twilio Account SID & Secret ](https://console.twilio.com/?frameUrl=%2Fconsole%3Fx-target-region%3Dus1)
+  * Content Type: `application/x-www-form-urlencoded`
+  * Payload from variable: `twilioPayload`
+
+![image](https://github.com/user-attachments/assets/11decc63-5b35-4931-948b-ccac96966132)
+
+* Add: Execute Formula Script: 
+`$sid = json\retrieve($_lastHttpResponseBody, 'sid');`
+`twiliosid = $sid;`
+
+`$status = json\retrieve($_lastHttpResponseBody, 'status');`
+`statustext = $status;`
+
+![image](https://github.com/user-attachments/assets/e8648101-25a4-472f-933e-ed5769d62455)
+
+6. Add Task to update status of Target Record to 'send'
+![image](https://github.com/user-attachments/assets/34e78a05-4389-4a43-85ef-ada585dda93d)
+
+7. Add 'End task'
+8. Connect the GateWay to 'End event' **AND** 'Send Twilio Messages'
+9. Configure Gateway: 
+* Set Default event to "End event"
+* Add formula to go to 'Send Twilio Messages' to cap the nr. of messages that can be send out per day. The messages will be queued in the report. 
+`$notificationCount < 300`
+
+![image](https://github.com/user-attachments/assets/cfdda0c9-ee68-48b6-ba47-8332b5017c25)
+
+</details> 
+
+# Twilio Messaging integration SMS
+
+To setup SMS messages in EspoCRM you need: 
+1. An active Twilio Account (that has a Messaging Service).
+2. The [EspoCRM Advanced Pack](https://www.espocrm.com/extensions/advanced-pack) (to use reports & flowcharts).
+3. A dedicated entity in EspoCRM, e.g. `Message` or 'Notification Overview'. Read below more details. 
 4. [OPTIONAL] A dedicated webhook for status callbacks, e.g. an Azure Function.
 
 ## Simple setup (without status callbacks)
 
-The `Message` entity needs to contain at least the following fields:
+The EspoCRM entity minimally needs the following fields:
 * `text` (`text`)
 * `to` (`varchar`)
 * `twiliosid` (`varchar`)
