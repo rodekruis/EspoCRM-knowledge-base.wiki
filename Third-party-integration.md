@@ -9,7 +9,7 @@ You can find documentation and step-by-step guide on how to integrate EspoCRM wi
 * [Twilio Flex (DEH)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-flex-deh)
 * [Africa's Talking](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#AfricasTalking) (SMS)
 
-# Integrate espoCRM with KoBo
+# Integrate EspoCRM with KoBo
 This article explains how to integrate espoCRM with kobotoolbox. In this example we are using the [IFRC server](https://kobonew.ifrc.org/). There are two options for doing this:
 1. [Make a direct connection between KoBo and espoCRM through the REST functionality of KoBo](#option-1-direct-connection-through-kobo-rest-service)
 2. [Use KoboConnect](#option-2-use-koboconnect)
