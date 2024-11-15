@@ -40,7 +40,7 @@ Below is a very short list of steps, this will be improved in the future
 - Upload the updated xlsForm in KoBo
 - Go to your form, click on settings and then REST Services
 - Fill in the following things
-    - endpoint: this is the API endpoint for the entity that you want to make an entity for
+    - endpoint: this is the API endpoint for the entity that you want to make a record for
     - Select fields subset: type all the fields you want to push to espoCRM (tip: you can paste a comma separated list)
     - Custom HTTP Headers: X-Api-Key - copy & paste the api key from the api user in EspoCRM
 - Test and [debug](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#access-logs-via-ssh-putty)
