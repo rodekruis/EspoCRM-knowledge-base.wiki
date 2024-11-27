@@ -15,7 +15,7 @@ On this page you can find here information on:
 
 # Advanced Pack
 The Advanced Pack can be installed following these steps:
-1. Buy the [Advanced Pack](https://www.espocrm.com/extensions/advanced-pack/)
+1. Buy the [Advanced Pack](https://www.espocrm.com/extensions/advanced-pack/) **with [the Red Cross discount](https://github.com/rodekruis/DEH/blob/main/docs/deployment/deh-and-advanced-package.md)**.
 2. It will be available on the [EspoCRM Portal](https://portal.espocrm.com/)
 3. At "Product Releases" on the Home page, Download the desired version of the Advanced Pack
 4. In your EspoCRM instance, go to "Administration" > "Extensions"
