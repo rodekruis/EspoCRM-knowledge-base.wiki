@@ -349,39 +349,29 @@ These are the steps you can take to increase the PHP memory limit:
 
 
 # Upgrade EspoCRM version
-Why? Good to keep up to date, security, xxx
+Keeping your software up to date is important because software updates improve existing features, patch security flaws, add new security features, fix bugs and enhance your device’s overall performance. Using outdated software can lead to security vulnerabilities, which cybercriminals and hackers can exploit to gain unauthorized access to your accounts, data and device.
 
-## Review before upgrading
-1. Review release notes on EspoCRM GitHub and check if anything changed that could potentially cause issues
-2. Review if there is enough memory for the upgrade
+### Before upgrading
+1. Review [release notes](https://github.com/espocrm/espocrm/releases) and check if anything changed that could potentially cause issues.
+2. Review if there is enough disk space for the upgrade
     - SSH into VM
-    - Review system information that is shown
-3. Review if PHP version is compatible with EspoCRM version you're going to upgrade to
-    - In your Espo instance, go to Administration > System requirements > Check your PHP version
-    - Compare to PHP version supported by version you want to upgrade to (can be found online)
-4. Review if php opcache.enable_cli parameter in PHP is false
-    - SSH into the VM
-    - Go into the docker container
-    - `php -i | grep 'opcache.enable'`
-
-## Preparation before upgrading
-5. Make backup of VM 
+    - Review system information that is shown, or run `df -h`
+3. Review if the current PHP version of the system is compatible with the EspoCRM version you're going to upgrade to
+    - In your EspoCRM instance, go to Administration > System requirements > Check your PHP version
+    - Compare to PHP version supported by version you want to upgrade to; version required by latest release can be found [here](https://docs.espocrm.com/administration/server-configuration/)
+    - If necessary, upgrade PHP: `sudo apt-get update && sudo apt-get upgrade`
+5. Make a backup of the VM 
     - Go to the VM in Azure > Backup + disaster recovery > Backup > Backup now
-6. If external database is used: Make backup of database
-    - Go to database in Azure > Settings > Backup and restore > Backup now
+6. If an external database is used: make a backup of the database
+    - Go to the database in Azure > Settings > Backup and restore > Backup now
+7. Enable maintenance mode in EspoCRM: Administration > Settings > Maintenance Mode
+8. Disable cron in EspoCRM: Administration > Settings > Disable Cron
 
-## Actual upgrade
-7. Enter Maintenance Mode in EspoCRM instance
-8. Disable cron in EspoCRM > Administration > Settings
-9. Upgrade EspoCRM
-    - SSH into the VM
-    - Go into the docker container
-    - Run `php command.php upgrade`
+### Upgrade
+1. SSH into the VM
+2. Run `sudo /var/www/espocrm/command.sh upgrade`
 
-## After upgrade
-10. Disable maintenance mode
-11. Enable cron
-12. Review if all works as expected still
-
-## Documentation from EspoCRM on upgrading
-https://docs.espocrm.com/administration/upgrading/
+### After upgrading
+10. Disable maintenance mode in EspoCRM
+11. Enable cron in EspoCRM
+12. Review if everything still works as expected
