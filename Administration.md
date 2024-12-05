@@ -349,7 +349,7 @@ These are the steps you can take to increase the PHP memory limit:
 
 
 # Upgrade EspoCRM version
-Keeping your software up to date is important because software updates improve existing features, patch security flaws, add new security features, fix bugs and enhance your device’s overall performance. Using outdated software can lead to security vulnerabilities, which cybercriminals and hackers can exploit to gain unauthorized access to your accounts, data and device.
+Keeping your software up to date is important because software updates improve existing features, patch security flaws, add new security features and fix bugs. Using outdated software can lead to security vulnerabilities, which cybercriminals and hackers can exploit to gain unauthorized access to your accounts, data and device.
 
 ### Before upgrading
 1. Review [release notes](https://github.com/espocrm/espocrm/releases) and check if anything changed that could potentially cause issues.
