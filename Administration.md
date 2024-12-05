@@ -363,7 +363,9 @@ Keeping your software up to date is important because software updates improve e
 3. Review if the current PHP version of the system is compatible with the EspoCRM version you're going to upgrade to
     - In your EspoCRM instance, go to Administration > System requirements > Check your PHP version
     - Compare to PHP version supported by version you want to upgrade to; the PHP version required by the latest EspoCRM release can be found [here](https://docs.espocrm.com/administration/server-configuration/)
-    - If necessary, upgrade PHP: `sudo apt-get update && sudo apt-get upgrade`
+    - If necessary, upgrade PHP:
+        - SSH into the VM
+        - Run `sudo apt-get update && sudo apt-get upgrade`
 7. Enable maintenance mode in EspoCRM: Administration > Settings > Maintenance Mode
 8. Disable cron in EspoCRM: Administration > Settings > Disable Cron
 
