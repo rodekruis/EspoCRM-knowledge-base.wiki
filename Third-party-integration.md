@@ -8,6 +8,7 @@ You can find documentation and step-by-step guide on how to integrate EspoCRM wi
 * [Twilio Messaging](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-messaging-integration) (SMS, WhatsApp)
 * [Twilio Flex (DEH)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#twilio-flex-deh)
 * [Africa's Talking](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Third-party-integration#AfricasTalking) (SMS)
+* [Azure AI Translator](https://learn.microsoft.com/en-us/azure/ai-services/translator/translator-overview)
 
 # Integrate EspoCRM with KoBo
 This article explains how to integrate espoCRM with kobotoolbox. In this example we are using the [IFRC server](https://kobonew.ifrc.org/). There are two options for doing this:
@@ -770,3 +771,31 @@ if (status == "Success") {
 
 ## Advanced setup (with status callbacks)
 TBI
+
+# Azure AI Translator
+
+Translations happen via Flowchart Task which consists of three actions:
+
+1. `Execute Formula Script` to prepare the HTTP Request payload.
+```
+$body = string\concatenate('{ "Text": "', myField, '"}');
+$translatorPayload = string\concatenate('[', $body, ']');
+```
+2. `Send HTTP Request` to the Azure AI Translator API. In the URL, replace `targetLanguage` with [a valid ISO 639-1 Language Code](https://en.wikipedia.org/wiki/List_of_ISO_639-2_codes) (e.g. 'ar').
+```
+Request Type
+POST
+URL
+https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=targetLanguage
+Headers
+Ocp-Apim-Subscription-Key: <your API key>
+Ocp-Apim-Subscription-Region: westeurope
+Content Type
+application/json
+Payload from variable
+translatorPayload
+```
+2. `Execute Formula Script` to read the response and save it to a field.
+```
+myTranslatedField = json\retrieve($_lastHttpResponseBody, '0.translations.0.text');
+```
