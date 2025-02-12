@@ -20,7 +20,8 @@ There are many reasons why 510 has chosen Espo over other CRM systems, below are
 * Generally, it is free to use, expect for a few advanced functionalities
 
 ## Why not EspoCRM?
-* 
+...
+
 ## EspoCRM functionalities
 | Functionality                                                     | Example                                                             |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -34,13 +35,32 @@ There are many reasons why 510 has chosen Espo over other CRM systems, below are
 
 * needs the EspoCRM advanced pack
 
-## EspoCRM Pre Requisites
-Add here the document that Olga developed on prerequisites for Espo
+## Which skills do I need to use EspoCRM?
+Different skills are needed depending on the role that you will have in the system.
+* Normal **users** can expect to learn necessary functionalities in 1-2 days of training, or can learn by themselves if digitally savvy (see: [User Guide](https://docs.espocrm.com/#user-guide)).
+* **Admins** can expect to learn necessary functionalities in 1 week of training.
 
-## EspoCRM costs
+Admins will need to be equipped with increasingly advanced skills depending on the level of support that they are expected to provide.
+
+### Level 1 support
+* **Example tasks**: invite users, reset passwords, help them navigate the UI, explain how EspoCRM is meant (not) to be used.
+* **Skills needed**: familiarity with EspoCRM [Users](https://docs.espocrm.com/administration/users-management/), [Roles](https://docs.espocrm.com/administration/roles-management/), [Authentication](https://docs.espocrm.com/administration/2fa/), and the general [User Guide](https://docs.espocrm.com/#user-guide).
+
+### Level 2 support
+* **Example tasks**: update a field, create a new entity, relate two entities with one another, automate a task.
+* **Skills needed**: familiarity with EspoCRM ([Entity Manager](https://docs.espocrm.com/administration/entity-manager/), [Fields](https://docs.espocrm.com/administration/fields/), [Layouts](https://docs.espocrm.com/administration/layout-manager/), [Dynamic Logic](https://docs.espocrm.com/administration/dynamic-logic/), and [Formula script](https://docs.espocrm.com/administration/formula/).
+
+### Level 3 support
+* **Example tasks**: setup the server/VM on which EspoCRM is hosted, install/update EspoCRM, create/restore a backup, update network settings.
+* **Skills needed**: depending on how EspoCRM is hosted
+  * **Virtual Machine in Azure**: familiarity with [Azure and cloud concepts](https://learn.microsoft.com/en-us/collections/n6ga8m0jkgrwk), [Azure VM](https://learn.microsoft.com/en-us/training/modules/intro-to-azure-virtual-machines/), [manage backups](https://learn.microsoft.com/en-us/training/modules/protect-virtual-machines-with-azure-backup/), [monitor VM health](https://learn.microsoft.com/en-us/training/modules/monitor-azure-vm-using-diagnostic-data/), [configure VM network](https://learn.microsoft.com/en-us/training/modules/configure-network-for-azure-virtual-machines/), basic [bash scripting](https://www.geeksforgeeks.org/bash-scripting-introduction-to-bash-and-bash-scripting/) for installing/updating EspoCRM, basic [server configuration](https://docs.espocrm.com/administration/server-configuration/) in case of issues, and basic [DNS](https://www.cloudflare.com/learning/dns/what-is-dns/).
+  * **Web hosting service**: familiarity with the web hosting control panel ([cPanel](https://docs.cpanel.net/) or equivalent), through which backups and updates are managed, and basic understanding of [DNS](https://www.cloudflare.com/learning/dns/what-is-dns/).
+  * [**EspoCloud**](https://www.espocrm.com/cloud/): none; EspoCRM provides level 3 support.
+
+## How much EspoCRM costs?
 
 * Infrastructure (servers, database, etc.): 68 - 142 CHF per year
-* Advanced package: 276 CHF (one-time only)
+* Advanced package: 185 CHF per year with Red Cross discount
 * Third-party integrations: none (excluding the third-party costs, e.g. SMS, transactions…)
 * Trainings: 1 week for admins, 2 days for users
 
