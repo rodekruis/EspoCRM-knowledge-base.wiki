@@ -19,9 +19,6 @@ There are many reasons why 510 has chosen Espo over other CRM systems, below are
 * Relatively low costs (that are related to hosting and maintenance rather than the system itself)
 * Generally, it is free to use, expect for a few advanced functionalities
 
-## Why not EspoCRM?
-...
-
 ## EspoCRM functionalities
 | Functionality                                                     | Example                                                             |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
