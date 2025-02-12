@@ -30,7 +30,7 @@ There are many reasons why 510 has chosen Espo over other CRM systems, below are
 | Integration with programmable communication tools (e.g. Twilio)\* | Collect feedback from PA with WhatsApp, Viber, Facebook, etc.       |
 | Automate processes with workflows\*                               | Automatically send a message to PA if a payment fails               |
 
-* needs the EspoCRM advanced pack
+\* needs the EspoCRM advanced pack
 
 ## Which skills do I need to use EspoCRM?
 Different skills are needed depending on the role that you will have in the system.
