@@ -45,7 +45,7 @@ Admins will need to be equipped with increasingly advanced skills depending on t
 
 ### Level 2 support
 * **Example tasks**: update a field, create a new entity, relate two entities with one another, automate a task.
-* **Skills needed**: familiarity with EspoCRM ([Entity Manager](https://docs.espocrm.com/administration/entity-manager/), [Fields](https://docs.espocrm.com/administration/fields/), [Layouts](https://docs.espocrm.com/administration/layout-manager/), [Dynamic Logic](https://docs.espocrm.com/administration/dynamic-logic/), and [Formula script](https://docs.espocrm.com/administration/formula/).
+* **Skills needed**: familiarity with EspoCRM [Entity Manager](https://docs.espocrm.com/administration/entity-manager/), [Fields](https://docs.espocrm.com/administration/fields/), [Layouts](https://docs.espocrm.com/administration/layout-manager/), [Dynamic Logic](https://docs.espocrm.com/administration/dynamic-logic/), and [Formula script](https://docs.espocrm.com/administration/formula/).
 
 ### Level 3 support
 * **Example tasks**: setup the server/VM on which EspoCRM is hosted, install/update EspoCRM, create/restore a backup, update network settings.
