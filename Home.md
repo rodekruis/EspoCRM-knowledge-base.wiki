@@ -33,9 +33,9 @@ There are many reasons why 510 has chosen Espo over other CRM systems, below are
 \* needs the EspoCRM advanced pack
 
 ## Which skills do I need to use EspoCRM?
-Different skills are needed depending on the role that you will have in the system.
+Different skills are needed depending on your role.
 * Normal **users** can expect to learn necessary functionalities in 1-2 days of training, or can learn by themselves if digitally savvy (see: [User Guide](https://docs.espocrm.com/#user-guide)).
-* **Admins** can expect to learn necessary functionalities in 1 week of training.
+* **Admins**, i.e. people customizing and maintaining EspoCRM, can expect to learn necessary functionalities in 1 week of training.
 
 Admins will need to be equipped with increasingly advanced skills depending on the level of support that they are expected to provide.
 
