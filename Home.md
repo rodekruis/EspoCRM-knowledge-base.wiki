@@ -54,7 +54,7 @@ Admins will need to be equipped with increasingly advanced skills depending on t
   * [**Web hosting service**](https://www.pcmag.com/picks/the-best-web-hosting-services): familiarity with the web hosting control panel ([cPanel](https://docs.cpanel.net/) or equivalent), through which backups and updates are managed, and basic understanding of [DNS](https://www.cloudflare.com/learning/dns/what-is-dns/).
   * [**EspoCloud**](https://www.espocrm.com/cloud/): none; EspoCRM provides level 3 support.
 
-## How much EspoCRM costs?
+## How much does EspoCRM cost?
 
 * Infrastructure (servers, database, etc.): 68 - 142 CHF per year
 * Advanced package: 185 CHF per year with Red Cross discount
