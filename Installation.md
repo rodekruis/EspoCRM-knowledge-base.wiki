@@ -64,8 +64,13 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 ### Steps to install EspoCRM: 
 1. Access the VM from a local machine (`ssh [USER NAME]@[IP ADDRESS]`)
 2. There are [three ways](https://docs.espocrm.com/administration/installation-by-script/) to install EspCRM. The preferred way is to install with SSL/TLS certificate but this requires that you have run the next step called 'Steps to 'connect' a public IP address to a URL:'. Run the following commands for using this preferred way:
-   1. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
-   2. `sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS]`
+   1. Do you need to install v8? (Likely, yes) Then follow these commands:
+      1. `wget https://raw.githubusercontent.com/rodekruis/espocrm-installer/refs/heads/master/install.sh`
+      2. `chmod +x install.sh`
+      3. `sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS] --version=8.4.2`
+   2. If you can install v9, then follow these commands:
+      1. `wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh`
+      2. `sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS]`
    3. In case you do not have a domain and need to use an IP address to access EspoCRM page, you can run the previous step without the flag `--ssl`. Note that this is not recommended due to security matters with HTTP.
 3. When the installation is completed, it will list important details of the Espo instance. Note these down in a password manager (like in a Collection in Bitwarden):
    - Public domain IP address/ URL of Espo instance
