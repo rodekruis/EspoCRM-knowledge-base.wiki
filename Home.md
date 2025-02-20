@@ -42,17 +42,27 @@ Admins will need to be equipped with increasingly advanced skills depending on t
 ### Level 1 support
 * **Typical tasks**: invite users, reset passwords, help users navigate the UI, explain how EspoCRM is meant (not) to be used.
 * **Skills needed**: familiarity with EspoCRM [Users](https://docs.espocrm.com/administration/users-management/), [Roles](https://docs.espocrm.com/administration/roles-management/), [Authentication](https://docs.espocrm.com/administration/2fa/), and the general [User Guide](https://docs.espocrm.com/#user-guide).
+* **Typical job description**: anyone digitally literate who is familiar with the system.
 
 ### Level 2 support
 * **Typical tasks**: update a field, create a new entity, relate two entities with one another, automate a task.
 * **Skills needed**: familiarity with EspoCRM [Entity Manager](https://docs.espocrm.com/administration/entity-manager/), [Fields](https://docs.espocrm.com/administration/fields/), [Layouts](https://docs.espocrm.com/administration/layout-manager/), [Dynamic Logic](https://docs.espocrm.com/administration/dynamic-logic/), and [Formula script](https://docs.espocrm.com/administration/formula/).
+* **Typical job description**: IM officer/coordinator, IT support specialist.
 
 ### Level 3 support
 * **Typical tasks**: setup the server on which EspoCRM is hosted, install/update EspoCRM, create/restore a backup, update network settings.
-* **Skills needed**: depending on how EspoCRM is hosted
-  * [**Linux VM in Azure**](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) (recommended): familiarity with [Azure and cloud concepts](https://learn.microsoft.com/en-us/collections/n6ga8m0jkgrwk), [Azure VM](https://learn.microsoft.com/en-us/training/modules/intro-to-azure-virtual-machines/), [manage backups](https://learn.microsoft.com/en-us/training/modules/protect-virtual-machines-with-azure-backup/), [monitor VM health](https://learn.microsoft.com/en-us/training/modules/monitor-azure-vm-using-diagnostic-data/), [configure VM network](https://learn.microsoft.com/en-us/training/modules/configure-network-for-azure-virtual-machines/), basic [bash scripting](https://www.geeksforgeeks.org/bash-scripting-introduction-to-bash-and-bash-scripting/) for installing/updating EspoCRM, basic [server configuration](https://docs.espocrm.com/administration/server-configuration/) in case of issues, and basic [DNS concepts](https://en.wikipedia.org/wiki/Domain_Name_System).
-  * [**Web hosting service**](https://en.wikipedia.org/wiki/Web_hosting_service) with [Softaculous](https://www.softaculous.com/): familiarity with the web hosting control panel ([cPanel](https://docs.cpanel.net/) or equivalent), through which backups and updates are managed, and basic understanding of [DNS concepts](https://en.wikipedia.org/wiki/Domain_Name_System). [Softaculous](https://www.softaculous.com/) takes care of installing EspoCRM.
-  * [**EspoCloud**](https://www.espocrm.com/cloud/): none, EspoCRM provides level 3 support.
+
+
+Depending on how EspoCRM is hosted
+* [**Azure Linux VM**](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) (recommended):
+  * **Skills needed**: familiarity with [Azure and cloud concepts](https://learn.microsoft.com/en-us/collections/n6ga8m0jkgrwk), [Azure VM](https://learn.microsoft.com/en-us/training/modules/intro-to-azure-virtual-machines/), [manage backups](https://learn.microsoft.com/en-us/training/modules/protect-virtual-machines-with-azure-backup/), [monitor VM health](https://learn.microsoft.com/en-us/training/modules/monitor-azure-vm-using-diagnostic-data/), [configure VM network](https://learn.microsoft.com/en-us/training/modules/configure-network-for-azure-virtual-machines/), basic [bash scripting](https://www.geeksforgeeks.org/bash-scripting-introduction-to-bash-and-bash-scripting/) for installing/updating EspoCRM, basic [server configuration](https://docs.espocrm.com/administration/server-configuration/) in case of issues, and basic [DNS concepts](https://en.wikipedia.org/wiki/Domain_Name_System).
+  * **Typical job description**: cloud administrator, cloud engineer, IT specialist with cloud experience.
+* [**Web hosting service**](https://en.wikipedia.org/wiki/Web_hosting_service) with [Softaculous](https://www.softaculous.com/):
+  * **Skills needed**: familiarity with the web hosting control panel ([cPanel](https://docs.cpanel.net/) or equivalent), through which backups and updates are managed, and basic understanding of [DNS concepts](https://en.wikipedia.org/wiki/Domain_Name_System). [Softaculous](https://www.softaculous.com/) takes care of installing EspoCRM.
+  * **Typical job description**: web administrator / webmaster, IT specialist.
+* [**EspoCloud**](https://www.espocrm.com/cloud/):
+  * **Skills needed**: none, EspoCRM provides level 3 support.
+  * **Typical job description**: anyone digitally literate.
 
 ## How much does EspoCRM cost?
 
