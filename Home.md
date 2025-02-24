@@ -40,7 +40,7 @@ Different skills are needed depending on your role.
 Admins will need to be equipped with increasingly advanced skills depending on the level of support that they are expected to provide.
 
 ### Level 1 support
-* **Typical tasks**: invite users, reset passwords, help users navigate the UI, explain how EspoCRM is meant (not) to be used.
+* **Typical tasks**: invite users, reset passwords, help users navigate the UI, explain how EspoCRM is (not) meant to be used.
 * **Skills needed**: familiarity with EspoCRM [Users](https://docs.espocrm.com/administration/users-management/), [Roles](https://docs.espocrm.com/administration/roles-management/), [Authentication](https://docs.espocrm.com/administration/2fa/), and the general [User Guide](https://docs.espocrm.com/#user-guide).
 * **Typical job description**: anyone digitally literate who is familiar with the system.
 
