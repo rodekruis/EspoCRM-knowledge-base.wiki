@@ -64,7 +64,8 @@ Depending on how EspoCRM is hosted
 
 ## How much does EspoCRM cost?
 
-* Infrastructure (servers, database, etc.): 68 - 142 CHF per year on Azure
+* If hosted on Azure: 68 - 142 CHF per year of infrastructure (servers, database, etc.) 
+* If hosted on a web hosting service or EspoCloud: the cost of that service
 * Advanced package: 185 CHF per year with Red Cross Red Crescent discount
 * Third-party integrations: none (excluding the third-party costs, e.g. SMS, transactions…)
 * Trainings: 1 week for admins, 2 days for users
