@@ -28,7 +28,7 @@ There are many reasons why 510 has chosen Espo over other CRM systems, below are
 | Integration with financial data management systems / FSPs\*       | Execute payments through 121 or RedRose                             |
 | Send emails to beneficiaries                                      | Notify PA of delay in next payment with email                       |
 | Integration with programmable communication tools (e.g. Twilio)\* | Collect feedback from PA with WhatsApp, Viber, Facebook, etc.       |
-| Automate processes with workflows\*                               | Automatically send a message to PA if a payment fails               |
+| Automate processes with flowcharts or workflows\*                 | Automatically send a message to PA if a payment fails               |
 
 \* needs the EspoCRM advanced pack
 
