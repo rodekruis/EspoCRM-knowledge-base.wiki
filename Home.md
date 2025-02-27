@@ -40,12 +40,12 @@ Different skills are needed depending on your role.
 Admins will need to be equipped with increasingly advanced skills depending on the level of support that they are expected to provide.
 
 ### Level 1 support
-* **Typical tasks**: invite users, reset passwords, help users navigate the UI, explain how EspoCRM is (not) meant to be used.
+* **Typical tasks**: invite users, reset passwords, help users navigate the UI, explain how EspoCRM is (not) meant to be used, update a field.
 * **Skills needed**: familiarity with EspoCRM [Users](https://docs.espocrm.com/administration/users-management/), [Roles](https://docs.espocrm.com/administration/roles-management/), [Authentication](https://docs.espocrm.com/administration/2fa/), and the general [User Guide](https://docs.espocrm.com/#user-guide).
-* **Typical job description**: anyone digitally literate who is familiar with the system.
+* **Typical job description**: anyone digitally literate who is familiar with the system (e.g. program officer, branch manager, helpdesk employee).
 
 ### Level 2 support
-* **Typical tasks**: update a field, create a new entity, relate two entities with one another, automate a task.
+* **Typical tasks**: add a new field, create a new entity, relate two entities with one another, automate a task (flowcharts, workflows).
 * **Skills needed**: familiarity with EspoCRM [Entity Manager](https://docs.espocrm.com/administration/entity-manager/), [Fields](https://docs.espocrm.com/administration/fields/), [Layouts](https://docs.espocrm.com/administration/layout-manager/), [Dynamic Logic](https://docs.espocrm.com/administration/dynamic-logic/), and [Formula script](https://docs.espocrm.com/administration/formula/).
 * **Typical job description**: IM officer/coordinator, IT support specialist.
 
@@ -61,7 +61,7 @@ Depending on how EspoCRM is hosted
   * **Skills needed**: familiarity with the web hosting control panel ([cPanel](https://docs.cpanel.net/) or equivalent), through which backups and updates are managed, and basic understanding of [DNS concepts](https://en.wikipedia.org/wiki/Domain_Name_System). [Softaculous](https://www.softaculous.com/) takes care of installing EspoCRM.
   * **Typical job description**: web administrator / webmaster, IT specialist.
 * [**EspoCloud**](https://www.espocrm.com/cloud/):
-  * **Skills needed**: none, EspoCRM provides level 3 support.
+  * **Skills needed**: none, EspoCRM provides level 3 support. Some IT knowledge might facilitate the discussion but is not needed per se.
   * **Typical job description**: anyone digitally literate.
 
 ## How much does EspoCRM cost?
