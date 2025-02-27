@@ -61,7 +61,7 @@ Depending on how EspoCRM is hosted
   * **Skills needed**: familiarity with the web hosting control panel ([cPanel](https://docs.cpanel.net/) or equivalent), through which backups and updates are managed, and basic understanding of [DNS concepts](https://en.wikipedia.org/wiki/Domain_Name_System). [Softaculous](https://www.softaculous.com/) takes care of installing EspoCRM.
   * **Typical job description**: web administrator / webmaster, IT specialist.
 * [**EspoCloud**](https://www.espocrm.com/cloud/):
-  * **Skills needed**: none, EspoCRM provides level 3 support. Some IT knowledge might facilitate the discussion but is not needed per se.
+  * **Skills needed**: none, EspoCRM provides level 3 support. Basic IT knowledge will facilitate the discussions with the EspoCRM support team, but is not needed per se.
   * **Typical job description**: anyone digitally literate.
 
 ## How much does EspoCRM cost?
