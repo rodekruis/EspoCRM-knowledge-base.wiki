@@ -1,6 +1,4 @@
-Welcome to the EspoCRM knowledge base wiki! This wiki is meant to gather all the knowledge, documentation and best practices around the usage of EspoCRM by humanitarians. 
-The general documentation on EspoCRM can be found [here](https://docs.espocrm.com/).
-
+Welcome to the EspoCRM knowledge base wiki! This wiki is meant to gather all the knowledge, documentation and best practices around the usage of EspoCRM by humanitarians. The general documentation on EspoCRM can be found [here](https://docs.espocrm.com/). On this page, you'll find answers to frequently asked questions.
 
 ## What is a CRM?
 **CRM** stands for _Customer Relationship Management_, and it can refer to a technology, a process or a strategy. Usually, a CRM is used for business, however, with a growing need of data management, more and more humanitarian organisations are establishing their own CRM. 
@@ -66,18 +64,18 @@ Depending on how EspoCRM is hosted
 
 ## How much does EspoCRM cost?
 
-* Infrastructure (servers, database, etc.): 68 - 142 CHF per year
-* Advanced package: 185 CHF per year with Red Cross discount
+* Infrastructure (servers, database, etc.): 68 - 142 CHF per year on Azure
+* Advanced package: 185 CHF per year with Red Cross Red Crescent discount
 * Third-party integrations: none (excluding the third-party costs, e.g. SMS, transactions…)
 * Trainings: 1 week for admins, 2 days for users
 
-Comparison with other providers
+Comparison with other products
 * Zendesk: 633 - 1,280 CHF _per user per year_
 * Salesforce: 287 - 3,793 CHF _per user per year_
 * MS Dynamics: 575 - 17,243 CHF _per user per year_
 
 
-## EspoCRM interface
+<!--## EspoCRM interface
 ### Entities
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/81edc258-bc5d-4733-8c40-5e4e18cadb1d)
 
@@ -136,4 +134,4 @@ Comparison with other providers
 | One to one (1:1)     | Unique instances of A are related to unique inst. of B     | A: host family, B: host house   |
 | One to many (1:\*)   | One instance of A is related to multiple instances of B    | A: branch, B: volunteer         |
 | Many to many (\*:\*) | Multiple instances of A are related to multiple inst. of B | A: activity, B: person affected |
-
+-->
