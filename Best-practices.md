@@ -30,6 +30,10 @@ If you do espoCRM configuration, try to stick to these best practices:
 * Add comment (incl. reason if necessary), inital and date to lines in formula/workflow
 * Add description with explanation to flowchart / workflow about intended use
 * Always use flowcharts, do not use workflow (for overview reasons, flowcharts can do everything a workflow can)
+* Every run of a flowchart creates a Process record in the database. Running many flowcharts at the same time or a single flowchart many times a day can quickly result in taken up most off/all available disk space. Generally try to avoid flowcharts that have to run every X amount of minutes and see if the flowchart can only be triggered on some smart logic. Furthermore, consider if all Processes have to be stored. If not, delete the process in a last step in the flowchart (see screenshot below). Note that deleted Processes are still stored in the database. To clean them check the checkbox "Clean up deleted records" under Administration -> Settings. This will clean up the deleted records every Y days. The number of days Y can be set in the config.php file by setting the "cleanupDeletedRecordsPeriod" parameter (https://docs.espocrm.com/administration/config-params/)
+
+![image](https://github.com/user-attachments/assets/eafbc40b-3ff0-4629-8220-97ddee86bc21)
+
 
 
 # Process
