@@ -48,6 +48,7 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 6. Settings of the next pages **Management**, **Monitoring**, **Advanced**, **Tags** can be kept as default
 7. Go to **Review + Create** for final check of the settings and then choose _Create_ to deploy the VM.
 **Note:** besides the VM, 5 other resources will also be created. Their names all start with the VM name. They support the VM functions such as disk, IP address, basic network security. In case the VM needs to be removed, those accompanied resources to the VM should be manually removed as well.
+8. [Enable automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#automated-security-updates)
 
 # Installation of EspoCRM from script 
 
