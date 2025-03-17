@@ -383,6 +383,23 @@ Set up:
 4. in EspoCRM, go to Administration -> Outbound Emails, and configure as shown on [SendGrid -> SMTP Relay](https://app.sendgrid.com/guide/integrate/langs/smtp)
 5. select `Send Test Email` and verify that it works
 
+### Instructions to unblock the automatic email notifications send by DEH (using Twilio SendGrid). 
+These instructions apply to each Admin Center individually. If configured for the NS, it will enable email reception for NS email addresses.
+
+1. Go to: Admin Center Microsoft
+2. Navigate to Security
+3. Select Email Collaboration
+4. Go to Policy and Rules
+5. Check Reply-All Storm detection settings
+
+On top of that: 
+1. Go to: Microsoft exchange Admin Center
+2. Choose "Mail flow"
+3. Go to: "Rules"
+4. + Add a rule
+5. Choose: Domain "sendgrid.net" (or other domain, like turbosmtp)
+6. Set: the spam confidence level (SCL) to '-1' (not spam)
+
 # WhatsApp integration for notifications
 Enabling **one-way** WhatsApp notifications in EspoCRM. 
 
