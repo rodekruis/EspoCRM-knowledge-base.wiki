@@ -11,6 +11,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Data retention flowcharts](#data-retention-flowcharts)
 * [Using hooks](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#using-hooks)
 * [Translations](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#translations)
+* [Remove Custom Prefix](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#remove-custom-prefix)
 
 # Extensions
 ## Introduction
@@ -256,3 +257,13 @@ In some cases the headings in the list-view are not translated even though the t
 12. If you like to stop the docker container that is running use ``docker stop [name]``
 13. If you like to remove the docker container, make sure it stopped running and use ``docker rm [name]``
 14. If you like to remove the image use ``docker image rm [imageID]``
+
+# Remove custom prefix
+A newly set up EspoCRM instance by default will add a 'C' for every new entity and field that you manually add via the admin UI. By automatically appending a prefix to custom fields, links, and entity types, EspoCRM aims to mitigate potential conflicts that may arise with future extensions or functionality updates. While this change serves a purpose, it may not align with every user’s preferences or requirements. 
+
+To remove the custom prefix, the following steps are needed:
+1. Log in via SSH to the VM
+2. Navigate to application/Espo/Resources/defaults/config.php
+3. Open config.php (you can use sudo nano)
+4. Change 'customPrefixDisabled' => false, to 'customPrefixDisabled' => true,
+5. Rebuild EspoCRM, do a hard reset and confirm it works
