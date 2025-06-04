@@ -147,7 +147,7 @@ sudo systemctl restart nginx
 ```
 4. Download EspoCRM
 
-to be continued
+to be continued 49:00
 
 
 
