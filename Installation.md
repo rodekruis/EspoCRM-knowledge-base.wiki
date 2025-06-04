@@ -1,13 +1,14 @@
 On this page, you can find documentation and step-by-step guide on how to install EspoCRM.
 
-* [Install a Virtual Machine for EspoCRM in Azure](#install-a-virtual-machine-for-espocrm-in-azure)
-* [Installation of EspoCRM from script](#installation-of-espocrm-from-script)
+* [Create a Virtual Machine in Azure](#create-a-virtual-machine-in-azure)
+* [Installation from script](#installation-from-script)
+* [Installation with external SQL database](#installation-with-external-sql-database)
 * [Security](#security)
 * [Cloning a VM in Azure](#cloning-a-vm-in-azure)
 * [Dump database from the MySQL container](#dump-database-from-the-mysql-container)
 * [External MySQL database server for EspoCRM](#external-mysql-database-server-for-espocrm)
 
-# Install a Virtual Machine for EspoCRM in Azure
+# Create a Virtual Machine in Azure
 
 ### Introduction
 This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) in Azure. There are other ways to host EspoCRM as well but these are not supported in these docs. These docs are inspired by this [tutorial](https://rodekruis.sharepoint.com/sites/510-Team/Gedeelde%20%20documenten/Forms/AllItems.aspx?id=%2Fsites%2F510%2DTeam%2FGedeelde%20%20documenten%2F%5BPRJ%5D%20Cash%20Thematic%20Area%2FEspoCRM%20Standardized%20documents%2FCreate%20an%20ESPO%20instance%20in%20Microsoft%20Azure%2Epdf&parent=%2Fsites%2F510%2DTeam%2FGedeelde%20%20documenten%2F%5BPRJ%5D%20Cash%20Thematic%20Area%2FEspoCRM%20Standardized%20documents&p=true&ga=1) and this [training of Azure](https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/)
@@ -50,7 +51,7 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 **Note:** besides the VM, 5 other resources will also be created. Their names all start with the VM name. They support the VM functions such as disk, IP address, basic network security. In case the VM needs to be removed, those accompanied resources to the VM should be manually removed as well.
 8. [Enable automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#automated-security-updates)
 
-# Installation of EspoCRM from script 
+# Installation from script 
 
 ### Prerequisites:
 * Running Ubuntu Server VM with:
@@ -105,6 +106,50 @@ If the public IP address/ URL of the Espo instance is not accessible, make sure 
 5. Once finished the manual, add the SSL (_.pem_) and the generated private key (_.key_) with [these steps](https://docs.espocrm.com/administration/installation-by-script/#2-own-ssltls-certificate)
 6. You might need to add new inbound rule of the EspoCRM VM (in Azure portal) to allow all HTTPS inbound.
 7. The EspoCRM should be accessed via the URL in HTTPS. If so, remove all HTTP inbound rules to disabled insecure connection.
+
+# Installation with external SQL database [work-in-progress]
+
+1. Install Nginx
+```$bash
+sudo apt update
+sudo apt install nginx -y
+sudo systemctl enable nginx
+```
+2. Install PHP and PHP-FPM
+```
+sudo apt install php
+suo apt install php8.3-fpm
+```
+3. Configure Nginx with PHP
+```
+sudo vim /etc/nginx/sites-available/default
+```
+   * Uncomment the `pass PHP scripts to FastCGI` block and change it as
+```
+  location ~ \.php$ {
+    include snippets/fastcgi-php.conf;
+ 
+    # With php-fpm (or other unix sockets):
+    fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    # With php-cgi (or other tcp sockets):
+    # fastcgi_pass 127.0.0.1:9000;
+  }
+```
+   * Uncomment the section to deny all access to Apache .htaccess files.
+```
+  location ~ /\.ht {
+    deny all;
+  }
+```
+4. Restart Nginx
+```
+sudo systemctl restart nginx
+```
+4. Download EspoCRM
+
+to be continued
+
+
 
 # Security
 
