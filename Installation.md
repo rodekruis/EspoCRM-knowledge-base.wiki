@@ -109,11 +109,12 @@ If the public IP address/ URL of the Espo instance is not accessible, make sure 
 
 # Installation with external MySQL database
 
-1. [Download EspoCRM](https://www.espocrm.com/download/) and unzip it
+1. [Download EspoCRM](https://www.espocrm.com/download/) on the VM and unzip it
 ```
 sudo apt install unzip
+sudo mkdir /var/wwww
 unzip EspoCRM-X.X.X.zip -d /var/www/espocrm
-cd /var/www/espocrm/EspoCRM-X.X.X && sudo find data -type d -exec chmod 775 {} + && sudo chown -R 33:33.;
+cd /var/www/espocrm/EspoCRM-X.X.X && sudo find data -type d -exec chmod 775 {} + && sudo chown -R 33:33 .;
 ```
 2. Install Nginx
 ```$bash
@@ -123,8 +124,8 @@ sudo systemctl enable nginx
 ```
 3. Install PHP and other PHP-related stuff
 ```
-sudo apt install php8.3
-suo apt install php8.3-fpm php-mbstring php8.3-zip php8.3-gd php8.3-mysql php8.3-curl php8.3-xml
+sudo apt install php8.3 -y
+sudo apt install php8.3-fpm php-mbstring php8.3-zip php8.3-gd php8.3-mysql php8.3-curl php8.3-xml -y
 ```
 4. Edit `/etc/php/8.3/cli/php.ini` as follows
 ```
@@ -135,6 +136,10 @@ post_max_size = 50M
 upload_max_filesize = 50M
 ```
 5. Edit `/etc/nginx/sites-available/default` as follows
+  * Add index.php to the list if you are using PHP
+```
+   index index.php index.html index.htm index.nginx-debian.html;
+```
   * Uncomment the `pass PHP scripts to FastCGI` block and change it as
 ```
   location ~ \.php$ {
@@ -152,7 +157,7 @@ upload_max_filesize = 50M
     deny all;
   }
 ```
-6. Edit `/etc/nginx/nginx.conf` as follows (make sure to replace EspoCRM-X.X.X with your version)
+6. Replace `/etc/nginx/nginx.conf` entirely with what follows (make sure to replace EspoCRM-X.X.X with your version)
 ```
 worker_processes  1;
 user www-data www-data;
@@ -194,14 +199,14 @@ server {
     gzip_comp_level 9;
  
     # root /path-to-espo/public; # path to public dir
-    root /var/www/espocrm/EspoCRM-8.4.2/public/;
+    root /var/www/espocrm/EspoCRM-X.X.X/public/;
  
     access_log  /var/logs/host.access.log;
     error_log  /var/logs/host.error.log info;
  
     location /client {
         # root /path-to-espo; # path to espocrm root dir
-        root /var/www/espocrm/EspoCRM-8.4.2/;
+        root /var/www/espocrm/EspoCRM-X.X.X/;
         autoindex off;
  
         location ~* ^.+\.(js|css|png|jpg|svg|svgz|jpeg|gif|ico|tpl)$ {
@@ -248,36 +253,33 @@ server {
     include servers/*;
 }
 ```
-7. Restart Nginx
+7. Restart nginx and php8.3-fpm
 ```
+sudo mkdir -m 777 /var/logs
 sudo systemctl restart nginx php8.3-fpm
 ```
-8. If you navigate in your browser to `your.ip.address/install` you should now see the EspoCRM installation page
-9. Create an MySQL server and database
-  * `Marketplace` > `Azure Database for MySQL Flexible Server`
-  * Select `Network connectivity method`: `Public endpoint`
+8. If you navigate in your browser to the IP address of the VM you should now see the EspoCRM installation page
+9. Create an MySQL server and database: `Marketplace` > `Azure Database for MySQL Flexible Server`
 10. Configure MySQL server from Azure Portal
-  * Go to `Databases` > `+ Add` > create a new database called `espocrm`
-  * Go to `Server parameters` and select `require_secure_transport`: `OFF`
+  * Go to `Settings` > `Databases` > `+ Add` > create a new database called `espocrm`
+  * Go to `Settings` > `Server parameters` and select `require_secure_transport`: `OFF` (only temporarily)
+  * Go to `Settings` > `Networking` and select `Allow public access from any Azure service within Azure to this server`
 11. Go back to the EspoCRM installation page and proceed with installation
-  * Select `Platform`: `MySWQL / MariaDB`
+  * Select `Platform`: `MySQL / MariaDB`
   * Insert database server credentials
     * `Host Name`: `XXX.mysql.database.azure.com:3306`
     * `Database Name`: `espocrm`
+  * Ignore any warnings of failed requirements
 12. Secure connection to the database server
-  * From the Azure Portal > MySQL database resource, go to `Networking` > `Download the SSL certificate`
+  * From the Azure Portal > MySQL database resource, go to `Networking` > `Download the SSL certificate`; it should be called `DigiCertGlobalRootCA.crt.pem`
   * Copy the certificate to the EspoCRM VM somewhere in its `data` (e.g. `data/certs`) directory using the command below or use (S)FTP client software like [WinSCP](https://winscp.net/eng/index.php):
    ```
-   scp .\<certificatename>.pem <espo-username>@<espo-ip-address>:/home/<your-home-dir>
-   sudo mv <certificatename>.pem /var/www/espocrm/data/espocrm/data/certs
+   scp .\<certificatename>.pem <espo-username>@<espo-ip-address>:<your-home-dir>
+   sudo mv <certificatename>.pem /var/www/espocrm/EspoCRM-X.X.X/data/certs
    ```
   * Edit the Espo data configuration file `config-internal.php` by adding file under `database` this line:
    ```
-   'sslCA' => '/var/www/espocrm/data/espocrm/data/certs/<certificatename>.pem'
-   ```
-  * Restart the docker and SSL should be then used.
-   ```
-   sudo /var/www/espocrm/command.sh restart
+   'sslCA' => 'data/certs/<certificatename>.pem'
    ```
   * Go back to the Azure Portal > MySQL database resource > `Server parameters` and select `require_secure_transport`: `ON`
 
