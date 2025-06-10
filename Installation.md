@@ -256,7 +256,7 @@ sudo systemctl restart nginx php8.3-fpm
 9. Create an MySQL server and database
   * `Marketplace` > `Azure Database for MySQL Flexible Server`
   * Select `Network connectivity method`: `Public endpoint`
-10. Configure MySQL server
+10. Configure MySQL server from Azure Portal
   * Go to `Databases` > `+ Add` > create a new database called `espocrm`
   * Go to `Server parameters` and select `require_secure_transport`: `OFF`
 11. Go back to the EspoCRM installation page and proceed with installation
@@ -264,6 +264,22 @@ sudo systemctl restart nginx php8.3-fpm
   * Insert database server credentials
     * `Host Name`: `XXX.mysql.database.azure.com:3306`
     * `Database Name`: `espocrm`
+12. Secure connection to the database server
+  * From the Azure Portal > MySQL database resource, go to `Networking` > `Download the SSL certificate`
+  * Copy the certificate to the EspoCRM VM somewhere in its `data` (e.g. `data/certs`) directory using the command below or use (S)FTP client software like [WinSCP](https://winscp.net/eng/index.php):
+   ```
+   scp .\<certificatename>.pem <espo-username>@<espo-ip-address>:/home/<your-home-dir>
+   sudo mv <certificatename>.pem /var/www/espocrm/data/espocrm/data/certs
+   ```
+  * Edit the Espo data configuration file `config-internal.php` by adding file under `database` this line:
+   ```
+   'sslCA' => '/var/www/espocrm/data/espocrm/data/certs/<certificatename>.pem'
+   ```
+  * Restart the docker and SSL should be then used.
+   ```
+   sudo /var/www/espocrm/command.sh restart
+   ```
+  * Go back to the Azure Portal > MySQL database resource > `Server parameters` and select `require_secure_transport`: `ON`
 
 # Security
 
