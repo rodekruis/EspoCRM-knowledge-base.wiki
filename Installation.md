@@ -112,7 +112,7 @@ Installing EspoCRM with an external [MySQL](https://dev.mysql.com/doc/refman/8.0
 
 These instructions follow the [manual installation](https://docs.espocrm.com/administration/installation/) steps, with some heavy customization.
 
-0. [Create the VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Installation/_edit#create-a-virtual-machine-in-azure), if not already done
+0. [Create the VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Installation/#create-a-virtual-machine-in-azure), if not already done
 1. [Download EspoCRM](https://www.espocrm.com/download/) on the VM and unzip it
 ```
 sudo apt install unzip
