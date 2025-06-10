@@ -2,7 +2,7 @@ On this page, you can find documentation and step-by-step guide on how to instal
 
 * [Create a Virtual Machine in Azure](#create-a-virtual-machine-in-azure)
 * [Installation from script](#installation-from-script)
-* [Installation with external SQL database](#installation-with-external-sql-database)
+* [Installation with external MySQL database](#installation-with-external-mysql-database)
 * [Security](#security)
 * [Cloning a VM in Azure](#cloning-a-vm-in-azure)
 * [Dump database from the MySQL container](#dump-database-from-the-mysql-container)
@@ -107,7 +107,7 @@ If the public IP address/ URL of the Espo instance is not accessible, make sure 
 6. You might need to add new inbound rule of the EspoCRM VM (in Azure portal) to allow all HTTPS inbound.
 7. The EspoCRM should be accessed via the URL in HTTPS. If so, remove all HTTP inbound rules to disabled insecure connection.
 
-# Installation with external SQL database
+# Installation with external MySQL database
 
 1. [Download EspoCRM](https://www.espocrm.com/download/) and unzip it
 ```
