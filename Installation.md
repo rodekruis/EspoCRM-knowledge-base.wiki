@@ -108,7 +108,7 @@ If the public IP address/ URL of the Espo instance is not accessible, make sure 
 
 # Installation with external MySQL database
 
-Installing EspoCRM with an external [MySQL](https://dev.mysql.com/doc/refman/8.0/en/what-is-mysql.html) database server - instead of hosting the database on the VM itself - makes the system more robust and scalable in case of high volume and/or flow of data, and it is therefore recommended in those cases.
+Installing EspoCRM with an external [MySQL](https://dev.mysql.com/doc/refman/8.0/en/what-is-mysql.html) database server - instead of hosting the database on the VM itself - makes the system more robust and scalable in case of high volume and/or flow of data, and it is therefore recommended in those scenarios.
 
 These instructions follow the [manual installation](https://docs.espocrm.com/administration/installation/) steps, with some heavy customization.
 
