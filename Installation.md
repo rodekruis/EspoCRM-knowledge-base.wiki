@@ -131,7 +131,7 @@ sudo systemctl enable nginx
 sudo apt install php8.3 -y
 sudo apt install php8.3-fpm php-mbstring php8.3-zip php8.3-gd php8.3-mysql php8.3-curl php8.3-xml -y
 ```
-4. Edit `/etc/php/8.3/cli/php.ini` as follows
+4. Edit `/etc/php/8.3/cli/php.ini` in the following lines
 ```
 max_execution_time = 180
 max_input_time = 180
