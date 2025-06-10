@@ -6,7 +6,6 @@ On this page, you can find documentation and step-by-step guide on how to instal
 * [Security](#security)
 * [Cloning a VM in Azure](#cloning-a-vm-in-azure)
 * [Dump database from the MySQL container](#dump-database-from-the-mysql-container)
-* [External MySQL database server for EspoCRM](#external-mysql-database-server-for-espocrm)
 
 # Create a Virtual Machine in Azure
 
@@ -109,6 +108,11 @@ If the public IP address/ URL of the Espo instance is not accessible, make sure 
 
 # Installation with external MySQL database
 
+Installing EspoCRM with an external [MySQL](https://dev.mysql.com/doc/refman/8.0/en/what-is-mysql.html) database server - instead of hosting the database on the VM itself, which the installation by script does - makes it more secure and scalable in case of high volume or flow of data.
+
+These instructions follow the [manual installation](https://docs.espocrm.com/administration/installation/) steps, with some heavy customization.
+
+0. [Create the VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Installation/_edit#create-a-virtual-machine-in-azure), if not already done
 1. [Download EspoCRM](https://www.espocrm.com/download/) on the VM and unzip it
 ```
 sudo apt install unzip
@@ -517,7 +521,7 @@ Next, go into the docker container of the mysql and execute bash replacing <PASS
 sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWORD> espocrm > ~/backups/mysqldump_<DATE>.sql
 ```
 
-
+<!--
 # External MySQL database server for EspoCRM
 
 On this page, you can find documentation and step-by-step guide on how to set up an external database for your EspoCRM.
@@ -657,4 +661,5 @@ The secure connection here is done with SSL certificate provided by Azure MySQL.
    sudo /var/www/espocrm/command.sh restart
    ```
 5. The cert is successfully installed if accessing the EspoCRM instance returns no error `500`. If error raises, check the EspoCRM log.
+-->
 
