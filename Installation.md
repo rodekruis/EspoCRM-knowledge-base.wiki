@@ -107,24 +107,35 @@ If the public IP address/ URL of the Espo instance is not accessible, make sure 
 6. You might need to add new inbound rule of the EspoCRM VM (in Azure portal) to allow all HTTPS inbound.
 7. The EspoCRM should be accessed via the URL in HTTPS. If so, remove all HTTP inbound rules to disabled insecure connection.
 
-# Installation with external SQL database [work-in-progress]
+# Installation with external SQL database
 
-1. Install Nginx
+1. [Download EspoCRM](https://www.espocrm.com/download/) and unzip it
+```
+sudo apt install unzip
+unzip EspoCRM-X.X.X.zip -d /var/www/espocrm
+cd /var/www/espocrm/EspoCRM-X.X.X && sudo find data -type d -exec chmod 775 {} + && sudo chown -R 33:33.;
+```
+2. Install Nginx
 ```$bash
 sudo apt update
 sudo apt install nginx -y
 sudo systemctl enable nginx
 ```
-2. Install PHP and PHP-FPM
+3. Install PHP and other PHP-related stuff
 ```
-sudo apt install php
-suo apt install php8.3-fpm
+sudo apt install php8.3
+suo apt install php8.3-fpm php-mbstring php8.3-zip php8.3-gd php8.3-mysql php8.3-curl php8.3-xml
 ```
-3. Configure Nginx with PHP
+4. Edit `/etc/php/8.3/cli/php.ini` as follows
 ```
-sudo vim /etc/nginx/sites-available/default
+max_execution_time = 180
+max_input_time = 180
+memory_limit = 256M
+post_max_size = 50M
+upload_max_filesize = 50M
 ```
-   * Uncomment the `pass PHP scripts to FastCGI` block and change it as
+5. Edit `/etc/nginx/sites-available/default` as follows
+  * Uncomment the `pass PHP scripts to FastCGI` block and change it as
 ```
   location ~ \.php$ {
     include snippets/fastcgi-php.conf;
@@ -135,21 +146,124 @@ sudo vim /etc/nginx/sites-available/default
     # fastcgi_pass 127.0.0.1:9000;
   }
 ```
-   * Uncomment the section to deny all access to Apache .htaccess files.
+  * Uncomment the section to deny all access to Apache .htaccess files.
 ```
   location ~ /\.ht {
     deny all;
   }
 ```
-4. Restart Nginx
+6. Edit `/etc/nginx/nginx.conf` as follows (make sure to replace EspoCRM-X.X.X with your version)
 ```
-sudo systemctl restart nginx
+worker_processes  1;
+user www-data www-data;
+ 
+events {
+    worker_connections  1024;
+}
+ 
+http {
+    include       mime.types;
+    default_type  application/octet-stream;
+ 
+    sendfile        on;
+ 
+    keepalive_timeout  65;
+ 
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+ 
+    server_name localhost; # domain name
+ 
+    charset utf-8;
+    index index.html index.php;
+ 
+    client_max_body_size 50M;
+ 
+    keepalive_timeout 300;
+    types_hash_max_size 2048;
+ 
+    server_tokens off;
+    fastcgi_send_timeout 300;
+    fastcgi_read_timeout 300;
+
+ 
+    gzip on;
+    gzip_types text/plain text/css text/javascript application/javascript application/json;
+    gzip_min_length 1000;
+    gzip_comp_level 9;
+ 
+    # root /path-to-espo/public; # path to public dir
+    root /var/www/espocrm/EspoCRM-8.4.2/public/;
+ 
+    access_log  /var/logs/host.access.log;
+    error_log  /var/logs/host.error.log info;
+ 
+    location /client {
+        # root /path-to-espo; # path to espocrm root dir
+        root /var/www/espocrm/EspoCRM-8.4.2/;
+        autoindex off;
+ 
+        location ~* ^.+\.(js|css|png|jpg|svg|svgz|jpeg|gif|ico|tpl)$ {
+            access_log off;
+            expires max;
+        }
+    }
+ 
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+ 
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+        #fastcgi_pass localhost:9000;
+        include fastcgi_params;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+
+        fastcgi_param QUERY_STRING $query_string;
+    }
+ 
+    location /api/v1/ {
+        if (!-e $request_filename){
+            rewrite ^/api/v1/(.*)$ /api/v1/index.php last; break;
+        }
+    }
+ 
+    location /portal/ {
+        try_files $uri $uri/ /portal/index.php?$query_string;
+    }
+ 
+    location /api/v1/portal-access {
+        if (!-e $request_filename){
+            rewrite ^/api/v1/(.*)$ /api/v1/portal-access/index.php last; break;
+        }
+    }
+ 
+    location ~ /(\.htaccess|\web.config|\.git) {
+        deny all;
+    }
+}
+ 
+ 
+    include servers/*;
+}
 ```
-4. Download EspoCRM
-
-to be continued 49:00
-
-
+7. Restart Nginx
+```
+sudo systemctl restart nginx php8.3-fpm
+```
+8. If you navigate in your browser to `your.ip.address/install` you should now see the EspoCRM installation page
+9. Create an MySQL server and database
+  * `Marketplace` > `Azure Database for MySQL Flexible Server`
+  * Select `Network connectivity method`: `Public endpoint`
+10. Configure MySQL server
+  * Go to `Databases` > `+ Add` > create a new database called `espocrm`
+  * Go to `Server parameters` and select `require_secure_transport`: `OFF`
+11. Go back to the EspoCRM installation page and proceed with installation
+  * Select `Platform`: `MySWQL / MariaDB`
+  * Insert database server credentials
+    * `Host Name`: `XXX.mysql.database.azure.com:3306`
+    * `Database Name`: `espocrm`
 
 # Security
 
