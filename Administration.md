@@ -230,7 +230,7 @@ openssl req -new -newkey rsa:2048 -nodes -keyout yourdomain.com.key -out yourdom
 5. Wait for the domain admin to send you (a link to download) the certificate, typically in `.pem` format.
 5. [OPTIONAL] When downloading the `.pem` file, if given multiple server options, choose `nginx`.
 8. Rename the `.pem` certificate received by the domain admin to `fullchain.pem`.
-7. On your local machine, rename the previously generated Key file (`yourdomain.com.key`) to `privkey.pem`. You will get a warning about changing the file type, ignore it.
+7. Rename the previously generated Key file (`yourdomain.com.key`) to `privkey.pem`. You will get a warning about changing the file type, ignore it.
 9. Navigate to the following directory on the VM `/var/www/espocrm/data/nginx/ssl/cert` (if EspoCRM has been installed elsewhere, change the path accordingly)
 10. Place the new `privkey.pem` and `fullchain.pem` in the `/var/www/espocrm/data/nginx/ssl/cert` folder on the VM.
 > [!IMPORTANT]
@@ -240,7 +240,7 @@ openssl req -new -newkey rsa:2048 -nodes -keyout yourdomain.com.key -out yourdom
 sudo /var/www/espocrm/command.sh restart
 ```
 12. Wait a few seconds, then run `sudo docker ps` to check if all docker containers are running. Make sure no container - especially `espocrm-nginx` - is stuck in restart loop.
-23. Go to `yourdomain.com`: if EspoCRM is correctly visualized, delete the CSR and Key file from your local machine, then celebrate. If it doesn't work, contact your data specialist for support.
+23. Go to `yourdomain.com`: if EspoCRM is correctly visualized, **delete the CSR and Key file from your local machine**, then celebrate. If it doesn't work, contact your data specialist for support.
 
 # Single Sign On Active Directory
 
