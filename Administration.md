@@ -6,7 +6,7 @@ On this page you can find here information on:
 * [Access logs via SSH (Putty)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#access-logs-via-ssh-putty)
 * [Setting up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-up-backup-schedule-for-vm)
 * [Automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#automated-security-updates)
-* [Renew SSL Certificate (Automatically)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate-automatically)
+* [Renew SSL Certificate](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate)
 * [Single Sign On Active Directory](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)
 * [Set up the outbound email configuration](#set-up-outbound-email-configuration)
 * [Increase disk size](#increase-disk-size)
@@ -203,9 +203,11 @@ How to configure automated Linux security updates in a VM hosting EspoCRM.
 - From the Maintenance Configuration [`weekly-security-updates`](https://portal.azure.com/#@rodekruis.onmicrosoft.com/resource/subscriptions/b2d243bd-7fab-4a8a-8261-a725ee0e3b47/resourceGroups/510Global/providers/Microsoft.Maintenance/maintenanceConfigurations/weekly-security-updates/overview), select `Settings` > `Resources` > `+ Add` > your VM > `Ok`.
 **Critical security updates will be installed each Sunday, at midnight CET (UTC+01:00)**.
 
-# Renew SSL Certificate (Automatically)
+# Renew SSL Certificate
 
-The renewal of the certificate can be done with one command from the VM
+## Automatically
+
+If EspoCRM is installed with a [Let's Encrypt SSL certificate](https://letsencrypt.org/), this can be renewed automatically with one command from the VM
 ```
 sudo /var/www/espocrm/command.sh cert-renew
 ````
@@ -213,6 +215,31 @@ To run this command automatically every day, use [`systemd-run`](https://man.arc
 ```
 sudo systemd-run --no-ask-password --on-calendar=23:35 --unit=certbot-renew.service sudo /var/www/espocrm/command.sh cert-renew
 ```
+
+## Manually
+
+If EspoCRM is installed with a custom SSL certificate - e.g. from [DigiCert](https://www.digicert.com/) or another Certificate Authority (CA) - the renewal process needs to be executed manually. This is typically the case when EspoCRM is set up with a domain from the IFRC or a NS.
+
+1. Access the virtual machine (VM) via SSH.
+2. Generate a Certificate Signing Request (CSR) and Key file by running the following command:
+```bash
+openssl req -new -newkey rsa:2048 -nodes -keyout yourdomain.com.key -out yourdomain.com.csr
+```
+3. Copy both the generated CSR (yourdomain.com.csr) and Key (yourdomain.com.key) files to your local machine for backup.
+4. Send the CSR file to the domain admin (e.g. IT manager of IFRC), so that they can generate an actual certificate through the Certificate Authority (CA).
+5. Wait for the domain admin to send you (a link to download) the certificate, typically in `.pem` format.
+5. [OPTIONAL] When downloading the `.pem` file, if given multiple server options, choose `nginx`.
+8. Rename the `.pem` certificate received by the domain admin to `fullchain.pem`.
+7. On your local machine, rename the previously generated Key file (`yourdomain.com.key`) to `privkey.pem`. You will get a warning about changing the file type, ignore it.
+9. Navigate to the following directory on the VM `/var/www/espocrm/data/nginx/ssl/cert` (if EspoCRM has been installed elsewhere, change the path accordingly)
+10. Place the new `privkey.pem` and `fullchain.pem` in the `/var/www/espocrm/data/nginx/ssl/cert` folder on the VM.
+11. Run the following command to restart EspoCRM
+```bash
+sudo /var/www/espocrm/command.sh restart
+```
+12. Wait a few seconds, then run `sudo docker ps` to check if all docker containers are running. Make sure no container - especially `espocrm-nginx` - is stuck in restart loop.
+23. If it works, delete the CSR and Key file from your local machine.
+14. If it doesn't work, contact your data specialist for support.
 
 # Single Sign On Active Directory
 
