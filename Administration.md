@@ -233,6 +233,8 @@ openssl req -new -newkey rsa:2048 -nodes -keyout yourdomain.com.key -out yourdom
 7. On your local machine, rename the previously generated Key file (`yourdomain.com.key`) to `privkey.pem`. You will get a warning about changing the file type, ignore it.
 9. Navigate to the following directory on the VM `/var/www/espocrm/data/nginx/ssl/cert` (if EspoCRM has been installed elsewhere, change the path accordingly)
 10. Place the new `privkey.pem` and `fullchain.pem` in the `/var/www/espocrm/data/nginx/ssl/cert` folder on the VM.
+> [!IMPORTANT]
+> the certificate file (`fullchain.pem`) is uniquely linked to the CSR and Key files that you generated in step #2. If you repeat that step (e.g. because you loose the Key file), you must re-send the new CSR file to the domain admin, get a new certificate, and add it to EspoCRM together with the new Key file.
 11. Run the following command to restart EspoCRM
 ```bash
 sudo /var/www/espocrm/command.sh restart
