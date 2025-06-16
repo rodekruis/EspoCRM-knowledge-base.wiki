@@ -218,14 +218,14 @@ sudo systemd-run --no-ask-password --on-calendar=23:35 --unit=certbot-renew.serv
 
 ## Manually
 
-If EspoCRM is installed with a custom SSL certificate - e.g. from [DigiCert](https://www.digicert.com/) or another Certificate Authority (CA) - the renewal process needs to be executed manually. This is typically the case when EspoCRM is set up with a domain from the IFRC or a NS.
+If EspoCRM is installed with a custom SSL certificate - e.g. from [DigiCert](https://www.digicert.com/) or another Certificate Authority (CA) - the renewal process needs to be executed manually. This is typically the case when EspoCRM is set up with a domain from the IFRC or a NS. In the following, we will assume that the domain admin is from another organization.
 
 1. Access the virtual machine (VM) via SSH.
 2. Generate a Certificate Signing Request (CSR) and Key file by running the following command:
 ```bash
 openssl req -new -newkey rsa:2048 -nodes -keyout yourdomain.com.key -out yourdomain.com.csr
 ```
-3. Copy both the generated CSR (yourdomain.com.csr) and Key (yourdomain.com.key) files to your local machine for backup.
+3. Copy both the generated CSR (`yourdomain.com.csr`) and Key (`yourdomain.com.key`) files to your local machine for backup.
 4. Send the CSR file to the domain admin (e.g. IT manager of IFRC), so that they can generate an actual certificate through the Certificate Authority (CA).
 5. Wait for the domain admin to send you (a link to download) the certificate, typically in `.pem` format.
 5. [OPTIONAL] When downloading the `.pem` file, if given multiple server options, choose `nginx`.
@@ -238,8 +238,7 @@ openssl req -new -newkey rsa:2048 -nodes -keyout yourdomain.com.key -out yourdom
 sudo /var/www/espocrm/command.sh restart
 ```
 12. Wait a few seconds, then run `sudo docker ps` to check if all docker containers are running. Make sure no container - especially `espocrm-nginx` - is stuck in restart loop.
-23. If it works, delete the CSR and Key file from your local machine.
-14. If it doesn't work, contact your data specialist for support.
+23. Go to `yourdomain.com`: if EspoCRM is correctly visualized, delete the CSR and Key file from your local machine, then celebrate. If it doesn't work, contact your data specialist for support.
 
 # Single Sign On Active Directory
 
