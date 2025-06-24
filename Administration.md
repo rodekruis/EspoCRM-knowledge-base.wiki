@@ -296,6 +296,29 @@ Now open your espocrm instance, and test the login. The login page should look l
 
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/66999851-98ba-4a3d-92ef-6cd040c98f32)
 
+## Current workaround for adding users to EspoCRM:
+This consists of two parts: 1) adding a user in Azure for SSO and 2) adding a user in EspoCRM. They both have to be in place before a user can log in.
+
+### 1) Adding a user in Azure for SSO
+1. Make sure the user is already in [Microsoft Entra Admin Center](https://entra.microsoft.com/#view/Microsoft_AAD_UsersAndTenants/UserManagementMenuBlade/~/AllUsers/menuId/),(also called [Azure Active Directory](https://portal.azure.com/#view/Microsoft_AAD_UsersAndTenants/UserManagementMenuBlade/~/AllUsers))
+2. if not add/invite this user first
+3. Go to Enterprise Applications in Azure
+4. Search for EspoCRM and click to enter
+5. Go to 'Users and groups'
+6. '+ Add user/group'
+7. Select the user that should have access to EspoCRM
+8. There is no role that needs to be selected here
+9. Add the user
+
+### 2) Adding a user in EspoCRM
+1. Create a new user in EspoCRM
+2. The 'User Name' and the 'Email' both need to be filled in with the email address of the user. This email address should be the same as in Azure.
+3.Fill in First Name and Last Name as well
+4. Type: Regular (unless you want to add an admin)
+5. Roles: add the relevant role of this person (for example, CEA focal point or Branch Manager, etc.)
+6. This is enough information. You can save this.
+7. Now the user can log in via SSO in EspoCRM and the SSO procedure will recognize that there is already an existing user in EspoCRM, so it connects this 8. SSO login with that user. This is the safest way for users to log in. When a user needs to be removed, you need to remove the user from Azure (removing from EspoCRM too is optional but recommended to keep the list of active users clean).
+
 # Set up outbound email configuration
 
 > [!IMPORTANT]
