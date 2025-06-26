@@ -12,6 +12,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Using hooks](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#using-hooks)
 * [Translations](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#translations)
 * [Remove Custom Prefix](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#remove-custom-prefix)
+* [Cascading Select with Automatic Filters](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki)
 
 # Extensions
 ## Introduction
@@ -267,3 +268,51 @@ To remove the custom prefix, the following steps are needed:
 3. Open config.php (you can use sudo nano)
 4. Change 'customPrefixDisabled' => false, to 'customPrefixDisabled' => true,
 5. Rebuild EspoCRM, do a hard reset and confirm it works
+
+# Cascading Select with Automatic Filters
+
+## 1. Problem and Context
+In humanitarian projects, we often need users to select information from long lists in a specific order, for example:
+1. First, select a **Type **(e.g., "Question", "Complaint").
+2. Then, select a **Category **that depends on the chosen Type.
+3. Then, select a **Code **that depends on the chosen Category.
+This is called a [cascading select ](https://support.kobotoolbox.org/cascading_select.html)or dependent dropdowns. Another good example would be administrative/location-based levels, for example: Region -> Province within earlier selected Region -> Municipalities within earlier selected Province.
+
+**Challenge:**
+EspoCRM does not have an out-of-the-box cascading select feature like KoboToolbox. If we use simple lists, users see long lists, which is confusing. We need a solution that keeps the interface simple and easy to use.
+
+## 2. High-level Solution
+1. Create a separate entity for each level (e.g., Type, Category, Code).
+2. Link each entity to the next lower one (Type → many Categories; Category → many Codes).
+3. Connect all three to your main data record (e.g., Feedback, Location, etc.).
+4. Use [custom select handlers in EspoCRM](https://docs.espocrm.com/development/metadata/client-defs/#selecthandler) to filter the options, so users only see relevant Categories for the chosen Type, and relevant Codes for the chosen Category.
+
+## 3. How it works for users
+Note: this is currently recommended on how it works for users, but multiple user experiences are possible.
+
+Adding options to the cascading select option.
+1. User adds options to the highest level in the cascading select. For example: adding 'West' and 'North' records to the Region entity.
+2. On the detail view of each record of the highest level, the user adds records for the entity one level lower. For example: adding 'province 1' and 'province 2' under the 'West' record of the Region entity. 
+3. Lastly, the user goes through the detail view of the second-highest level entity (e.g. Province), and add records of the lowest level entities (e.g. Municipality within that Province)
+
+Selecting options from a cascading select on the main entity:
+1. User opens the form.
+2. User selects a Type.
+3. Only Categories related to the selected Type are shown.
+4. User selects a Category.
+5. Only Codes related to the selected Category are shown.
+6. The user only sees relevant options – no long lists!
+
+## 3. How to implement this
+
+1. Create three entities: for example, Region, Province, Municipalities.
+2. Set up relationships, for example:
+      * Region has many Provinces
+      * Province has many Municipalities
+      * Link all three to your main entity with a one-to-many relationship and check the 'Link Multiple Field' checkbox
+3. Set up the layouts for each entity:
+      * For each Entity, create useful layouts on how users would add records to each of the layouts
+      * For the main Entity, add the three related entities to the layout 'detail' in order how a user would select Records/options from these Entities
+4. Adjust the 
+
+Note: the docs are made to have Cascading Select only on the selection of records of related entities for 1 main entity. It is not made for creating records of the related entities in relation to the other related entities. Example: the docs currently exclude the automatic filtering/linking of a record of an entity if that is created within another record of a 'higher' entity.
