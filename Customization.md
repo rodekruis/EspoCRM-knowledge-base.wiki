@@ -124,6 +124,12 @@ There is an easy way to quickly grab the existing flowcharts, workflow or report
 5. Click 'Next' and then 'Run Import'
 6. Confirm if the import status is Complete
 
+## Importing Dashboard Templates
+By default, [Dashboard Templates](https://docs.espocrm.com/administration/dashboards/#dashboard-templates) are not possible to select within the Import module. Import can be enabled by changing the following file: 
+1. Go to scopes/DashboardTemplate.json
+2. Add `"importable": true` (don't forget a comma if this is part of multiple lines)
+3. Save modifications and rebuild
+
 # Fields Dynamic Logic
 
 Dynamic Logic parameters are available for every field (Administration) > Entity Manager > Fields 
