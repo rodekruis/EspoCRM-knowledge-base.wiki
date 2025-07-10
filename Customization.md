@@ -319,6 +319,87 @@ Selecting options from a cascading select on the main entity:
 3. Set up the layouts for each entity:
       * For each Entity, create useful layouts on how users would add records to each of the layouts
       * For the main Entity, add the three related entities to the layout 'detail' in order how a user would select Records/options from these Entities
-4. Adjust the 
+4. Create Custom Handlers:
+      * If you use 3 levels, you can create 2 handlers:
+          * First handler: between 1st and 2nd level 
+          * Second handler: between 2nd and 3rd level
+          * Potential third handler: you can also create a 3rd handler between 1st and 3rd level, but not necessary since users (usually) first select the second level before selecting the third level. If users select the first level first and third level after, this third handler could be useful.
+      * First handler:
+
+      * Second handler: 
+
+```
+define(['handlers/select-related'], Dep => {
+    return class extends Dep{
+        getFilters(model) {
+            const advanced = {};
+
+            let <YOUR_LEVEL_2_NAME+Id> = null;
+            let <YOUR_LEVEL_2_NAME+Name> = null;
+
+            console.log('getFilters called for code-by-category');
+            console.log('Model:', model);
+
+            if (model.get('<YOUR_LEVEL_1_NAME+Id>')) {
+                <YOUR_LEVEL_2_NAME+Id> = model.get('<YOUR_LEVEL_1_NAME+Id>');
+                <YOUR_LEVEL_2_NAME+Name> = model.get('<YOUR_LEVEL_1_NAME+Name>');
+                console.log('Found <YOUR_LEVEL_1_NAME+Id>:', <YOUR_LEVEL_2_NAME+Id>, '<YOUR_LEVEL_1_NAME+Name>:', <YOUR_LEVEL_2_NAME+Name>);
+            } else {
+                console.log('No <YOUR_LEVEL_1_NAME+Id>found on model');
+            }
+
+            if (<YOUR_LEVEL_2_NAME+Id>) {
+                advanced.sourceLevel2 = {
+                    attribute: '<YOUR_LEVEL_2_NAME+Id>',
+                    type: 'equals',
+                    value: <YOUR_LEVEL_2_NAME+Id>,
+                    data: {
+                        type: 'is',
+                        nameValue: <YOUR_LEVEL_2_NAME+Name>,
+                    },
+                };
+                console.log('Advanced filter set:', advanced.sourceLevel2);
+            } else {
+                console.log('No <YOUR_LEVEL_2_NAME+Id>, advanced filter not set');
+            }
+
+            return Promise.resolve({
+                advanced: advanced,
+            });
+        }
+    }
+});
+```
+
+5. Adjust the custom/Espo/Custom/Resources/metadata/clientDefs/<YOUR_MAIN_ENTITY>.json
+```
+{
+    "controller": "controllers/record",
+    "boolFilterList": [
+        "onlyMy"
+    ],
+    "relationshipPanels": {
+        "<YOUR_LEVEL_1_NAME>": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        },
+        "<YOUR_LEVEL_2_NAME>": {
+            "layout": null,
+            "selectPrimaryFilterName": null,
+            "selectHandler": "custom:handlers/select-related/<YOUR_FIRST_HANDLER_NAME>",
+            "createHandler": "custom:handlers/select-related/<YOUR_FIRST_HANDLER_NAME>"
+        },
+        "<YOUR_LEVEL_3_NAME>": {
+            "layout": null,
+            "selectPrimaryFilterName": null,
+            "selectHandler": "custom:handlers/select-related/<YOUR_SECOND_HANDLER_NAME>"
+        }
+    }
+}
+```
+
+
+
+
 
 Note: the docs are made to have Cascading Select only on the selection of records of related entities for 1 main entity. It is not made for creating records of the related entities in relation to the other related entities. Example: the docs currently exclude the automatic filtering/linking of a record of an entity if that is created within another record of a 'higher' entity.
