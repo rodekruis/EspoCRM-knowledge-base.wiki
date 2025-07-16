@@ -465,34 +465,41 @@ To **setup the Jumpbox for the specific VM:**
 
 ####
 
-# Cloning a VM in Azure
+# Restoring installation to a new VM
 
 ## Preparation
 - Create backup of the VM in Azure
+- Optionally, create a new virtual network in the same resource group as the VM you are trying to restore. Create a new resource (resource name "Virtual network"). Fill in the name of the virtual network and leave all default settings.
+- Optionally, create a new storage account in same resource group as VM. Go to Azure Portal homepage. Open the topleft menu, click storage accounts or create a new resource and select Azure Storage solution for Sentinel. Click create. Fill in the name and leave the rest at default setting.
 
 ## Restore backup in a new VM
-- Click on restore the VM and in the "Restore type" select "Create new Virtual Machine".
+- Navigate to the VM -> Backup + disaster recovery. 
+- Find the backup you want to restore and click on restore VM 
+  - "Restore target": "Create New"
+  - "Restore type": "Create new Virtual Machine"
+  - "Subscription": to be determined
+  - "Resource Group": same as VM to be restored
+  - "Virtual Network": optionally the newly created virtual network
+  - "Subnet": leave default value
+  - "Staging Location": optionally the newly created storage account 
 
 ## Configure network access
-- For the new VM, if the IP has not been created, create a new and then associate it with the VM interface
-- If a Network Security Group has not been created, create it, associate it with the VM and open ports SSH (22) and HTTPS (443)
+- For the new VM, if the IP has not been created, create a new one (Create resource -> Public IP Address, leave all settings to default) and then associate it with the new VM's Network Interface . 
+- If a Network Security Group has not been created, create it, and associate it with the VM and open ports SSH (22) and HTTPS (443). Go to create new resource -> Network Security Group. Optionally, manually copy paste the rules from the existing network security group associated with the VM to be restored. Then go to the new VM's Network Interface -> settings -> network security group -> select newly created Network Security Group
 
 
 ## Re-configure EspoCRM URL
-- Once cloned, the IP will rediret to the original VM. To solve that, you can re-run the installation script with:
-```
-bash install.sh -y --ssl --letsencrypt --domain=<NEW-URL> --email=<YOUR-EMAIL-ADDRESS>
-```
-N.B. if you will not use a custom domain - e.g. if the EspoCRM instance is for demo or training - simply do
-```
-bash install.sh -y
-```
+- Once cloned, the IP might redirect to the original VM. To solve that, you have multiple options:
 
-## Final configuration
-
-- Pay attention to the URL, it may happen that the new VM keeps redirecting to the original one. In that case go to the page `https://<NEW-URL>/#Admin/settings` and change the Site URL to the new URL.
-- Be sure that none of the test projets is using textit.
-- Deactivate the workflows "Send messages" and "Get message status".
+  1. If there is no need to retain an existing Espo installation on the VM you can re-run the installation script with:
+     ```
+     bash install.sh -y --ssl --letsencrypt --domain=<NEW-URL> --email=<YOUR-EMAIL-ADDRESS>
+     ```
+     N.B. if you will not use a custom domain - e.g. if the EspoCRM instance is for demo or training - simply do
+     ```
+     bash install.sh -y
+     ```
+  2. If there is a need to retain an existing Espo installation, ask Maarten or Jacopo to make the new IP address point towards the domain name you want to use for the new environment (they need to change this in the DNS server). Also, you need to change the siteURL the Espo installation is pointing towards. See steps below
 
 ## Troubleshooting
 
@@ -501,6 +508,15 @@ bash install.sh -y
   `sudo apt remove apache2`
 - Reboot the docker containers:
   `sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart`
+
+## Restoring the database
+TODO 
+
+## Final considerations
+
+- Pay attention to the URL, it may happen that the new VM keeps redirecting to the original one. In that case go to the page `https://<NEW-URL>/#Admin/settings` and change the Site URL to the new URL.
+- Be sure that none of the test projects is using textit.
+- Deactivate the workflows "Send messages" and "Get message status".
 
 # Dump database from the MySQL container
 
