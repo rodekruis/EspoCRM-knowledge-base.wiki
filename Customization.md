@@ -324,7 +324,8 @@ Selecting options from a cascading select on the main entity:
           * First handler: between 1st and 2nd level 
           * Second handler: between 2nd and 3rd level
           * Potential third handler: you can also create a 3rd handler between 1st and 3rd level, but not necessary since users (usually) first select the second level before selecting the third level. If users select the first level first and third level after, this third handler could be useful.
-      * First handler: `client/custom/src/handlers/select-related/<level2-by-level1>.js`
+
+First handler: `client/custom/src/handlers/select-related/<level2-by-level1>.js`
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
@@ -365,8 +366,8 @@ define(['handlers/select-related'], Dep => {
     }
 });
 ```
-      * Second handler: `client/custom/src/handlers/select-related/<level3-by-level2>.js`
 
+Second handler: `client/custom/src/handlers/select-related/<level3-by-level2>.js`
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
