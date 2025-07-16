@@ -324,43 +324,80 @@ Selecting options from a cascading select on the main entity:
           * First handler: between 1st and 2nd level 
           * Second handler: between 2nd and 3rd level
           * Potential third handler: you can also create a 3rd handler between 1st and 3rd level, but not necessary since users (usually) first select the second level before selecting the third level. If users select the first level first and third level after, this third handler could be useful.
-      * First handler:
-
-      * Second handler: 
-
+      * First handler: `client/custom/src/handlers/select-related/<level2-by-level1>.js`
 ```
 define(['handlers/select-related'], Dep => {
-    return class extends Dep{
+    return class extends Dep {
+
         getFilters(model) {
             const advanced = {};
 
-            let <YOUR_LEVEL_2_NAME+Id> = null;
-            let <YOUR_LEVEL_2_NAME+Name> = null;
+            let parentId = null;
+            let parentName  = null;
+            
+            console.log('getFilters called for <level1-by-level2>');
 
-            console.log('getFilters called for code-by-category');
-            console.log('Model:', model);
-
-            if (model.get('<YOUR_LEVEL_1_NAME+Id>')) {
-                <YOUR_LEVEL_2_NAME+Id> = model.get('<YOUR_LEVEL_1_NAME+Id>');
-                <YOUR_LEVEL_2_NAME+Name> = model.get('<YOUR_LEVEL_1_NAME+Name>');
-                console.log('Found <YOUR_LEVEL_1_NAME+Id>:', <YOUR_LEVEL_2_NAME+Id>, '<YOUR_LEVEL_1_NAME+Name>:', <YOUR_LEVEL_2_NAME+Name>);
+            if (model.get('<link-to-level1>Id')) {
+                parentId = model.get('<link-to-level1>Id');
+                parentName = model.get('<link-to-level1>Name');
             } else {
-                console.log('No <YOUR_LEVEL_1_NAME+Id>found on model');
+                console.log('No <link-to-level1>Id found on model');
             }
 
-            if (<YOUR_LEVEL_2_NAME+Id>) {
-                advanced.sourceLevel2 = {
-                    attribute: '<YOUR_LEVEL_2_NAME+Id>',
+            if (parentId) {
+                advanced.<link-to-level1>Id = {
+                    attribute: '<link-to-level1>Id',
                     type: 'equals',
-                    value: <YOUR_LEVEL_2_NAME+Id>,
+                    value: parentId,
                     data: {
                         type: 'is',
-                        nameValue: <YOUR_LEVEL_2_NAME+Name>,
+                        nameValue: parentName,
                     },
                 };
-                console.log('Advanced filter set:', advanced.sourceLevel2);
             } else {
-                console.log('No <YOUR_LEVEL_2_NAME+Id>, advanced filter not set');
+                console.log('No <link-to-level1>Id, advanced filter not set');
+            }
+
+            return Promise.resolve({
+                advanced: advanced,
+            });
+        }
+    }
+});
+```
+      * Second handler: `client/custom/src/handlers/select-related/<level3-by-level2>.js`
+
+```
+define(['handlers/select-related'], Dep => {
+    return class extends Dep {
+
+        getFilters(model) {
+            const advanced = {};
+
+            let parentId = null;
+            let parentName  = null;
+            
+            console.log('getFilters called for <level3-by-level2>');
+
+            if (model.get('<link-to-level2>Id')) {
+                parentId = model.get('<link-to-level2>Id');
+                parentName = model.get('<link-to-level2>Name');
+            } else {
+                console.log('No <link-to-level2>Id found on model');
+            }
+
+            if (parentId) {
+                advanced.<link-to-level2>Id = {
+                    attribute: '<link-to-level2>Id',
+                    type: 'equals',
+                    value: parentId,
+                    data: {
+                        type: 'is',
+                        nameValue: parentName,
+                    },
+                };
+            } else {
+                console.log('No <link-to-level2>Id, advanced filter not set');
             }
 
             return Promise.resolve({
@@ -373,26 +410,23 @@ define(['handlers/select-related'], Dep => {
 
 5. Adjust the custom/Espo/Custom/Resources/metadata/clientDefs/<YOUR_MAIN_ENTITY>.json
 ```
-{
-    "controller": "controllers/record",
-    "boolFilterList": [
-        "onlyMy"
-    ],
+...
     "relationshipPanels": {
-        "<YOUR_LEVEL_1_NAME>": {
+        "<link-to-level1>": {
             "layout": null,
             "selectPrimaryFilterName": null
         },
-        "<YOUR_LEVEL_2_NAME>": {
+        "<link-to-level2>": {
             "layout": null,
             "selectPrimaryFilterName": null,
-            "selectHandler": "custom:handlers/select-related/<YOUR_FIRST_HANDLER_NAME>",
-            "createHandler": "custom:handlers/select-related/<YOUR_FIRST_HANDLER_NAME>"
+            "selectHandler": "custom:handlers/select-related/<level2-by-level1>",
+            "createHandler": "custom:handlers/select-related/<level2-by-level1>"
         },
-        "<YOUR_LEVEL_3_NAME>": {
+        "<link-to-level3>": {
             "layout": null,
             "selectPrimaryFilterName": null,
-            "selectHandler": "custom:handlers/select-related/<YOUR_SECOND_HANDLER_NAME>"
+            "selectHandler": "custom:handlers/select-related/<level3-by-level2>",
+            "createHandler": "custom:handlers/select-related/<level3-by-level2>"
         }
     }
 }
