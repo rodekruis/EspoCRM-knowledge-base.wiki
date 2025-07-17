@@ -308,7 +308,7 @@ Bottom line: The user only sees relevant options and no long lists.
       * Link all three to `MainEntity` with a one-to-many relationship and check the 'Link Multiple Field' checkbox
 
 > [!WARNING]
-> In the following, we assume that the relationships use a consistent naming schema, i.e. that the names of the links are consistent. For example, `MainEntity` relates to `Level1` through link `level1`, `Level2` relates to `Level1` through link `level1`, etc. If each relationship has links with different names, _repent and turn to God, so that your sins may be wiped out, that times of refreshing may come from the Lord._ [Acts 3:19].
+> In the following, we assume that the relationships use a consistent naming schema, i.e. that the names of the links are consistent. For example, `MainEntity` relates to `Level1` through link `level1`, `Level2` relates to `Level1` through link `level1`, etc. If each relationship has a link with a different name, _repent and turn to God, so that your sins may be wiped out, that times of refreshing may come from the Lord._ [Acts 3:19].
 
 3. Set up the layouts for each entity, with the cascading select fields visible
 4. Create [custom selectHandlers](https://docs.espocrm.com/development/metadata/client-defs/#selecthandler):
