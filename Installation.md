@@ -628,7 +628,7 @@ The secure connection here is done with SSL certificate provided by Azure MySQL.
 
 ## Configure network access
 - For the new VM, if the IP has not been created, create a new one (Create resource -> Public IP Address, leave all settings to default) and then associate it with the new VM's Network Interface . 
-- If a Network Security Group has not been created, create it, and associate it with the VM and open ports SSH (22) and HTTPS (443). Go to create new resource -> Network Security Group. Optionally, manually copy paste the rules from the existing network security group associated with the VM to be restored. Then go to the new VM's Network Interface -> settings -> network security group -> select newly created Network Security Group
+- If a Network Security Group has not been created, create it, and associate it with the VM and open ports SSH (22), HTTPS (443) and HTTP only if you don't have a valid SSL certificate (80). Go to create new resource -> Network Security Group. Optionally, manually copy paste the rules from the existing network security group associated with the VM to be restored. Then go to the new VM's Network Interface -> settings -> network security group -> select newly created Network Security Group
 
 
 ## Re-configure EspoCRM URL
