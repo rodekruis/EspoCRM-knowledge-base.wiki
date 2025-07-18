@@ -466,78 +466,6 @@ To **setup the Jumpbox for the specific VM:**
 
 ####
 
-# Restoring installation to a new VM
-
-## Preparation
-- Create backup of the VM in Azure
-- Optionally, create a new virtual network in the same resource group as the VM you are trying to restore. Create a new resource (resource name "Virtual network"). Fill in the name of the virtual network and leave all default settings.
-- Optionally, create a new storage account in same resource group as VM. Go to Azure Portal homepage. Open the topleft menu, click storage accounts or create a new resource and select Azure Storage solution for Sentinel. Click create. Fill in the name and leave the rest at default setting.
-
-## Restore backup in a new VM
-- Navigate to the VM -> Backup + disaster recovery. 
-- Find the backup you want to restore and click on restore VM 
-  - "Restore target": "Create New"
-  - "Restore type": "Create new Virtual Machine"
-  - "Subscription": to be determined
-  - "Resource Group": same as VM to be restored
-  - "Virtual Network": optionally the newly created virtual network
-  - "Subnet": leave default value
-  - "Staging Location": optionally the newly created storage account 
-
-## Configure network access
-- For the new VM, if the IP has not been created, create a new one (Create resource -> Public IP Address, leave all settings to default) and then associate it with the new VM's Network Interface . 
-- If a Network Security Group has not been created, create it, and associate it with the VM and open ports SSH (22) and HTTPS (443). Go to create new resource -> Network Security Group. Optionally, manually copy paste the rules from the existing network security group associated with the VM to be restored. Then go to the new VM's Network Interface -> settings -> network security group -> select newly created Network Security Group
-
-
-## Re-configure EspoCRM URL
-- Once cloned, the IP might redirect to the original VM. To solve that, you have multiple options:
-
-  1. If there is no need to retain an existing Espo installation on the VM you can re-run the installation script with:
-     ```
-     bash install.sh -y --ssl --letsencrypt --domain=<NEW-URL> --email=<YOUR-EMAIL-ADDRESS>
-     ```
-     N.B. if you will not use a custom domain - e.g. if the EspoCRM instance is for demo or training - simply do
-     ```
-     bash install.sh -y
-     ```
-  2. If there is a need to retain an existing Espo installation, ask Maarten or Jacopo to make the new IP address point towards the domain name you want to use for the new environment (they need to change this in the DNS server). Also, you need to change the siteURL the Espo installation is pointing towards. See steps below
-
-## Troubleshooting
-
-### If Apache2 is serving webs from the new VM.
-- Log-in through SSH and uninstall Apache2:
-  `sudo apt remove apache2`
-- Reboot the docker containers:
-  `sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart`
-
-## Restoring the database
-TODO 
-
-## Final considerations
-
-- Pay attention to the URL, it may happen that the new VM keeps redirecting to the original one. In that case go to the page `https://<NEW-URL>/#Admin/settings` and change the Site URL to the new URL.
-- Be sure that none of the test projects is using textit.
-- Deactivate the workflows "Send messages" and "Get message status".
-
-# Dump database from the MySQL container
-
-
-To get a dump of the database, you will need to get the MySQL root password first from the dockercompose file:
-```
-cat /var/www/espocrm/docker-compose.yml
-```
-Then copy the root mysql password to be found as `MYSQL_ROOT_PASSWORD`
-
-Good practice is to create a dir to store the backups:
-```
-mkdir ~/backups
-```
-
-Next, go into the docker container of the mysql and execute bash replacing <PASSWORD> by the password and <DATE> by the date:
-```
-sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWORD> espocrm > ~/backups/mysqldump_<DATE>.sql
-```
-
 <!--
 # External MySQL database server for EspoCRM
 
@@ -679,4 +607,138 @@ The secure connection here is done with SSL certificate provided by Azure MySQL.
    ```
 5. The cert is successfully installed if accessing the EspoCRM instance returns no error `500`. If error raises, check the EspoCRM log.
 -->
+
+# Restoring installation to a new VM
+
+## Preparation
+- Create backup of the VM in Azure
+- Optionally, create a new virtual network in the same resource group as the VM you are trying to restore. Create a new resource (resource name "Virtual network"). Fill in the name of the virtual network and leave all default settings.
+- Optionally, create a new storage account in same resource group as VM. Go to Azure Portal homepage. Open the topleft menu, click storage accounts or create a new resource and select Azure Storage solution for Sentinel. Click create. Fill in the name and leave the rest at default setting.
+
+## Restore backup in a new VM
+- Navigate to the VM -> Backup + disaster recovery. 
+- Find the backup you want to restore and click on restore VM 
+    - "Restore target": "Create New"
+    - "Restore type": "Create new Virtual Machine"
+    - "Subscription": to be determined
+    - "Resource Group": same as VM to be restored
+    - "Virtual Network": optionally the newly created virtual network
+    - "Subnet": leave default value
+    - "Staging Location": optionally the newly created storage account 
+
+## Configure network access
+- For the new VM, if the IP has not been created, create a new one (Create resource -> Public IP Address, leave all settings to default) and then associate it with the new VM's Network Interface . 
+- If a Network Security Group has not been created, create it, and associate it with the VM and open ports SSH (22) and HTTPS (443). Go to create new resource -> Network Security Group. Optionally, manually copy paste the rules from the existing network security group associated with the VM to be restored. Then go to the new VM's Network Interface -> settings -> network security group -> select newly created Network Security Group
+
+
+## Re-configure EspoCRM URL
+- Once cloned, the IP might redirect to the original VM. To solve that, you have multiple options:
+
+  1. If there is no need to retain an existing Espo installation on the VM you can re-run the installation script with:
+     ```
+     bash install.sh -y --ssl --letsencrypt --domain=<NEW-URL> --email=<YOUR-EMAIL-ADDRESS>
+     ```
+     N.B. if you will not use a custom domain - e.g. if the EspoCRM instance is for demo or training - simply do
+     ```
+     bash install.sh -y
+     ```
+  2. If there is a need to retain an existing Espo installation, ask Maarten or Jacopo to make the new IP address point towards the domain name you want to use for the new environment (they need to change this in the DNS server). Also, you need to change the siteURL the Espo installation is pointing towards. See steps below
+
+## Troubleshooting
+
+### If Apache2 is serving webs from the new VM.
+- Log-in through SSH and uninstall Apache2:
+  `sudo apt remove apache2`
+- Reboot the docker containers:
+  `sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart`
+
+## Restoring the database
+To restore the database you can either (1) create an sql dump of the old database and restore it into the new database or (2) recover a backup of the database
+
+### Dump database from the MySQL container
+
+To get a dump of the database, you will need to get the MySQL root password first from the dockercompose file:
+```
+cat /var/www/espocrm/docker-compose.yml
+```
+Then copy the root mysql password to be found as `MYSQL_ROOT_PASSWORD`
+
+Good practice is to create a dir to store the backups:
+```
+mkdir ~/backups
+```
+
+Next, go into the docker container of the mysql and execute bash replacing <PASSWORD> by the password and <DATE> by the date:
+```
+sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWORD> espocrm > ~/backups/mysqldump_<DATE>.sql
+```
+
+### Restore backup of the database
+- Navigate to to (MySQL) database in Azure portal
+- Go to Setting -> Backup and Restore. 
+- If no backup available, run one through by clicking Backup
+- For the relevant Backup, click Fast Restore
+- Azure will automatically create a new database resource with the same specifications as the database you are restoring
+- After deployment, go to Settings -> Networking and update Firewall rules. Under firewall rule name enter a new rule with the ip address of the new VM as start and end ip address
+- You might want to create a new MySQL user for the test environment. If that user is then used by the test environment, you know for 110% sure you cannot make changes in the production database. To do so take the following steps:
+    - Go to the database and navigate to Settings -> Connect ->  Connect from browser or locally
+    - Run the shown script in a Linux shell (you could login to the new VM). You might have to install the MySQL client by running  `sudo apt install mysql-client-core-8.0`. You will need the password of the MySQL user of the original database
+    - Check all databases by running `SHOW DATABASES;`
+    - Select the relevant database and run `USE your_database_name;`
+    - Optionally check out if all tables are in the database by running `SHOW TABLES;`
+    - Create a new user in Bitwarden
+    - Create the new test user by running `CREATE USER 'new_user'@'%' IDENTIFIED BY 'your_secure_password';` (get you username and password from bitwarden)
+    - Grant all priviliges to the new user by running `GRANT ALL ON `<db-name>`.* TO '<username>'@'%'`
+
+### Connect new database to EspoCRM
+-  Go to the new database resource
+-  Navigate to Settings -> Networking
+-  Click Download SSL Certificate. This will send you to an Azure docs page where you will find the link to download the certificate.
+-  Open a command prompt and navigate to the folder where you saved the certificate
+-  Move the file to the new VM. Make sure your local ip address has access to the VM (if needed, add a firewall rule for this) and run scp ./<certificate-file> <ssh-username>@<new-vm-ip>:/home/<your-home-dir>
+-  SSH into the vm and navigate to /home/<your-home-dir> (use cd)
+-  Move the certificate file by running mv ./<certificate-file> /var/www/espocrm/data/espocrm/data
+-  Make sure the right user (probably www-data) has the right access rights to the certificate file by running;
+    - Cd /var/www/espocrm/data/espocrm/data
+    - Chown <user>:<user> <certificate-file> (probably you should run www-data:www-data <certificate-file>
+    - To check if rights are set right you can run ls -all. For the certificate file you should see the user in the third and fourth column in the table that appears (value in these columns is most probably the same for all files).
+- Edit config-internal.php:
+    - Adjust "host" to the public url of the server-name of the new database
+    - Make sure the dbname is still correct
+    - Adjust user to newly created user (if applicable)
+    - Adjust password  to newly created user (if applicable)
+    - Adjust sslCA to point to the new ssl certificate (only adjust the name of the certificate, the path /var/www/html/data/ path can remain as is)
+    - Check if actualDatabaseType and actualDatabaseVersion are set correctly (both can be found in Azure resource)
+- Edit config.php:
+    - Change field siteUrl to url of new vm
+- Optionally remove the mysql container in the docker-compose file since we are using an external database and do not need to use the container anymore. Upgrading Espo, you might run into authentication related errors for mysql, because in MySQL 8.4 there were changes in the authentication procedure. This might cause the mysql container to not be able to start up, which also blocks all other containers. Note that you can still encounter these authentication errors on the external database (to solve see; https://docs.espocrm.com/administration/docker/installation/#troubleshooting)
+    - Run cd /var/www/espocrm
+    - Sudo nano docker-compose.yml
+    - Remove the mysql service from the docker-compose file
+    - In the espocrm service, remove the "depends-on" part
+    - In the same espocrm service set the fields ESPOCRM_DATABASE_HOST, ESPOCRM_DATABASE_USER and ESPOCRM_DATABASE_PASSWORD to the correct values for the external database (the same as you have done in the config-internal file)
+    - Run docker compose up -d --build
+
+### Reset SSL certificate on new VM:
+- First create a new ssl certificate for the new domain name
+    - If needed, in the VM run apt-get install certbot
+    - Sudo certbot certonly --standalone -d <new domain name>
+    - This creates a folder on the VM at /etc/letsencrypt/live/<new domain name> and /etc/letsencrypt/archive/<new domain name> . We need to move these files to the nginx docker container
+- Copy the archive folder into the container; docker cp /]etc/letsencrypt/archive <container id>:/etc/nginx/ssl
+- Enter the nginx container; docker exec -it <nginx container> bash
+- Run:
+    - cp /etc/letsencrypt/archive/<new domain name>/chain2.pem /etc/letsencrypt/live/<new domain name>/chain.pem 
+    - cp /etc/letsencrypt/archive/<new domain name>/fullchain2.pem /etc/letsencrypt/live/<new domain name>/fullchain.pem
+    - cp /etc/letsencrypt/archive/<new domain name>/cert2.pem /etc/letsencrypt/live/<new domain name>/cert.pem
+    - cp /etc/letsencrypt/archive/<new domain name>/privkey2.pem /etc/letsencrypt/live/<new domain name>/privkey.pem
+- Leave container; ctrl+d
+- Docker stop espocrm-nginx
+- Docker start espocrm-nginx
+
+
+## Final considerations
+
+- Be sure that none of the test projects is using textit.
+- Deactivate any active workflows that might still run on the copied production data (e.g. "Send messages" and "Get message status").
+
 
