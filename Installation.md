@@ -710,6 +710,7 @@ sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWO
     - Run docker compose up -d --build
 
 ### Reset SSL certificate on new VM:
+- Docker stop espocrm-nginx (stop the server because certbot needs port 80)
 - First create a new ssl certificate for the new domain name
     - If needed, in the VM run apt-get install certbot
     - Sudo certbot certonly --standalone -d <new domain name>
@@ -722,7 +723,7 @@ sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWO
     - cp /etc/letsencrypt/archive/<new domain name>/cert2.pem /etc/letsencrypt/live/<new domain name>/cert.pem
     - cp /etc/letsencrypt/archive/<new domain name>/privkey2.pem /etc/letsencrypt/live/<new domain name>/privkey.pem
 - Leave container; ctrl+d
-- Docker stop espocrm-nginx
+
 - Docker start espocrm-nginx
 
 
