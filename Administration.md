@@ -406,6 +406,13 @@ Keeping your software up to date is important because software updates improve e
 2. Review if there is enough disk space for the upgrade
     - SSH into VM
     - Review system information that is shown, or run `df -h`
+    - In case of insufficient disk space, increase the memory of the VM used;
+        - Stop the VM in Azure
+	- Go to settings -> disk
+	- Click on the disk
+	- Go to settings->size + performance
+	- Select a bigger size disk. Click safe
+	- Start VM again
 5. Make a backup of the VM 
     - Go to the VM in Azure > Backup + disaster recovery > Backup > Backup now
 6. If an external database is used: make a backup of the database
@@ -426,4 +433,6 @@ Keeping your software up to date is important because software updates improve e
 ### After upgrading
 10. Disable maintenance mode in EspoCRM
 11. Enable cron in EspoCRM
-12. Review if everything still works as expected
+12. Review if everything still works as expected. Monitor the logs carefully for any errors that might pop up. It is also recommended to do a general test of running flows and if everything still seems to work as expected
+
+
