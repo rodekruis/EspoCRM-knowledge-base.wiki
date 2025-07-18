@@ -632,17 +632,7 @@ The secure connection here is done with SSL certificate provided by Azure MySQL.
 
 
 ## Re-configure EspoCRM URL
-- Once cloned, the IP might redirect to the original VM. To solve that, you have multiple options:
-
-  1. If there is no need to retain an existing Espo installation on the VM you can re-run the installation script with:
-     ```
-     bash install.sh -y --ssl --letsencrypt --domain=<NEW-URL> --email=<YOUR-EMAIL-ADDRESS>
-     ```
-     N.B. if you will not use a custom domain - e.g. if the EspoCRM instance is for demo or training - simply do
-     ```
-     bash install.sh -y
-     ```
-  2. If there is a need to retain an existing Espo installation, ask Maarten or Jacopo to make the new IP address point towards the domain name you want to use for the new environment (they need to change this in the DNS server). Also, you need to change the siteURL the Espo installation is pointing towards. See steps below
+- Once cloned, the IP might redirect to the original VM. To solve that, ask Maarten or Jacopo to make the new IP address point towards the domain name you want to use for the new environment (they need to change this in the DNS server). Also, you need to change the siteURL the Espo installation is pointing towards. See steps below
 
 ## Troubleshooting
 
