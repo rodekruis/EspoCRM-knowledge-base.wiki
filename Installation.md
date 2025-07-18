@@ -581,6 +581,7 @@ ssh <USER>@<VM_IP_ADDRESS>
 ### Re-configure EspoCRM URL
 
 - Once cloned, the IP might redirect to the original VM. To solve that, ask Maarten or Jacopo to make the new IP address point towards the domain name you want to use for the new environment (they need to change this in the DNS server). Also, you need to change the siteURL the Espo installation is pointing towards. See steps below
+- update the ip address in the docker-compose.yml (if using docker)
 
 ### Troubleshooting
 
