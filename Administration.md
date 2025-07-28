@@ -428,7 +428,7 @@ Keeping your software up to date is important because software updates improve e
 
 ### Upgrade
 1. SSH into the VM
-2. Run `sudo /var/www/espocrm/command.sh upgrade`
+2. Run `sudo docker exec -it espocrm php command.php upgrade`
 
 ### After upgrading
 10. Disable maintenance mode in EspoCRM
