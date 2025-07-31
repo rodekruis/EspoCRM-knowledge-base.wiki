@@ -327,7 +327,7 @@ define(['handlers/select-related'], Dep => {
             let parentId = null;
             let parentName  = null;
             
-            console.log('getFilters called for <level1-by-level2>');
+            console.log('getFilters called for <level2-by-level1>');
 
             if (model.get('<link-to-level1>Id')) {
                 parentId = model.get('<link-to-level1>Id');
