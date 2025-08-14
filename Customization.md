@@ -240,18 +240,23 @@ In this example, the afterMetadataLoaded method is triggered after the metadata 
 By using metadata hooks, we can dynamically adjust the structure of EspoCRM to suit our needs without directly modifying core files, making it easier to manage customizations and updates.
 
 # User interface and layout manager
-
-in progress...
-
-## 1
+EspoCRM’s Layout Manager allows you to customize how the user interface is displayed and organized. While the main layout is usually kept fixed for user friendliness, you can still make targeted changes without disrupting the overall design. This is especially useful for posting temporary messages, such as system maintenance alerts, directly to active users. By placing the message in the interface, only those currently using the system will see it, avoiding unnecessary emails or other communication channels. 
 <img width="500" height="250" alt="image" src="https://github.com/user-attachments/assets/b856c493-7ec7-42ca-a4b9-f80935aa7446" />
 
+## How to do it?
+
+1. Open the Layout Manager (or a layout set) and select the detail view.
+2. Click the pencil icon to edit.
+3. Add the text for your notification.
+4. Save your changes.
+=
 <img width="656" height="191" alt="image" src="https://github.com/user-attachments/assets/022d31d1-f498-4fe7-9744-1fcfe101347f" />
 
-<img width="600" height="250" alt="image" src="https://github.com/user-attachments/assets/294728ee-5ed1-4a8d-875d-c7ac4faa51c6" />
+<img width="656" height="260" alt="image" src="https://github.com/user-attachments/assets/294728ee-5ed1-4a8d-875d-c7ac4faa51c6" />
 
+Tip: You can add a tooltip (info icon) to any field to provide additional information about it. This is another very easy way to make the layout more user-friendly. To add one, go to Entity Manager -> *Entity Name* Fields -> *Field Name*, then enter your text in the 'tooltip text'.
+<img width="200" height="100" alt="image" src="https://github.com/user-attachments/assets/c0f6a989-be82-4d41-a0d0-83f9dc1ac358" />
 
-## 2
 
 # Translations
 
