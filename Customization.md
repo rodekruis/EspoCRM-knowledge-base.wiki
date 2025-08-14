@@ -244,6 +244,12 @@ By using metadata hooks, we can dynamically adjust the structure of EspoCRM to s
 in progress...
 
 ## 1
+<img width="440" height="211" alt="image" src="https://github.com/user-attachments/assets/b856c493-7ec7-42ca-a4b9-f80935aa7446" />
+
+<img width="656" height="191" alt="image" src="https://github.com/user-attachments/assets/022d31d1-f498-4fe7-9744-1fcfe101347f" />
+
+<img width="1335" height="657" alt="image" src="https://github.com/user-attachments/assets/294728ee-5ed1-4a8d-875d-c7ac4faa51c6" />
+
 
 ## 2
 
