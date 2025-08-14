@@ -248,12 +248,11 @@ EspoCRM’s Layout Manager allows you to customize how the user interface is dis
 
 1. Open the Layout Manager (or a layout set) and select the detail view.
 2. Click the pencil icon to edit.
-3. Add the text for your notification.
-4. Save your changes.
 
 <img width="656" height="191" alt="image" src="https://github.com/user-attachments/assets/022d31d1-f498-4fe7-9744-1fcfe101347f" />
 
-
+3. Add the text for your notification.
+4. Save your changes.
 <img width="656" height="260" alt="image" src="https://github.com/user-attachments/assets/294728ee-5ed1-4a8d-875d-c7ac4faa51c6" />
 
 **Tip**: You can add a **tooltip** (info icon) to any field to provide additional information about it. This is another very easy way to make the layout more user-friendly. To add one, go to Entity Manager > *Entity Name* > Fields > *Field Name*, then enter your text in the 'tooltip text'.
