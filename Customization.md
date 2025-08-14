@@ -239,6 +239,12 @@ In this example, the afterMetadataLoaded method is triggered after the metadata 
 
 By using metadata hooks, we can dynamically adjust the structure of EspoCRM to suit our needs without directly modifying core files, making it easier to manage customizations and updates.
 
+# User Interface
+
+## 1
+
+## 2
+
 # Translations
 
 Translations in EspoCRM can be done by changing the labels in the [Label Manager](https://www.espocrm.com/tips/label-manager/). Since this can be a lot of work to translate manually, there is a [special script](https://github.com/rodekruis/espo-translate) to translate everything automatically. One can choose whether to translate only custom entities or the whole application. After automatic translation, one should still check the quality of the translations in the Label Manager and potentially add or edit translations. The preferred language can be selected by users by clicking on the three dots in the top-right of the screen and then selecting Language.
