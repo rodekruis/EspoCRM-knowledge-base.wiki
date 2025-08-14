@@ -10,7 +10,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Fields Dynamic Logic](#fields-dynamic-logic)
 * [Data retention flowcharts](#data-retention-flowcharts)
 * [Using hooks](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#using-hooks)
-* [User interface and layout manager](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#user-interface)
+* [User interface and layout manager](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#user-interface-and-layout-manager)
 * [Translations](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#translations)
 * [Remove Custom Prefix](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#remove-custom-prefix)
 * [Cascading Select with Automatic Filters](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#cascading-select-with-automatic-filters)
