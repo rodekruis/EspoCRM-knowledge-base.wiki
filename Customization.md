@@ -255,6 +255,11 @@ EspoCRM’s Layout Manager allows you to customize how the user interface is dis
 4. Save your changes.
 <img width="656" height="260" alt="image" src="https://github.com/user-attachments/assets/294728ee-5ed1-4a8d-875d-c7ac4faa51c6" />
 
+Another way of communicating with users directly through the interface is by adding a Memo to the home dashboard, to create for example a 'Welcome' message:
+
+<img width="600" height="150" alt="image" src="https://github.com/user-attachments/assets/462987aa-2cca-4571-bd1f-dce00331b1ce" />
+
+
 **Tip**: You can add a **tooltip** (info icon) to any field to provide additional information about it. This is another very easy way to make the layout more user-friendly. To add one, go to Entity Manager > *Entity Name* > Fields > *Field Name*, then enter your text in the 'tooltip text'.
 
 <img width="200" height="100" alt="image" src="https://github.com/user-attachments/assets/c0f6a989-be82-4d41-a0d0-83f9dc1ac358" />
