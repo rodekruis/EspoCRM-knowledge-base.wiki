@@ -277,6 +277,7 @@ Steps to follow:
   - `docker exec -it espocrm /bin/bash`
   - `cd data`
   - `cat ca.pem`
+  - If the file does not correspond to the new certificate, follow abovementioned steps to replace it
 
 # Single Sign On Active Directory
 
