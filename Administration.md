@@ -243,7 +243,8 @@ sudo /var/www/espocrm/command.sh restart
 12. Wait a few seconds, then run `sudo docker ps` to check if all docker containers are running. Make sure no container - especially `espocrm-nginx` - is stuck in restart loop.
 23. Go to `yourdomain.com`: if EspoCRM is correctly visualized, **delete the CSR and Key file from your local machine**, then celebrate. If it doesn't work, contact your data specialist for support.
 
-# Renew SSL Database Certificate -> Root certificate rotation for Azure Database for MySQL in September 2025
+# Renew SSL Database Certificate
+This chapter is about the Root certificate rotation for Azure Database for MySQL in that happened in September 2025
 See documentation [here](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-root-certificate-rotation)
 
 Steps to follow:
