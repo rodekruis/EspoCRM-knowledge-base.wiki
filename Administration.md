@@ -252,7 +252,7 @@ Steps to follow:
     - Note, in this file, the 3 certificates from the [Azure documentation](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-root-certificate-rotation) are already combined - saves you some time doing that :)
 2. Replace current SSL Database certificate with new certificate
     - Go to the location of your SSL Database certificate
-      - Probably: `/var/www/html/data/`, called `ca.pem`
+      - Probably: `/var/www/espocrm/data/espocrm/data`, called `ca.pem`
     - [Optional] Make backup of SSL Database certificate with `cp ca.pem ca_backup.pem`
     - Open the SSL Database certificate with `nano ca.pem`
     - Copy the text from file mentioned above
