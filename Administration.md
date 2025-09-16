@@ -244,13 +244,14 @@ sudo /var/www/espocrm/command.sh restart
 23. Go to `yourdomain.com`: if EspoCRM is correctly visualized, **delete the CSR and Key file from your local machine**, then celebrate. If it doesn't work, contact your data specialist for support.
 
 # Renew SSL Database Certificate
-This chapter is about the Root certificate rotation for Azure Database for MySQL in that happened in September 2025
+This chapter is about the Root certificate rotation for Azure Database for MySQL in that happened in September 2025.
+
 See documentation [here](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-root-certificate-rotation)
 
 Steps to follow:
-1. Get the new certificate from [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/ca.pem)
+- Get the new certificate from [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/ca.pem)
   - Note, in this file, the 3 certificates from the [Azure documentation](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-root-certificate-rotation) are already combined - saves you some time doing that :)
-2. Replace current SSL Database certificate with new certificate
+- Replace current SSL Database certificate with new certificate
   - Go to the location of your SSL Database certificate
     - Probably: `/var/www/html/data/`, called `ca.pem`
   - [Optional] Make backup of SSL Database certificate with `cp ca.pem ca_backup.pem`
@@ -260,7 +261,7 @@ Steps to follow:
   - Save the changes with `Ctrl + O`
   - Press enter to confirm
   - Exit file with `Ctrl + X`    
-3. Check and potentially update the permission and ownership for SSL Database certificate
+- Check and potentially update the permission and ownership for SSL Database certificate
   - Go to the location of ca.pem (see above)
   - Run `ls -l ca.pem` to review the permission and ownership of the ca.pem file
     - It should look like: `-rw-r--r-- root root _somenumber_ _somedate_ ca.pem`
@@ -268,7 +269,7 @@ Steps to follow:
     - Run `chmod 644 ca.pem`
   - Make sure file ownership is set to root user
     - Run `sudo chown root:root calpem`
-4. (Potentially) Restart docker containers
+- (Potentially) Restart docker containers
   - `docker compose restart`
 
 ## Troubleshooting
