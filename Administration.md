@@ -253,6 +253,8 @@ Steps to follow:
 2. Replace current SSL Database certificate with new certificate
     - Go to the location of your SSL Database certificate
       - Probably: `/var/www/espocrm/data/espocrm/data`, called `ca.pem`
+      - If not, check in your `config-internal.php` file where the database certificate is stored
+        - Go to `var/www/espocrm/data/espocrm/data` and `cat config-internal.php` -> Check location of database -> sslCA
     - [Optional] Make backup of SSL Database certificate with `cp ca.pem ca_backup.pem`
     - Open the SSL Database certificate with `nano ca.pem`
     - Copy the text from file mentioned above
@@ -266,9 +268,9 @@ Steps to follow:
       - It should look like: `-rw-r--r-- root root _somenumber_ _somedate_ ca.pem`
     - Make sure "others" have read permission
       - Run `chmod 644 ca.pem`
-    - Make sure file ownership is set to root user
+    - [Optional] Check file ownership set to root user
       - Run `sudo chown root:root ca.pem`
-4. (Potentially) Restart docker containers
+4. [Optional] Restart docker containers
     - Run `docker compose restart`
 
 ## Troubleshooting
