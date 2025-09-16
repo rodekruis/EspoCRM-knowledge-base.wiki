@@ -269,8 +269,8 @@ Steps to follow:
       - Run `chmod 644 ca.pem`
     - Make sure file ownership is set to root user
       - Run `sudo chown root:root calpem`
-    - (Potentially) Restart docker containers
-      - Run `docker compose restart`
+4. (Potentially) Restart docker containers
+    - Run `docker compose restart`
 
 ## Troubleshooting
 - Check if the certificates are mounted
