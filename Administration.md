@@ -267,12 +267,16 @@ Steps to follow:
     - Make sure "others" have read permission
       - Run `chmod 644 ca.pem`
     - Make sure file ownership is set to root user
-      - Run `sudo chown root:root calpem`
+      - Run `sudo chown root:root ca.pem`
 4. (Potentially) Restart docker containers
     - Run `docker compose restart`
 
 ## Troubleshooting
-- Check if the certificates are mounted
+- If a command cannot be run because the permission is denied, put `sudo` in front of the command
+- By default, the ca.pem file in abovementioned location is mounted to the ca.pem file in the espocrm docker container at location `var/www/html/data`. If you encounter problems, you could check if the ca.pem file in the espocrm docker container is indeed updated correctly
+  - `docker exec -it espocrm /bin/bash`
+  - `cd data`
+  - `cat ca.pem`
 
 # Single Sign On Active Directory
 
