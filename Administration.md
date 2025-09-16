@@ -245,8 +245,7 @@ sudo /var/www/espocrm/command.sh restart
 
 # Renew SSL Database Certificate
 This chapter is about the Root certificate rotation for Azure Database for MySQL in that happened in September 2025.
-
-See documentation [here](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-root-certificate-rotation)
+See documentation [here](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-root-certificate-rotation).
 
 Steps to follow:
 1. Get the new certificate from [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/ca.pem)
