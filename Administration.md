@@ -249,28 +249,28 @@ This chapter is about the Root certificate rotation for Azure Database for MySQL
 See documentation [here](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-root-certificate-rotation)
 
 Steps to follow:
-- Get the new certificate from [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/ca.pem)
-  - Note, in this file, the 3 certificates from the [Azure documentation](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-root-certificate-rotation) are already combined - saves you some time doing that :)
-- Replace current SSL Database certificate with new certificate
-  - Go to the location of your SSL Database certificate
-    - Probably: `/var/www/html/data/`, called `ca.pem`
-  - [Optional] Make backup of SSL Database certificate with `cp ca.pem ca_backup.pem`
-  - Open the SSL Database certificate with `nano ca.pem`
-  - Copy the text from file mentioned above
-  - Paste new text in ca.pem file
-  - Save the changes with `Ctrl + O`
-  - Press enter to confirm
-  - Exit file with `Ctrl + X`    
-- Check and potentially update the permission and ownership for SSL Database certificate
-  - Go to the location of ca.pem (see above)
-  - Run `ls -l ca.pem` to review the permission and ownership of the ca.pem file
-    - It should look like: `-rw-r--r-- root root _somenumber_ _somedate_ ca.pem`
-  - Make sure "others" have read permission
-    - Run `chmod 644 ca.pem`
-  - Make sure file ownership is set to root user
-    - Run `sudo chown root:root calpem`
-- (Potentially) Restart docker containers
-  - `docker compose restart`
+1. Get the new certificate from [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/ca.pem)
+    - Note, in this file, the 3 certificates from the [Azure documentation](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-root-certificate-rotation) are already combined - saves you some time doing that :)
+2. Replace current SSL Database certificate with new certificate
+    - Go to the location of your SSL Database certificate
+      - Probably: `/var/www/html/data/`, called `ca.pem`
+    - [Optional] Make backup of SSL Database certificate with `cp ca.pem ca_backup.pem`
+    - Open the SSL Database certificate with `nano ca.pem`
+    - Copy the text from file mentioned above
+    - Paste new text in ca.pem file
+    - Save the changes with `Ctrl + O`
+    - Press enter to confirm
+    - Exit file with `Ctrl + X`    
+3. Check and potentially update the permission and ownership for SSL Database certificate
+    - Go to the location of ca.pem (see above)
+    - Run `ls -l ca.pem` to review the permission and ownership of the ca.pem file
+      - It should look like: `-rw-r--r-- root root _somenumber_ _somedate_ ca.pem`
+    - Make sure "others" have read permission
+      - Run `chmod 644 ca.pem`
+    - Make sure file ownership is set to root user
+      - Run `sudo chown root:root calpem`
+    - (Potentially) Restart docker containers
+      - Run `docker compose restart`
 
 ## Troubleshooting
 - Check if the certificates are mounted
