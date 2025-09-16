@@ -7,6 +7,7 @@ On this page you can find here information on:
 * [Setting up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-up-backup-schedule-for-vm)
 * [Automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#automated-security-updates)
 * [Renew SSL Certificate](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate)
+* [Renew SSL Database Certificate](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-database-certificate)
 * [Single Sign On Active Directory](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)
 * [Set up the outbound email configuration](#set-up-outbound-email-configuration)
 * [Increase disk size](#increase-disk-size)
