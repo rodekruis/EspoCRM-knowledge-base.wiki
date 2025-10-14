@@ -204,6 +204,11 @@ How to configure automated Linux security updates in a VM hosting EspoCRM.
 - From the Maintenance Configuration [`weekly-security-updates`](https://portal.azure.com/#@rodekruis.onmicrosoft.com/resource/subscriptions/b2d243bd-7fab-4a8a-8261-a725ee0e3b47/resourceGroups/510Global/providers/Microsoft.Maintenance/maintenanceConfigurations/weekly-security-updates/overview), select `Settings` > `Resources` > `+ Add` > your VM > `Ok`.
 **Critical security updates will be installed each Sunday, at midnight CET (UTC+01:00)**.
 
+If Maintenance Configuration is not already configured, follow these steps first:
+1. Go to Azure Marketplace and create a new Maintenance Configuration
+2. Give it a sensible name; Maintenance scope: Guest (Azure VM, Arc-enabled VMs/servers); Reboot setting: Reboot if required
+3. Add a schedule: for example repeating every sunday night with a maintenance window of 3h55m. 
+
 # Renew SSL Certificate
 
 ## Automatically
