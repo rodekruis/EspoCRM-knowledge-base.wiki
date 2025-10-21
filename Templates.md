@@ -1,4 +1,4 @@
-Here you can find different EspoCRM extensions, a.k.a. _templates_, developed for common humanitarian use cases. They are meant to be used as a starting point for organizations to build their own data management system; it is therefore recommended to customize them to the specific needs of your organization. Given their intended purpose, they are not guaranteed to work with legacy versions of EspoCRM and they will not be backward-compatible.
+Here you can find different EspoCRM extensions, a.k.a. _templates_, developed for common humanitarian use cases. They are meant to be used as a starting point for organizations to build their own data management system; it is therefore recommended to customize them to the specific needs of your organization. Given their intended purpose, they are not guaranteed to work with legacy versions of EspoCRM and they are not backward-compatible.
 
 ## EspoCRM Humanitarian Templates
 
