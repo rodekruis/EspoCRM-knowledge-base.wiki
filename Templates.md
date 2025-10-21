@@ -2,9 +2,9 @@ Here you can find different EspoCRM extensions, a.k.a. _templates_, developed fo
 
 ## EspoCRM Humanitarian Templates
 
-* [People Affected Management (beneficiary data management)](https://github.com/rodekruis/espocrm-template-pam)
-* [Feedback Management (community feedback mechanism)](https://github.com/rodekruis/espocrm-template-feedback-management)
-* [Shelter Data Management (rental and hosting assistance)](https://github.com/rodekruis/espocrm-template-shelter)
+* [People Affected Management](https://github.com/rodekruis/espocrm-template-pam) (beneficiary data management)
+* [Feedback Management](https://github.com/rodekruis/espocrm-template-feedback-management) (community feedback mechanism)
+* [Shelter Data Management](https://github.com/rodekruis/espocrm-template-shelter) (rental and hosting assistance)
 
 
 ## Terms of Use
