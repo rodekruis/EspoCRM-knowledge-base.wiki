@@ -8,7 +8,7 @@ Here you can find different EspoCRM extensions, a.k.a. _templates_, developed fo
 
 
 ## Terms of Use
-* These extensions are developed by [the Netherlands Red Cross' 510](https://www.510.global/) and is not officially supported by EspoCRM.
+* These extensions are developed by [the Netherlands Red Cross' 510](https://www.510.global/) and are not officially supported by EspoCRM.
 * They are free to use and modify, as specified in their licences.
 * They are provided as-is, without any warranty. Please ensure they work as intended before using them in a real humanitarian program.
 * They are meant to be used as a starting point for organizations to build their own data management system. It is recommended to customize them to the specific needs of your organization.
