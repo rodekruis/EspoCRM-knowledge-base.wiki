@@ -409,7 +409,8 @@ To solve, follow the next steps:
 Also see: [Resize a managed disk in the Azure portal](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/expand-os-disk)
 
 
-# Increase PHP memory limit
+# Performance Tweaking
+## Increase PHP limit
 When running large flows, it is possible to run into PHP memory limits. 
 
 These are the steps you can take to increase the PHP memory limit:
@@ -441,6 +442,16 @@ These are the steps you can take to increase the PHP memory limit:
 
 4. Review memory limit again, as explained in step 2, you can also see this under Administration -> System Requirements -> memory_limit
 
+## Adding indexes to database
+
+See Espo documentation here; https://docs.espocrm.com/development/db-indexes/
+
+Adding indexes can significantly improve performance of list view loading, reports, search operations etc. when your database grows big. IT is recommended to add indexes for fields that are used for the default order of an entity. If a field is used a lot in filtering it might also be worthwhile to add the index. Steps to add index;
+
+1. Go to entityDef file of relevant Entity; /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/entityDefs/<entity>.json
+2. nano <entity>.json
+3. Indexes can be added all the way in the bottom of the json file (see documentation link above)
+4. Rebuild (docker exec -it espocrm php rebuild.php)
 
 # Upgrade EspoCRM version
 Keeping your software up to date is important because software updates improve existing features, patch security flaws, add new security features and fix bugs. Using outdated software can lead to security vulnerabilities, which cybercriminals and hackers can exploit to gain unauthorized access to your accounts, data and device.
