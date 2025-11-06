@@ -330,12 +330,14 @@ Bottom line: The user only sees relevant options and no long lists.
 
 1. Create three entities, for example `Level1`, `Level2`, and `Level3`.
 2. Set up relationships, for example:
-      * `Level1` has many `Level2`
-      * `Level2` has many `Level3`
-      * Link all three to `MainEntity` with a one-to-many relationship and check the 'Link Multiple Field' checkbox
+      * Link `Level1` many-to-one with `Level2`
+      * Link `Level2` many-to-one with `Level3`
+      * Link `MainEntity` many-to-one with `Level1`, check the 'Link Multiple Field' checkbox
+      * Link `MainEntity` many-to-one with `Level2`, check the 'Link Multiple Field' checkbox
+      * Link `MainEntity` many-to-one with `Level3`, check the 'Link Multiple Field' checkbox
 
 > [!WARNING]
-> In the following, we assume that the relationships use a consistent naming schema, i.e. that the names of the links are consistent. For example, `MainEntity` relates to `Level1` through link `level1`, `Level2` relates to `Level1` through link `level1`, etc. If each relationship has a link with a different name, _repent and turn to God, so that your sins may be wiped out, that times of refreshing may come from the Lord._ [Acts 3:19].
+> In the following, we assume that the relationships use a consistent naming schema, i.e. that the names of the links are consistent. For example, if `MainEntity` relates to `Level1` through a link named `level1`, then the name of the link between `Level2` and `Level1` is also `level1`. Similarly, if `MainEntity` relates to `Level2` through a link named `level2`, then the name of the link between `Level2` and `Level1` is also `level1`, etc. If each relationship has a link with a different name, _repent and turn to God, so that your sins may be wiped out, that times of refreshing may come from the Lord._ [Acts 3:19].
 
 3. Set up the layouts for each entity, with the cascading select fields visible
 4. Create [custom selectHandlers](https://docs.espocrm.com/development/metadata/client-defs/#selecthandler):
@@ -343,7 +345,7 @@ Bottom line: The user only sees relevant options and no long lists.
       * Second handler: between `Level2` and `Level3`
       * [OPTIONAL] Third handler: between `Level1` and `Level3`, but not necessary since users (usually) first select the second level before selecting the third level. If users select the first level first and third level after, this third handler could be useful.
 
-First handler: `client/custom/src/handlers/select-related/<level2-by-level1>.js`
+First handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level2-by-level1>.js`
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
@@ -385,7 +387,7 @@ define(['handlers/select-related'], Dep => {
 });
 ```
 
-Second handler: `client/custom/src/handlers/select-related/<level3-by-level2>.js`
+Second handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level3-by-level2>.js`
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
@@ -427,7 +429,7 @@ define(['handlers/select-related'], Dep => {
 });
 ```
 
-5. Adjust the client of the `MainEntity`: `custom/Espo/Custom/Resources/metadata/clientDefs/<MainEntity>.json`
+5. Adjust the client of the `MainEntity`: `/var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/<MainEntity>.json`
 ```
 ...
     "relationshipPanels": {
