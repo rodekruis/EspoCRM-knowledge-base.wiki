@@ -490,4 +490,62 @@ Keeping your software up to date is important because software updates improve e
 11. Enable cron in EspoCRM
 12. Review if everything still works as expected. Monitor the logs carefully for any errors that might pop up. It is also recommended to do a general test of running flows and if everything still seems to work as expected
 
+# Cleaning MySQL database
+
+In several cases, we’ve seen database size increase rapidly, particularly when many Process records are created while running multiple Flowcharts. When no external database is used, this can lead to the risk of the disk becoming full.
+
+It’s good practice to regularly monitor the size of your database, delete old or unused records, and ensure that deleted records are permanently removed.
+
+Below are some recommendations to help manage database size:
+
+## Remove unused/old records
+
+By default, EspoCRM generates many records that don’t necessarily need to be stored long-term. For example, each time a Flowchart runs, it creates a Process record in the database, which must be deleted manually.
+
+It’s recommended to set up Workflows that automatically delete older or unused records that are not required for audit purposes. Sticking with the example of the Process records, a Workflow could be setup that runs every night and deletes Process records older then 7 days:
+
+- Setup a Workflow with target entity Process (or any entity name you would like to use)
+- Select trigger type 'Scheduled'
+- Set scheduling to 00 01 * * * (run every night at 01:00)
+- Create a report on entity Process with filter "Created At" older than 7 days and set as target report in Workflow
+- Add an "Update target record" action and enter "deleted = 1;" under formula
+- Save
+
+All process older then 7 days will now be soft deleted. This means the records are still available in the database for an x amount of days/months as defined by the "cleanupDeletedRecordsPeriod" parameter in config.php. Deleted records are cleaned by the scheduled job Clean-up (Administration -> Scheduled Jobs -> Clean-up). Scheduling (how often the job is run) for the Clean-up job can be set in the UI.
+
+## Manually clean-up the database
+
+In some cases, the number of deleted records in the database can become very high, causing the Clean-up job to run into a [php memory error](https://forum.espocrm.com/forum/general/120147-php-fatal-error-allowed-memory-size-exhausted). 
+
+A structural solution is to increase the PHP memory limit for your instance; see "[Increase php limit](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#increase-php-limit)" above. 
+
+However, if the number of records is extremely large, it may be necessary to manually clean the database, permanently deleting records with deleted = 1, at least once, until the Clean-up job can run without encountering memory errors. 
+
+To do so, connect to the MySQL database. This can be done in cli:
+
+1. Only when using Docker; `docker exec -it <database-container-name> /bin/bash` (often database-container-name is espocrm-mysql)
+2. Run `mysql -u <database-user> -p`. This will prompt you for your database-user password.
+
+However, it is recommended to use a database client like DBeaver or MySQL Workbench. Instructions below will assume using a database client, but could just as well (with a few additional steps) be run in cli.
+
+To simply delete deleted record from a table use
+
+`DELETE FROM <database-name>.<table-name> WHERE deleted = 1`
+
+Since there probably is no index set on the "deleted" column, this can be quite a heavy operation (and possibly runs into a connection/timeout error). To make the operation smaller, you could at an extra condition on "createdAt" column;
+
+`DELETE FROM <database-name>.<table-name> WHERE deleted = 1 and createdAt < '<yyyy-mm-dd>'`
+
+Alternatively, delete can be run in batches;
+
+`SET @batch_size = 10000;
+ REPEAT
+  DELETE FROM <database-name>.<table-name>
+  WHERE deleted = 1
+  LIMIT @batch_size;
+  DO SLEEP(0.1);
+UNTIL ROW_COUNT() = 0 END REPEAT;
+`
+WORK IN PROGRESS
+
 
