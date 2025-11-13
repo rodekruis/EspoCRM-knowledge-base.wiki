@@ -530,22 +530,22 @@ However, it is recommended to use a database client like DBeaver or MySQL Workbe
 
 To simply delete deleted record from a table use
 
-`DELETE FROM <database-name>.<table-name> WHERE deleted = 1`
+> > `DELETE FROM <database-name>.<table-name> WHERE deleted = 1`
 
 Since there probably is no index set on the "deleted" column, this can be quite a heavy operation (and possibly runs into a connection/timeout error). To make the operation smaller, you could at an extra condition on "createdAt" column;
 
-`DELETE FROM <database-name>.<table-name> WHERE deleted = 1 and createdAt < '<yyyy-mm-dd>'`
+> > `DELETE FROM <database-name>.<table-name> WHERE deleted = 1 and createdAt < '<yyyy-mm-dd>'`
 
 Alternatively, delete can be run in batches;
-
-`SET @batch_size = 10000;
- REPEAT
+```
+SET @batch_size = 10000;
+REPEAT
   DELETE FROM <database-name>.<table-name>
   WHERE deleted = 1
   LIMIT @batch_size;
   DO SLEEP(0.1);
 UNTIL ROW_COUNT() = 0 END REPEAT;
-`
-WORK IN PROGRESS
+```
+WORK IN PROGRESS!
 
 
