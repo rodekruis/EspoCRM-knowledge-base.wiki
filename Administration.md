@@ -533,7 +533,7 @@ SELECT
     CONCAT(table_schema, '.', table_name) AS table_name,
     table_rows AS estimated_rows
 FROM information_schema.tables
-WHERE table_schema = 'ocw-espocrm' AND table_type = 'BASE TABLE'
+WHERE table_schema = '<database-name>' AND table_type = 'BASE TABLE'
 ORDER BY table_rows DESC;
 ```
 * Before deleting records, it’s important to check for foreign key constraints to understand how the deletion might affect related data in other tables. Foreign key constraints ensure that data in related tables stays consistent. If you delete a record that other tables depend on, those constraints prevent broken references and protect the integrity of your database. Ignoring them can lead to orphaned records, errors, or unexpected data loss. To check for foreign key constraints on the table you would like to remove records from, you can run:
@@ -547,8 +547,8 @@ SELECT
     kcu.REFERENCED_TABLE_NAME AS referenced_table,
     kcu.REFERENCED_COLUMN_NAME AS referenced_column
 FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS kcu
-WHERE kcu.REFERENCED_TABLE_NAME = <table-name>
-  AND kcu.TABLE_SCHEMA = <database-name>
+WHERE kcu.REFERENCED_TABLE_NAME = '<table-name>'
+  AND kcu.TABLE_SCHEMA = '<database-name>'
 ORDER BY referencing_table, referencing_column;
 
 ```
@@ -557,7 +557,7 @@ ORDER BY referencing_table, referencing_column;
 
 `DELETE FROM <database-name>.<table-name> WHERE deleted = 1`
 
-  To make the operation smaller, you could at an extra condition on "createdAt" column;
+  To make the operation smaller, you could add an extra condition on "createdAt" column;
 
 `DELETE FROM <database-name>.<table-name> WHERE deleted = 1 and createdAt < '<yyyy-mm-dd>'`
 
@@ -580,7 +580,7 @@ UNTIL ROW_COUNT() = 0 END REPEAT;
 
 ### Using TRUNCATE
 
-Using the TRUNCATE function is much faster than the DELETE FROM operation. PAY ATTENTION! TRUNCATE cleans up the entire table and removes all records. Below method temporarily removes all records, which will also be visible in the UI. You need to first copy records you want to remain with to another temporary table, after which you can truncate all records and copy back the ones you want to keep.
+Using the TRUNCATE function is much faster than the DELETE FROM operation. PAY ATTENTION! TRUNCATE cleans up the entire table and removes all records. Below method temporarily removes all records, which will also be visible in the UI. You need to first copy records you want to remain with to another temporary table, after which you can truncate all records and copy back the ones you want to keep. ANOTHER WARNING: If the table has auto-increment columns this method may not work because of the moving of records giving a different increment number to a record then before. It should be tested if this actually has an impact on your system.
 
 1. First create a temporary table:
 `CREATE TABLE <table-name>-temp LIKE <table-name>;`
@@ -589,7 +589,7 @@ Using the TRUNCATE function is much faster than the DELETE FROM operation. PAY A
 `INSERT INTO <table-name>-temp SELECT * FROM <table-name> WHERE <column-name> <operator> <condition>;`
 
 3. Then delete all records from the table you like to clean up:
-`TRUNCATE <table-name>`
+`TRUNCATE TABLE <table-name>`
 
 4. Finally, write back the records you would like to keep:
 ``INSERT INTO <table-name> SELECT * FROM <table-name>-temp`
@@ -695,6 +695,9 @@ DO BEGIN
     );
 END
 ```
+
+If you get a syntax error trying to execute above query change the delimiter by running DELIMITER $$ and change back the setting afterwards by running DELIMITER ;
+
 5. For debugging purposes it might be easier to create a Stored Procedure which can be run manually in your database client (DBeaver, MySQL Workbench). You can use the Stored Procedure to test your query. If everything seems to work you can publish the query as an Event. To do so run the above query but replace 
 ```
 CREATE EVENT <event-name>
@@ -710,6 +713,6 @@ DROP PROCEDURE <event-name>_proc; -- You might want to drop an old stored proced
 CREATE PROCEDURE <event-name>_proc()
 BEGIN
 ```
-  Also make sure you use `<event-name>_proc` in your logs instead of `<event-name>` that that you can easily distinguish your test runs and event runs in the logs table. You can now call the Stored Procedure by running `call <event-name>-proc();`. Results of your run can be read from the logs table `SELECT * FROM event_debug_log;`.
+  Also make sure you use `<event-name>_proc` in your logs instead of `<event-name>` so that you can easily distinguish your test runs and event runs in the logs table. You can now call the Stored Procedure by running `call <event-name>-proc();`. Results of your run can be read from the logs table `SELECT * FROM event_debug_log;`.
 
 
