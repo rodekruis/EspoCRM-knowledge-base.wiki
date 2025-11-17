@@ -523,12 +523,7 @@ However, if the number of records is extremely large, it may be necessary to man
 
 ### Using DELETE FROM
 
-To do so, connect to the MySQL database. This can be done in cli:
-
-1. Only when using Docker; `docker exec -it <database-container-name> /bin/bash` (often database-container-name is espocrm-mysql)
-2. Run `mysql -u <database-user> -p`. This will prompt you for your database-user password.
-
-However, it is recommended to use a database client like DBeaver or MySQL Workbench. Instructions below assume using a database client and might need adjustments to be run in cli!
+It is recommended to use a database client like DBeaver or MySQL Workbench. Instructions below assume using a database client and might need adjustments to be run in cli!
 
 To find the biggest tables (based on number of rows) in the database you can run;
 
