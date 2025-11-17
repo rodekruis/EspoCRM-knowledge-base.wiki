@@ -560,7 +560,8 @@ ORDER BY referencing_table, referencing_column;
 
 `DELETE FROM <database-name>.<table-name> WHERE deleted = 1 and createdAt < '<yyyy-mm-dd>'`
 
-  When there is no index on 'deleted' and 'createdAt' this can still be a heavy operation, so consider [adding](https://github.com/rodekruis/EspoCRM-  knowledge-base/wiki/Administration#adding-indexes-to-database) indexes before deleting. Alternatively, you can use below query to delete records in batches of 10.000;
+  When there is no index on 'deleted' and 'createdAt' this can still be a heavy operation, so consider 
+[adding](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#adding-indexes-to-database) indexes before deleting. Alternatively, you can use below query to delete records in batches of 10.000;
 
 ```
 SET @batch_size = 10000;
