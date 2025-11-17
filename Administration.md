@@ -696,7 +696,7 @@ DO BEGIN
 END
 ```
 
-If you get a syntax error trying to execute above query change the delimiter by running DELIMITER $$ and change back the setting afterwards by running DELIMITER ;
+If you get a syntax error trying to execute above query change the delimiter by running `DELIMITER $$` and change back the setting afterwards by running `DELIMITER ;`
 
 5. For debugging purposes it might be easier to create a Stored Procedure which can be run manually in your database client (DBeaver, MySQL Workbench). You can use the Stored Procedure to test your query. If everything seems to work you can publish the query as an Event. To do so run the above query but replace 
 ```
