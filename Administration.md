@@ -528,7 +528,7 @@ To do so, connect to the MySQL database. This can be done in cli:
 1. Only when using Docker; `docker exec -it <database-container-name> /bin/bash` (often database-container-name is espocrm-mysql)
 2. Run `mysql -u <database-user> -p`. This will prompt you for your database-user password.
 
-However, it is recommended to use a database client like DBeaver or MySQL Workbench. Instructions below will assume using a database client, but could just as well (with a few additional steps) be run in cli. Below steps assume using a database client and might be different in cli!
+However, it is recommended to use a database client like DBeaver or MySQL Workbench. Instructions below assume using a database client and might need adjustments to be run in cli!
 
 To find the biggest tables (based on number of rows) in the database you can run;
 
