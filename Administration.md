@@ -503,7 +503,7 @@ Below are some recommendations to help manage database size:
 
 By default, EspoCRM generates many records that don’t necessarily need to be stored long-term. For example, each time a Flowchart runs, it creates a Process record in the database, which must be deleted manually.
 
-It’s recommended to set up Workflows that automatically delete older or unused records that are not required for audit purposes (also see (see [docs](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Best-practices#flowcharts-and-workflows))). Sticking with the example of the Process records, a Workflow could be setup that runs every night and deletes Process records older then 7 days 
+It’s recommended to set up Workflows that automatically delete older or unused records that are not required for audit purposes (see [best practices](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Best-practices#flowcharts-and-workflows)). Sticking with the example of the Process records, a Workflow could be setup that runs every night and deletes Process records older then 7 days 
 
 - Setup a Workflow with target entity Process (or any entity name you would like to use)
 - Select trigger type 'Scheduled'
