@@ -559,11 +559,11 @@ ORDER BY referencing_table, referencing_column;
 
 To simply delete deleted record from a table, you can use below query. Note that there probably is no index set on the "deleted" column, this can be quite a heavy operation and possibly runs into a connection/timeout error.
 
-> > `DELETE FROM <database-name>.<table-name> WHERE deleted = 1`
+`DELETE FROM <database-name>.<table-name> WHERE deleted = 1`
 
 To make the operation smaller, you could at an extra condition on "createdAt" column;
 
-> > `DELETE FROM <database-name>.<table-name> WHERE deleted = 1 and createdAt < '<yyyy-mm-dd>'`
+`DELETE FROM <database-name>.<table-name> WHERE deleted = 1 and createdAt < '<yyyy-mm-dd>'`
 
 When there is no index on 'deleted' and 'createdAt' this can still be a heavy operation, so consider [adding](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#adding-indexes-to-database) indexes before deleting. Alternatively, you can use below query to delete records in batches of 10.000;
 
