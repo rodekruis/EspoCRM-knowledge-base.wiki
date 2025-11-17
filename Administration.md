@@ -444,11 +444,11 @@ These are the steps you can take to increase the PHP memory limit:
 
 ## Adding indexes to database
 
-See [EspoCRM documentation in indexes](https://docs.espocrm.com/development/db-indexes/).
+See [EspoCRM documentation on indexes](https://docs.espocrm.com/development/db-indexes/).
 
 Adding indexes can significantly improve performance of list view loading, reports, search operations etc. when your database grows big. It is recommended to add indexes for fields that are used for the default order of an entity. If a field is used a lot in filtering it might also be worthwhile to add the index. Steps to add index;
 
-1. Go to entityDef file of relevant Entity; /var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/entityDefs/<entity>.json
+1. Go to entityDef file of relevant Entity: `/var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/entityDefs/<entity>.json`
 2. Edit the file (`nano <entity>.json`)
 3. Add the indexes at the bottom of the json file, see [documentation](https://docs.espocrm.com/development/db-indexes/)
 4. Rebuild EspoCRM (`docker exec -it espocrm php rebuild.php`)
