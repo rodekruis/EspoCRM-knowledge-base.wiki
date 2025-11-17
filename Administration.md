@@ -498,7 +498,7 @@ It’s good practice to regularly monitor the size of your database, delete old 
 
 Below are some recommendations to help manage database size:
 
-## Remove unused/old records
+## Remove unused/old records in EspCRM
 
 By default, EspoCRM generates many records that don’t necessarily need to be stored long-term. For example, each time a Flowchart runs, it creates a Process record in the database, which must be deleted manually.
 
@@ -515,6 +515,8 @@ All process older then 7 days will now be soft deleted. This means the records a
 
 ## Manually clean-up the database
 
+### Using DELETE FROM
+
 In some cases, the number of deleted records in the database can become very high, causing the Clean-up job to run into a [php memory error](https://forum.espocrm.com/forum/general/120147-php-fatal-error-allowed-memory-size-exhausted). 
 
 A structural solution is to increase the PHP memory limit for your instance; see "[Increase php limit](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#increase-php-limit)" above. 
@@ -528,24 +530,189 @@ To do so, connect to the MySQL database. This can be done in cli:
 
 However, it is recommended to use a database client like DBeaver or MySQL Workbench. Instructions below will assume using a database client, but could just as well (with a few additional steps) be run in cli.
 
-To simply delete deleted record from a table use
+To find the biggest tables (based on number of rows) in the database you can run;
+
+```
+SELECT
+    CONCAT(table_schema, '.', table_name) AS table_name,
+    table_rows AS estimated_rows
+FROM information_schema.tables
+WHERE table_schema = 'ocw-espocrm' AND table_type = 'BASE TABLE'
+ORDER BY table_rows DESC;
+```
+Before deleting records, it’s important to check for foreign key constraints to understand how the deletion might affect related data in other tables. Foreign key constraints ensure that data in related tables stays consistent. If you delete a record that other tables depend on, those constraints prevent broken references and protect the integrity of your database. Ignoring them can lead to orphaned records, errors, or unexpected data loss. To check for foreign key constraints on the table you would like to remove records from, you can run:
+
+```
+SELECT 
+    kcu.TABLE_SCHEMA AS referencing_schema,
+    kcu.TABLE_NAME AS referencing_table,
+    kcu.COLUMN_NAME AS referencing_column,
+    kcu.CONSTRAINT_NAME AS fk_constraint_name,
+    kcu.REFERENCED_TABLE_NAME AS referenced_table,
+    kcu.REFERENCED_COLUMN_NAME AS referenced_column
+FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS kcu
+WHERE kcu.REFERENCED_TABLE_NAME = <table-name>
+  AND kcu.TABLE_SCHEMA = <database-name>
+ORDER BY referencing_table, referencing_column;
+
+```
+
+To simply delete deleted record from a table, you can use below query. Note that there probably is no index set on the "deleted" column, this can be quite a heavy operation and possibly runs into a connection/timeout error.
 
 > > `DELETE FROM <database-name>.<table-name> WHERE deleted = 1`
 
-Since there probably is no index set on the "deleted" column, this can be quite a heavy operation (and possibly runs into a connection/timeout error). To make the operation smaller, you could at an extra condition on "createdAt" column;
+To make the operation smaller, you could at an extra condition on "createdAt" column;
 
 > > `DELETE FROM <database-name>.<table-name> WHERE deleted = 1 and createdAt < '<yyyy-mm-dd>'`
 
-Alternatively, delete can be run in batches;
+When there is no index on 'deleted' and 'createdAt' this can still be a heavy operation, so consider [adding](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#adding-indexes-to-database) those before deleting. Alternatively, you can use below query to deleted records in batches of 10.000;
+
 ```
 SET @batch_size = 10000;
 REPEAT
   DELETE FROM <database-name>.<table-name>
   WHERE deleted = 1
+  ORDER BY createdAt
   LIMIT @batch_size;
   DO SLEEP(0.1);
 UNTIL ROW_COUNT() = 0 END REPEAT;
 ```
-WORK IN PROGRESS!
+
+You can monitor running process by running:
+`SHOW FULL PROCESSLIST;`
+
+### Using TRUNCATE
+
+Using the TRUNCATE function is even (much) faster then the DELETE FROM operation. PAY ATTENTION! TRUNCATE cleans up the entire table and removes all records. Below method temporarily removes all records, which will also be visible in the UI. You need to first copy records you want to remain with to another temporary table, after which you can truncate all records and copy back the ones you want to keep.
+
+First create a temporary table:
+`CREATE TABLE <table-name>-temp LIKE <table-name>;`
+
+Then write all records you want to keep to the temporary table
+`INSERT INTO <table-name>-temp SELECT * FROM <table-name> WHERE <column-name> <operator> <condition>;`
+
+Then delete all records from the table you like to clean up:
+`TRUNCATE <table-name>`
+
+Finally, write back the records you would like to keep:
+``INSERT INTO <table-name> SELECT * FROM <table-name>-temp`
+
+The TRUNCATE operation is significantly more efficient then DELETE FROM, above steps will probably run much faster. If you want to keep hold of a big amount of records it might not be worthwhile, since copying these record back and forth with a temp table might take a long time.
+
+## Cron job to clean-up the database
+Preferably you do not have to manually clean your database repeatedly. The scheduled job CleanUp should take care of this and keep your system 'clean'. Optionally you could create an Event directly on the database that deletes records in the table to your liking. This way, you could for example setup an Event deleting records older then 7 days, making similar Workflows in EspoCRM obsolete. To setup such an Event:
+
+1. Enable the use of Events via the Azure portal; <database resource> > settings > server parameters > Modified > event_scheduler (set value to ON). In the database client you can confirm the event scheduler is on by running `SHOW VARIABLES LIKE 'event_scheduler';`
+2. Make sure the database user has permission to create an Event; `SHOW GRANTS FOR '<database-user'@'<database-host>';`. To grant permission run `GRANT EVENT ON `<database-name>`.* TO '<database-user>'@'<database-host>';
+3. Create a table which will be used to capture run logs of the Event
+```
+CREATE TABLE `event_debug_log` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `event_name` varchar(100) DEFAULT NULL,
+  `status` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'SUCCESS',
+  `message` text,
+  `error_message` text,
+  `errno` int DEFAULT NULL,
+  `sqlstate` varchar(5) DEFAULT NULL,
+  `start_time` datetime DEFAULT NULL,
+  `end_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+4. Create the Event.
+```
+DROP EVENT <event-name>; -- you might want to drop an older version of the event
+
+CREATE EVENT <event-name>
+ON SCHEDULE EVERY 1 DAY
+STARTS '<start-date> 12:00:00.000'
+ON COMPLETION NOT PRESERVE
+ENABLE
+DO BEGIN
+    DECLARE v_error_message TEXT;
+    DECLARE v_errno INT;
+    DECLARE v_sqlstate CHAR(5);
+    DECLARE v_deleted_job INT DEFAULT 0;
+    DECLARE v_deleted_scheduled_job_log_record INT DEFAULT 0;
+    DECLARE v_deleted_workflow_log_record INT DEFAULT 0;
+    DECLARE v_deleted_bpmn_process INT DEFAULT 0;
+    DECLARE v_deleted_bpmn_flow_node INT DEFAULT 0;
+    DECLARE v_start_time DATETIME;
+    DECLARE v_end_time DATETIME;
+    DECLARE v_total_deleted INT DEFAULT 0;
+ 
+    -- Error handler: EXIT stops further execution after it runs
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    -- First, capture the actual error info
+    GET DIAGNOSTICS CONDITION 1
+      v_error_message = MESSAGE_TEXT,
+      v_errno = MYSQL_ERRNO,
+      v_sqlstate = RETURNED_SQLSTATE;
+ 
+    -- Then capture end time
+    SET v_end_time = NOW();
+ 
+    INSERT INTO event_debug_log (
+      event_name, status, message, error_message, errno, `sqlstate`, start_time, end_time
+    )
+    VALUES (
+      '<event-name>',
+      'ERROR',
+      'Error during cleanup',
+      v_error_message, v_errno, v_sqlstate,
+      v_start_time, v_end_time
+    );
+  END;
+ 
+  -- Main procedure logic
+  SET v_start_time = NOW();
+ 
+  -- Cleanup logic 
+  -- Add below two lines for every table you would like to clean
+  DELETE FROM <table-name1> where created_at < NOW() - INTERVAL 7 DAY;
+  SET v_deleted_<table_name1> = ROW_COUNT();
+
+  DELETE FROM <table-name2> where created_at < NOW() - INTERVAL 7 DAY;
+  SET v_deleted_<table_name2> = ROW_COUNT();
+ 
+  -- Wrap up
+  SET v_end_time = NOW();
+  SET v_total_deleted = v_deleted_<table-name1>
+      + v_deleted_<table-name2>
+ 
+  -- Log success
+  INSERT INTO event_debug_log (
+      event_name, status, message, start_time, end_time
+  )
+  VALUES (
+      '<event-name>',
+      'SUCCESS',
+      CONCAT(
+          'Deleted ', v_total_deleted, ' total rows (',
+          '<table-name1>=', v_deleted_<table-name1>,
+          ', <table-name2>=', v_deleted_<table-name2>,').'
+        ),
+        v_start_time,
+        v_end_time
+    );
+END
+```
+5. For debugging purposes it might be easier to create a Stored Procedure which can be run manually in your database client (DBeaver, MySQL Workbench). You can use the Stored Procedure to test your query. If everything seems to work you can publish the query as an Event. To do so run the above query but replace 
+```
+CREATE EVENT <event-name>
+ON SCHEDULE EVERY 1 DAY
+STARTS '<start-date> 12:00:00.000'
+ON COMPLETION NOT PRESERVE
+ENABLE
+DO BEGIN
+```
+with
+```
+DROP PROCEDURE <event-name>_proc; -- You might want to drop an old stored procedure if you updated your query
+CREATE PROCEDURE <event-name>_proc()
+BEGIN
+```
+Also make sure you use `<event-name>_proc` in your logs instead of `<event-name>` that that you can easily distinguish your test runs and event runs in the logs table. You can now call the Stored Procedure by running `call <event-name>-proc();`. Results of your run can be read from the logs table `SELECT * FROM event_debug_log;`.
 
 
