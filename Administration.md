@@ -6,13 +6,14 @@ On this page you can find here information on:
 * [Access logs via SSH (Putty)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#access-logs-via-ssh-putty)
 * [Setting up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-up-backup-schedule-for-vm)
 * [Automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#automated-security-updates)
-* [Renew SSL Certificate](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate)
-* [Renew SSL Database Certificate](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-database-certificate)
+* [Renew SSL certificate](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate)
+* [Renew SSL database certificate](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-database-certificate)
 * [Single Sign On Active Directory](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)
 * [Set up the outbound email configuration](#set-up-outbound-email-configuration)
 * [Increase disk size](#increase-disk-size)
-* [Performance Tweaking](#performance-tweaking)
+* [Performance tweaking](#performance-tweaking)
 * [Upgrade EspoCRM version](#upgrade-espocrm-version)
+* [Clean the database](#cleaning-mysql-database)
 
 # Advanced Pack
 The Advanced Pack can be installed following these steps:
@@ -492,7 +493,7 @@ Keeping your software up to date is important because software updates improve e
 
 # Cleaning MySQL database
 
-In several cases, we’ve seen database size increase rapidly, particularly when running many Flowcharts. When no external database is used, this can lead to the risk of the disk becoming full.
+In several cases, we’ve seen database size increases rapidly, particularly when running many Flowcharts. When no external database is used, this can lead to the risk of the disk becoming full.
 
 It’s good practice to regularly monitor the size of your database, delete old or unused records, and ensure that deleted records are permanently removed.
 
