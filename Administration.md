@@ -525,7 +525,7 @@ However, if the number of records is extremely large, it may be necessary to man
 
 It is recommended to use a database client like DBeaver or MySQL Workbench. Instructions below assume using a database client and might need adjustments to be run in cli!
 
-To find the biggest tables (based on number of rows) in the database you can run;
+* To find the biggest tables (based on number of rows) in the database you can run;
 
 ```
 SELECT
@@ -535,7 +535,7 @@ FROM information_schema.tables
 WHERE table_schema = 'ocw-espocrm' AND table_type = 'BASE TABLE'
 ORDER BY table_rows DESC;
 ```
-Before deleting records, it’s important to check for foreign key constraints to understand how the deletion might affect related data in other tables. Foreign key constraints ensure that data in related tables stays consistent. If you delete a record that other tables depend on, those constraints prevent broken references and protect the integrity of your database. Ignoring them can lead to orphaned records, errors, or unexpected data loss. To check for foreign key constraints on the table you would like to remove records from, you can run:
+* Before deleting records, it’s important to check for foreign key constraints to understand how the deletion might affect related data in other tables. Foreign key constraints ensure that data in related tables stays consistent. If you delete a record that other tables depend on, those constraints prevent broken references and protect the integrity of your database. Ignoring them can lead to orphaned records, errors, or unexpected data loss. To check for foreign key constraints on the table you would like to remove records from, you can run:
 
 ```
 SELECT 
@@ -552,7 +552,7 @@ ORDER BY referencing_table, referencing_column;
 
 ```
 
-To simply delete deleted record from a table, you can use below query. Note that there probably is no index set on the "deleted" column, this can be quite a heavy operation and possibly runs into a connection/timeout error.
+* To simply delete deleted record from a table, you can use below query. Note that there probably is no index set on the "deleted" column, this can be quite a heavy operation and possibly runs into a connection/timeout error.
 
 `DELETE FROM <database-name>.<table-name> WHERE deleted = 1`
 
