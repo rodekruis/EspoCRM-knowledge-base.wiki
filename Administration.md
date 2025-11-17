@@ -11,7 +11,7 @@ On this page you can find here information on:
 * [Single Sign On Active Directory](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)
 * [Set up the outbound email configuration](#set-up-outbound-email-configuration)
 * [Increase disk size](#increase-disk-size)
-* [Increase PHP memory limit](#increase-php-memory-limit)
+* [Performance Tweaking](#performance-tweaking)
 * [Upgrade EspoCRM version](#upgrade-espocrm-version)
 
 # Advanced Pack
