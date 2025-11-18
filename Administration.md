@@ -600,7 +600,7 @@ The TRUNCATE operation is significantly more efficient then DELETE FROM, above s
 Preferably you do not have to manually clean your database repeatedly. The scheduled job Clean-up should take care of this and keep your system clean. Optionally you could create an Event directly on the database that deletes records in the table(s) to your liking on scheduled times. This way, you could for example setup an Event deleting records older then 7 days, making similar Workflows in EspoCRM obsolete. To setup such an Event:
 
 1. Enable the use of Events via the Azure portal; <database resource> > settings > server parameters > Modified > event_scheduler (set value to ON). In the database client you can confirm the event scheduler is on by running `SHOW VARIABLES LIKE 'event_scheduler';`
-2. Make sure the database user has permission to create an Event; `SHOW GRANTS FOR '<database-user'@'<database-host>';`. To grant permission run `GRANT EVENT ON `<database-name>`.* TO '<database-user>'@'<database-host>';
+2. Make sure the database user has permission to create an Event; `SHOW GRANTS FOR '<database-user'@'<database-host>';`. To grant permission run `GRANT EVENT ON '<database-name>'.* TO '<database-user>'@'<database-host>';
 3. Create a table which will be used to capture run logs of the Event
 ```
 CREATE TABLE `event_debug_log` (
