@@ -484,7 +484,8 @@ Keeping your software up to date is important because software updates improve e
 
 ### Upgrade
 1. SSH into the VM
-2. Run `sudo /var/www/espocrm/command.sh upgrade`
+2. Run `sudo wget -N https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh && sudo bash install.sh --command`
+3. Run `sudo /var/www/espocrm/command.sh upgrade`
 
 ### After upgrading
 10. Disable maintenance mode in EspoCRM
