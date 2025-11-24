@@ -6,6 +6,8 @@ Here you can find different EspoCRM extensions, a.k.a. _templates_, developed fo
 * [Feedback Management](https://github.com/rodekruis/espocrm-template-feedback-management) for community feedback mechanisms
 * [Shelter Data Management](https://github.com/rodekruis/espocrm-template-shelter) for rental and hosting programs
 
+## Other Templates
+* [Digital Stock Management](https://github.com/rodekruis/template-digital-stock-management) for warehouse activities
 
 ## Terms of Use
 * These extensions are developed by [the Netherlands Red Cross' 510](https://www.510.global/) and are not officially supported by EspoCRM.
