@@ -737,14 +737,20 @@ docker cp /etc/letsencrypt/archive <container id>:/etc/nginx/ssl
 docker exec -it <nginx container> bash
 
 # Copy the certificates
-cp /etc/letsencrypt/archive/<new domain name>/chain2.pem /etc/letsencrypt/live/<new domain name>/chain.pem 
-cp /etc/letsencrypt/archive/<new domain name>/fullchain2.pem /etc/letsencrypt/live/<new domain name>/fullchain.pem
-cp /etc/letsencrypt/archive/<new domain name>/cert2.pem /etc/letsencrypt/live/<new domain name>/cert.pem
-cp /etc/letsencrypt/archive/<new domain name>/privkey2.pem /etc/letsencrypt/live/<new domain name>/privkey.pem
+cp /etc/letsencrypt/archive/<new domain name>/chain2.pem /etc/nginx/ssl/live/<new domain name>/chain.pem 
+cp /etc/letsencrypt/archive/<new domain name>/fullchain2.pem /etc/nginx/ssl/live/<new domain name>/fullchain.pem
+cp /etc/letsencrypt/archive/<new domain name>/cert2.pem /etc/nginx/ssl/live/<new domain name>/cert.pem
+cp /etc/letsencrypt/archive/<new domain name>/privkey2.pem /etc/nginx/ssl/live/<new domain name>/privkey.pem
+```
+Also update all references to the old domain name and pointers to old domain name sll certificates in the nginx configuration to use the new domain name;
+```
+# update config
+cd /etc/nginx/conf.d
+nano default.conf
 
 # Leave container
 exit
-
+```
 # Start nginx
 docker start espocrm-nginx
 ```
