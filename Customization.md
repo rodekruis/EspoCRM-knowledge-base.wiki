@@ -345,7 +345,7 @@ Bottom line: The user only sees relevant options and no long lists.
       * Second handler: between `Level2` and `Level3`
       * [OPTIONAL] Third handler: between `Level1` and `Level3`, but not necessary since users (usually) first select the second level before selecting the third level. If users select the first level first and third level after, this third handler could be useful.
 
-If the folders don't exist create the folders inside `.../custom/`
+If the folders don't exist, create the folders inside `.../custom/`
 
 First handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level2-by-level1>.js`
 ```
