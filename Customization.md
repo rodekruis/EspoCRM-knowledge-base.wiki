@@ -14,6 +14,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Translations](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#translations)
 * [Remove Custom Prefix](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#remove-custom-prefix)
 * [Cascading Select with Automatic Filters](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#cascading-select-with-automatic-filters)
+* [Setting the GET API limit](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#setting-the-get-api-limit)
 
 # Extensions
 ## Introduction
@@ -455,3 +456,16 @@ define(['handlers/select-related'], Dep => {
 ...
 ```
 6. Rebuild backend and clear cache (it's a button in the Admin menu).
+
+# Setting the GET api limit
+The default api limit is 200 records, and the api does not support pagination. This is changend in the config.php file.
+
+Go to your home espo folder (for dockerised installations its `/var/www/espocrm/data/espocrm`)
+
+Go to the `config` filder
+
+Then: `sudo nano config.php` (or any other type of editor)
+
+Find `recordListMaxSizeLimit` and change the number to the desired numer
+
+Close and save.
