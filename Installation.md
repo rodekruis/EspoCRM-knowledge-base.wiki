@@ -361,7 +361,9 @@ Add under `database` section:
 
 ## Reinstall
 If a VM already has EspoCRM installed, and you want to completely reinstall it, so completely wipe it clean, the following can be used.
+
 Please note that all customization will be lost! This is most likely only used in development phase.
+
 `sudo bash install.sh --clean`
 
 ## Security
