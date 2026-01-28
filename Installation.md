@@ -359,6 +359,11 @@ Add under `database` section:
 
 ---
 
+## Reinstall
+If a VM already has EspoCRM installed, and you want to completely reinstall it, so completely wipe it clean, the following can be used.
+Please note that all customization will be lost! This is most likely only used in development phase.
+`sudo bash install.sh --clean`
+
 ## Security
 
 The following recommendations follow two dedicated EspoCRM penetration tests (see [here](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=Eeg1Sf1COPREqHhyVOxMOtYBPVHY-WRSW60oUeMhRpXwZg&e=paiyBC) and [here](https://github.com/user-attachments/files/15511591/PRAUDIT_IFRC_Digital_Engagement_Hub_security_test_20240530.xlsx)) and a [server hardening assessment](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=EZ6wHkeflb9NhCDzQgRCCb8BfG6pOp5h2f2lIHxNP-ZMrw&e=NEUHrR), see those documents for the rationale and more details.
