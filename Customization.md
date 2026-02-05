@@ -329,14 +329,22 @@ Bottom line: The user only sees relevant options and no long lists.
 > [!NOTE]
 > In the following, we call `MainEntity` the entity which contains the cascading select fields; if there is more than one, repeat the following steps for each entity.
 
-1. Create three entities, for example `Level1`, `Level2`, and `Level3`.
+1. Create three entities, for example, `Level1`, `Level2`, and `Level3`.
 2. Set up relationships, for example:
       * Link `Level1` many-to-one with `Level2`
       * Link `Level2` many-to-one with `Level3`
-      * Link `MainEntity` many-to-one with `Level1`, check the 'Link Multiple Field' checkbox
-      * Link `MainEntity` many-to-one with `Level2`, check the 'Link Multiple Field' checkbox
-      * Link `MainEntity` many-to-one with `Level3`, check the 'Link Multiple Field' checkbox
 
+      * Link `MainEntity` with `Level1`, `Level2`, `Level3` (**choose one** of the two patterns below):
+        - **Single selection (many-to-one):**
+          * Link `MainEntity` many-to-one with `Level1`
+          * Link `MainEntity` many-to-one with `Level2`
+          * Link `MainEntity` many-to-one with `Level3`
+
+        - **Multiple selection (many-to-many):**
+          * Link `MainEntity` many-to-many with `Level1`, and tick **Link Multiple Field**
+          * Link `MainEntity` many-to-many with `Level2`, and tick **Link Multiple Field**
+          * Link `MainEntity` many-to-many with `Level3`, and tick **Link Multiple Field**
+   
 > [!WARNING]
 > In the following, we assume that the relationships use a consistent naming schema, i.e. that the names of the links are consistent. For example, if `MainEntity` relates to `Level1` through a link named `level1`, then the name of the link between `Level2` and `Level1` is also `level1`. Similarly, if `MainEntity` relates to `Level2` through a link named `level2`, then the name of the link between `Level2` and `Level1` is also `level1`, etc. If each relationship has a link with a different name, _repent and turn to God, so that your sins may be wiped out, that times of refreshing may come from the Lord._ [Acts 3:19].
 
@@ -346,9 +354,23 @@ Bottom line: The user only sees relevant options and no long lists.
       * Second handler: between `Level2` and `Level3`
       * [OPTIONAL] Third handler: between `Level1` and `Level3`, but not necessary since users (usually) first select the second level before selecting the third level. If users select the first level first and third level after, this third handler could be useful.
 
-If the folders don't exist, create the folders inside `.../custom/`
+So handlers go here:
+`/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<handler-name>.js`
+
+> If the folders don't exist, create the folders inside `client/custom/`
+
+> [!NOTE]
+> Placeholder meaning:
+> - `<link-to-levelX>` = Link name on `MainEntity` (e.g. `regions`, `cercleses`)
+> - `<levelY-link-to-levelX>` = Link name on the child entity (`LevelY`) pointing to its parent (`LevelX`) (e.g. `region` on `Level2`, `cercles` on `Level3`)
 
 First handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level2-by-level1>.js`
+
+> Two variants depending on `MainEntity` relationship type to `Level1`:
+>   * **Variant A** If `MainEntity.<link-to-level1>` is many-to-one → use `...Id` and filter `equals`
+>   * **Variant B** If `MainEntity.<link-to-level1>` is many-to-many → use `...Ids` and filter `in`
+
+**Variant A**
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
@@ -369,8 +391,8 @@ define(['handlers/select-related'], Dep => {
             }
 
             if (parentId) {
-                advanced.<link-to-level1>Id = {
-                    attribute: '<link-to-level1>Id',
+                advanced.<level2-link-to-level1>Id = {
+                    attribute: '<level2-link-to-level1>Id',
                     type: 'equals',
                     value: parentId,
                     data: {
@@ -389,8 +411,44 @@ define(['handlers/select-related'], Dep => {
     }
 });
 ```
+**Variant B**
+```
+define(['handlers/select-related'], Dep => {
+    return class extends Dep {
+
+        getFilters(model) {
+            const advanced = {};
+
+            console.log('getFilters called for <level2-by-level1>');
+
+            // MainEntity.<link-to-level1> is Link-Multiple => <link-to-level1>Ids (array)
+            const parentIds = model.get('<link-to-level1>Ids') || [];
+
+            if (parentIds.length) {
+                // Level2.<level2-link-to-level1> is Link (many-to-one) => <level2-link-to-level1>Id
+                advanced.<level2-link-to-level1>Id = {
+                    attribute: '<level2-link-to-level1>Id',
+                    type: 'in',
+                    value: parentIds
+                };
+            } else {
+                console.log('No <link-to-level1>Ids found on model');
+            }
+
+            return Promise.resolve({
+                advanced: advanced,
+            });
+        }
+    }
+});
+```
 
 Second handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level3-by-level2>.js`
+
+> Two variants depending on `MainEntity` relationship type to `Level2`:
+>   * **Variant A** If `MainEntity.<link-to-level2>` is many-to-one → use `...Id` and filter `equals`
+>   * **Variant B** If `MainEntity.<link-to-level2>` is many-to-many → use `...Ids` and filter `in`
+**Variant A**
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
@@ -411,8 +469,8 @@ define(['handlers/select-related'], Dep => {
             }
 
             if (parentId) {
-                advanced.<link-to-level2>Id = {
-                    attribute: '<link-to-level2>Id',
+                advanced.<level3-link-to-level2>Id = {
+                    attribute: '<level3-link-to-level2>Id',
                     type: 'equals',
                     value: parentId,
                     data: {
@@ -431,8 +489,41 @@ define(['handlers/select-related'], Dep => {
     }
 });
 ```
+**Variant B**
+```
+define(['handlers/select-related'], Dep => {
+    return class extends Dep {
+
+        getFilters(model) {
+            const advanced = {};
+
+            console.log('getFilters called for <level3-by-level2>');
+
+            // MainEntity.<link-to-level2> is Link-Multiple => <link-to-level2>Ids (array)
+            const parentIds = model.get('<link-to-level2>Ids') || [];
+
+            if (parentIds.length) {
+                // Level3.<level3-link-to-level2> is Link (many-to-one) => <level3-link-to-level2>Id
+                advanced.<level3-link-to-level2>Id = {
+                    attribute: '<level3-link-to-level2>Id',
+                    type: 'in',
+                    value: parentIds
+                };
+            } else {
+                console.log('No <link-to-level2>Ids found on model');
+            }
+
+            return Promise.resolve({
+                advanced: advanced,
+            });
+        }
+    }
+});
+
+```
 
 5. Adjust the client of the `MainEntity`: `/var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/<MainEntity>.json`
+> Replace <link-to-levelX> keys below with the actual relationshipPanels keys.
 ```
 ...
     "relationshipPanels": {
