@@ -37,6 +37,7 @@ For example get the date of visit for a patient record, where the Patient and Vi
 See: [record - EspoCRM Documentation](https://docs.espocrm.com/administration/formula/record/#recordattribute)
 
 ### Set a deadline, taking into account working days and holidays
+```
 // assign counters
 $i = 0;
 $date = datetime\format(createdAt, 'Europe/Amsterdam', 'YYYY-MM-DD');
@@ -72,3 +73,4 @@ while (datetime\dayOfWeek($date) == 0 || datetime\dayOfWeek($date) == 6 || $holi
 
 // set the final day as deadline day
 cDeadline = $date;
+```
