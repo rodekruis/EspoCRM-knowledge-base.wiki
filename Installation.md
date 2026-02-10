@@ -7,7 +7,7 @@ On this page you can find information on how to install EspoCRM.
 * [Installation from script](#installation-from-script)
 * [Installation with external MySQL database](#installation-with-external-mysql-database)
 * [Reinstall](#reinstall)
-* [Restoring installation to a new VM](#)
+* [Restoring installation to a new VM](#restore-backup-in-a-new-vm)
 * [Dump database from the MySQL container](#dump-database-from-the-mysql-container)
 
 ---
@@ -357,16 +357,15 @@ Add under `database` section:
    - Go back to Azure Portal > MySQL database resource > `Server parameters`
    - Set `require_secure_transport`: `ON`
 
----
 
-## Reinstall
+# Reinstall
 If a VM already has EspoCRM installed, and you want to completely reinstall it, so completely wipe it clean, the following can be used.
 
 Please note that all customization will be lost! This is most likely only used in development phase.
 
 `sudo bash install.sh --clean`
 
-## Restoring installation to a new VM
+# Restoring installation to a new VM
 
 ### Preparation
 
@@ -575,7 +574,7 @@ docker start espocrm-nginx
 
 ---
 
-## Support and Resources
+# Support and Resources
 
 For additional help and resources:
 - [EspoCRM Official Documentation](https://docs.espocrm.com/)
@@ -584,4 +583,4 @@ For additional help and resources:
 
 ---
 
-*This guide was created for the 510 Red Cross Red Crescent organization. For questions or updates, please contact the technical team.*
+*This guide was created for the Netherlands Red Cross' 510 team. For questions or updates, please reach out.*
