@@ -1,8 +1,5 @@
-# EspoCRM Installation
-
 On this page you can find information on how to install EspoCRM.
 
-## Table of Contents
 * [Create a Virtual Machine in Azure](#create-a-virtual-machine-in-azure)
 * [Installation from script](#installation-from-script)
 * [Installation with external MySQL database](#installation-with-external-mysql-database)
