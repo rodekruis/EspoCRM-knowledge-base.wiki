@@ -352,7 +352,7 @@ Bottom line: The user only sees relevant options and no long lists.
 4. Create [custom selectHandlers](https://docs.espocrm.com/development/metadata/client-defs/#selecthandler):
       * First handler: between `Level1` and `Level2`
       * Second handler: between `Level2` and `Level3`
-      * [OPTIONAL] Third handler: between `Level1` and `Level3`, but not necessary since users (usually) first select the second level before selecting the third level. If users select the first level first and third level after, this third handler could be useful.
+      * [OPTIONAL] Third handler: between `Level1` and `Level3`, but not necessary since users (usually) first select the second level before selecting the third level. If users select the first level first and the third level after, this third handler could be useful.
 
 So handlers go here:
 `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<handler-name>.js`
@@ -367,7 +367,7 @@ So handlers go here:
 First handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level2-by-level1>.js`
 
 > Two variants depending on `MainEntity` relationship type to `Level1`:
->   * **Variant A** If `MainEntity.<link-to-level1>` is many-to-one → use `...Id` and filter `equals`
+>   * **Variant A** If `MainEntity.<link-to-level1>` is many-to-one → use `...Id` and filter `is`
 >   * **Variant B** If `MainEntity.<link-to-level1>` is many-to-many → use `...Ids` and filter `in`
 
 **Variant A**
@@ -446,7 +446,7 @@ define(['handlers/select-related'], Dep => {
 Second handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level3-by-level2>.js`
 
 > Two variants depending on `MainEntity` relationship type to `Level2`:
->   * **Variant A** If `MainEntity.<link-to-level2>` is many-to-one → use `...Id` and filter `equals`
+>   * **Variant A** If `MainEntity.<link-to-level2>` is many-to-one → use `...Id` and filter `is`
 >   * **Variant B** If `MainEntity.<link-to-level2>` is many-to-many → use `...Ids` and filter `in`
 **Variant A**
 ```
