@@ -9,7 +9,7 @@ On this page you can find information on how to install EspoCRM.
 
 ---
 
-## Create a Virtual Machine in Azure
+# Create a Virtual Machine in Azure
 
 ### Introduction
 This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) in Azure. There are other ways to host EspoCRM as well but these are not supported in these docs. These docs are inspired by this [tutorial](https://rodekruis.sharepoint.com/sites/510-Team/Gedeelde%20%20documenten/Forms/AllItems.aspx?id=%2Fsites%2F510%2DTeam%2FGedeelde%20%20documenten%2F%5BPRJ%5D%20Cash%20Thematic%20Area%2FEspoCRM%20Standardized%20documents%2FCreate%20an%20ESPO%20instance%20in%20Microsoft%20Azure%2Epdf&parent=%2Fsites%2F510%2DTeam%2FGedeelde%20%20documenten%2F%5BPRJ%5D%20Cash%20Thematic%20Area%2FEspoCRM%20Standardized%20documents&p=true&ga=1) and this [training of Azure](https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/)
@@ -56,7 +56,7 @@ This guide assumes that you are going to host EspoCRM on a Virtual Machine (VM) 
 
 ---
 
-## Installation from script
+# Installation from script
 
 ### Prerequisites:
 * Running Ubuntu Server VM with:
@@ -142,7 +142,7 @@ If the public IP address/ URL of the Espo instance is not accessible, make sure 
 
 ---
 
-## Installation with external MySQL database
+# Installation with external MySQL database
 
 Installing EspoCRM with an external [MySQL](https://dev.mysql.com/doc/refman/8.0/en/what-is-mysql.html) database server - instead of hosting the database on the VM itself - makes the system more robust and scalable in case of high volume and/or flow of data, and it is therefore recommended in those scenarios.
 
