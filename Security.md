@@ -14,7 +14,7 @@ The following recommendations follow two dedicated EspoCRM penetration tests (se
 
 # EspoCRM security measures
 
-#### Enforce short session timeout, strong passwords and 2FA
+### Enforce short session timeout, strong passwords and 2FA
 
 In `Administration` > `Authentication` select:
 * Auth Token Max Idle Time (hours): 4
@@ -26,7 +26,7 @@ In `Administration` > `Authentication` select:
 * Password must contain letters of both upper and lower case: yes
 * Number of digits required in password: 1
 
-##### Set up user roles with no right to disable 2 factor authentication
+### Set up user roles with no right to disable 2 factor authentication
 
 When setting up roles, make sure that users are not able to disable mandatory 2 factor authentication:
 * Within the role
@@ -36,20 +36,20 @@ When setting up roles, make sure that users are not able to disable mandatory 2 
 
 Extra information: If this is not done, users can disable 2FA from their user page. If `Force regular users to set up 2FA` is set to `yes` (as above), when the user logs out and logs in again, (s)he is enforced to set up 2FA. Still, this means that in the meanwhile 2FA is disabled for that user.
 
-#### Disable iframe dashlet to prevent XSS attack
+### Disable iframe dashlet to prevent XSS attack
 
 ```bash
 sudo rm /var/www/espocrm/data/espocrm/application/Espo/Resources/metadata/dashlets/Iframe.json
 sudo /var/www/espocrm/command.sh rebuild
 ```
 
-#### Enable security headers
+### Enable security headers
 
+Open the `config-internal.php` file
 ```bash
 sudo nano /var/www/espocrm/data/espocrm/data/config-internal.php
 ```
-
-Check if the following is already in this file and if not, add the appropriate lines:
+and check if the following is already in this file and if not, add the appropriate lines:
 ```php
 'clientSecurityHeadersDisabled' => false,
 'clientCspDisabled' => false,
@@ -60,9 +60,13 @@ Check if the following is already in this file and if not, add the appropriate l
 'clientXFrameOptionsHeaderDisabled' => false,
 ```
 
-#### Disable SVG upload (stored cross-site scripting)
+### Disable SVG upload (stored cross-site scripting)
 
-Remove `image/svg+xml` from the list of `allowedFileTypeList` under `application/Espo/Resources/metadata/app/image.json`
+Open the `image.json` file
+```bash
+sudo nano /var/www/espocrm/data/espocrm/application/Espo/Resources/metadata/app/image.json
+```
+and remove `image/svg+xml` from the list of `allowedFileTypeList`
 ```
 {
     "allowedFileTypeList": [
