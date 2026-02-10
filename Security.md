@@ -1,4 +1,4 @@
-On this page you can find information on security measures for EspoCRM
+On this page you can find information on security measures for EspoCRM.
 
 * [Introduction](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#introduction)
 * [SSH best practices](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#ssh-best-practices)
