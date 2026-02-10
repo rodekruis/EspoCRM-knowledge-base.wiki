@@ -6,7 +6,7 @@ On this page you can find information on security measures for EspoCRM
 * [EspoCRM security measures](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#espocrm-security-measures)
 * [Server security measures](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#server-security-measures)
 * [Setup Access to VM with Jumpbox](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#setup-access-to-vm-with-jumpbox)
-* [Set up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#setting-up-backup-schedule-for-vm)
+* [Set up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#set-up-backup-schedule-for-vm)
 * [Automated security updates to VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates)
 
 # Introduction
@@ -82,7 +82,7 @@ and remove `image/svg+xml` from the list of `allowedFileTypeList`
     ...
 ```
 
-### Server security measures
+# Server security measures
 
 #### Restrict permissions on server files
 
