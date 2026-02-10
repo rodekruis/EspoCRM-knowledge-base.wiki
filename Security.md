@@ -2,6 +2,7 @@ On this page you can find information on security measures for EspoCRM
 
 ## Table of Contents
 * [Introduction](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#introduction)
+* [SSH best practices](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#ssh-best-practices)
 * [User management](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#user-management)
 * [EspoCRM security measures](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#espocrm-security-measures)
 * [Server security measures](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#server-security-measures)
@@ -11,9 +12,26 @@ On this page you can find information on security measures for EspoCRM
 
 # Introduction
 
-The following recommendations follow two dedicated EspoCRM penetration tests (see [here](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=Eeg1Sf1COPREqHhyVOxMOtYBPVHY-WRSW60oUeMhRpXwZg&e=paiyBC) and [here](https://github.com/user-attachments/files/15511591/PRAUDIT_IFRC_Digital_Engagement_Hub_security_test_20240530.xlsx)) and a [server hardening assessment](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=EZ6wHkeflb9NhCDzQgRCCb8BfG6pOp5h2f2lIHxNP-ZMrw&e=NEUHrR), see those documents for the rationale and more details.
+The recommendations on this page are a collection of our own learnings and several penetration tests conducted over the years. While it's always a good idea to implement these measures, <ins>**they are strictly mandatory for production instances**</ins>; please review <ins>**every section**</ins> of this page carefully when setting a production instance up.
+
+# SSH best practices
+
+Many configuration and security measures will require you to login into the VM hosting EspoCRM. This is usually done via SSH from terminal, VSC, or a dedicated client like PuTTY. SSH access constitutes a risk because it might be exploited by bad actors, therefore it must be mitigated. Under the `Network settings` of the VM:
+* Make sure that there's no `inbound port rule` allowing any IP to SSH into the VM (`Source`: `Any` and `Protocol`: `TPC`).
+* If you need to SSH and the instance is still being developed / not in production, allow-list your IP by adding a dedicated inbound port rule; this is still risky, as a bad actor can impersonate your IP, a.k.a. [IP spoofing](https://www.cloudflare.com/learning/ddos/glossary/ip-spoofing/). Once you're done, delete the port rule.
+* If you need to SSH and the instance is already in production,  use **Bastion** to login into the VM (`Connect` > `Bastion`); if it's not setup already, ask your Data Specialist to help you set it up.
 
 # User management
+
+Stolen, weak, or reused user credentials are the most simple and exploited security risk. Proper user management is key to mitigate this risk.
+* We always recommend **Single Sign-On (SSO)**, linked to Microsoft Entra ID (see [here how to set it up](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)). This ensures that all organizational security measures (2FA, password changes, etc.) are enforced, and that users who left the organization cannot login anymore.
+* If that is not possible, we recommend to set up user a user retention flowchart (work-in-progress, a link will be added).
+* We always recommend to enforce 2-Factor Authentication (2FA) on all users (see below how to).
+
+Often, we (510) have an admin account on EspoCRM instances owned by other NS's. This too constitutes a risk. Our way of working is:
+* We don't use generic, 510-wide admin accounts, only personal accounts protected by 2FA.
+* We inactivate our personal accounts after the instance is handed over and the project is closed; in practice, since having admin access might be needed to measure some impact indicators, we inactivate the accounts after the project impact evaluation is completed.
+* If a NS asks for level 3 support, we ask them to re-activate our personal accounts.
 
 # EspoCRM security measures
 
