@@ -5,7 +5,6 @@ On this page you can find information on security measures for EspoCRM.
 * [User management](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#user-management)
 * [EspoCRM security measures](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#espocrm-security-measures)
 * [Server security measures](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#server-security-measures)
-* [Setup Access to VM with Jumpbox](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#setup-access-to-vm-with-jumpbox)
 * [Set up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#set-up-backup-schedule-for-vm)
 * [Automated security updates to VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates)
 
@@ -198,48 +197,6 @@ Add:
 ```bash
 Storage=persistent
 ```
-
-# Setup Access to VM with Jumpbox
-
-A jumpbox for a Virtual Machine is a secure gateway server that provides controlled access to other VMs within a network, often used for administrative tasks and enhanced security.
-
-**Assumptions:** 
-* you are using a Virtual Machine in Azure and have the correct permissions to change settings.
-* you already have an existing jumpbox 
-
-**To setup the Jumpbox for the specific VM:**
-
-1. Go to the VM in Azure
-2. Go to the Networking tab
-3. Select the 'inbound port rule' with name 'SSH'
-4. Change the following settings: 
-   * Source: IP Addresses
-   * Source IP addresses/CIDR ranges: JUMP_IP_ADDRESS
-   * Source port ranges: *
-   * Destination: Any
-   * Service: SSH
-   * Action: Allow
-   * Priority: 300
-   * Description (optional): Jumpbox
-5. You can check if the connection is now blocked by trying to login the VM via SSH with the VMs IP address. This should not be possible. 
-
-**Access the VM via Jumpbox:**
-
-1. To access the VM with the jumpbox, go to your preferred SSH-client ([PuTTY](https://www.putty.org/) for example) and login with:
-```bash
-# Connect to jumpbox
-ssh <YOUR_USERNAME>@<JUMP_IP_ADDRESS>
-```
-
-2. Go to [https://microsoft.com/devicelogin](https://microsoft.com/devicelogin) and enter `<YOUR_ONE_TIME_CODE>` to authenticate. Follow the verification process and hit 'enter' in the SSH-client when ready.
-
-3. Now you can enter the VM of your choice:
-```bash
-ssh <USER>@<VM_IP_ADDRESS>
-```
-(user is usually `espoadmin`) and the relevant password.
-
----
 
 
 # Set up backup schedule for VM
