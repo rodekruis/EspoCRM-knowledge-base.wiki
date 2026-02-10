@@ -1,4 +1,4 @@
-On this page you can find here information on:
+On this page you can find information on:
 * [Advanced Pack](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#advanced-package)
 * [Setting binary logs expiry policy](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-binary-logs-expiry-policy)
 * [Disable binlogs through docker compose file](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#disable-binlogs-through-docker-compose-file)
