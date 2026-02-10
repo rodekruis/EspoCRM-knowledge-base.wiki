@@ -1,16 +1,83 @@
-work-in-progress
+On this page you can find information on security measures for EspoCRM
 
-# General recommendations
+## Table of Contents
+* [General security recommendations](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#general-security-recommendations)
+* [EspoCRM security measures](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#espocrm-security-measures)
+* [Server security measures](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#server-security-measures)
+* [Set up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#setting-up-backup-schedule-for-vm)
+* [Automated security updates to VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates)
 
-* [Setting up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-up-backup-schedule-for-vm)
-* [Automated security updates to the VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#automated-security-updates)
+# General security recommendations
 
-# Setting up backup schedule for VM
 
-## Preparation
-- Create a VM in Azure
+The following recommendations follow two dedicated EspoCRM penetration tests (see [here](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=Eeg1Sf1COPREqHhyVOxMOtYBPVHY-WRSW60oUeMhRpXwZg&e=paiyBC) and [here](https://github.com/user-attachments/files/15511591/PRAUDIT_IFRC_Digital_Engagement_Hub_security_test_20240530.xlsx)) and a [server hardening assessment](https://rodekruis.sharepoint.com/sites/510-Team/_layouts/15/guestaccess.aspx?share=EZ6wHkeflb9NhCDzQgRCCb8BfG6pOp5h2f2lIHxNP-ZMrw&e=NEUHrR), see those documents for the rationale and more details.
 
-## Setup back up configuration
+# EspoCRM security measures
+
+#### Enforce short session timeout, strong passwords and 2FA
+
+In `Administration` > `Authentication` select:
+* Auth Token Max Idle Time (hours): 4
+* Enable 2-Factor Authentication: yes
+* Force regular users to set up 2FA: yes
+* Length of generated passwords: 10
+* Minimum password length: 10
+* Number of letters required in password: 2
+* Password must contain letters of both upper and lower case: yes
+* Number of digits required in password: 1
+
+##### Set up user roles with no right to disable 2 factor authentication
+
+When setting up roles, make sure that users are not able to disable mandatory 2 factor authentication:
+* Within the role
+* Under `Field Level`
+* Go to entity `Users`
+* Set `Type` to Read -> no
+
+Extra information: If this is not done, users can disable 2FA from their user page. If `Force regular users to set up 2FA` is set to `yes` (as above), when the user logs out and logs in again, (s)he is enforced to set up 2FA. Still, this means that in the meanwhile 2FA is disabled for that user.
+
+#### Disable iframe dashlet to prevent XSS attack
+
+```bash
+sudo rm /var/www/espocrm/data/espocrm/application/Espo/Resources/metadata/dashlets/Iframe.json
+sudo /var/www/espocrm/command.sh rebuild
+```
+
+#### Enable security headers
+
+```bash
+sudo nano /var/www/espocrm/data/espocrm/data/config-internal.php
+```
+
+Check if the following is already in this file and if not, add the appropriate lines:
+```php
+'clientSecurityHeadersDisabled' => false,
+'clientCspDisabled' => false,
+'clientCspScriptSourceList' => [
+   0 => 'https://maps.googleapis.com'
+ ],
+'clientStrictTransportSecurityHeaderDisabled' => false,
+'clientXFrameOptionsHeaderDisabled' => false,
+```
+
+#### Disable SVG upload (stored cross-site scripting)
+
+Remove `image/svg+xml` from the list of `allowedFileTypeList` under `application/Espo/Resources/metadata/app/image.json`
+```
+{
+    "allowedFileTypeList": [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/avif"
+    ],
+    ...
+```
+
+
+# Set up backup schedule for VM
+
 - Navigate to the VM in Azure Portal
 - In the left menu navigate to "Backup"
 
