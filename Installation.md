@@ -8,7 +8,7 @@ On this page you can find information on how to install EspoCRM.
 * [Installation with external MySQL database](#installation-with-external-mysql-database)
 * [Reinstall](#reinstall)
 * [Restoring installation to a new VM](#restore-backup-in-a-new-vm)
-* [Dump database from the MySQL container](#dump-database-from-the-mysql-container)
+* [Support and Resources](#support-and-resources)
 
 ---
 
@@ -555,14 +555,14 @@ cp /etc/letsencrypt/archive/<new domain name>/cert2.pem /etc/nginx/ssl/live/<new
 cp /etc/letsencrypt/archive/<new domain name>/privkey2.pem /etc/nginx/ssl/live/<new domain name>/privkey.pem
 ```
 Also update all references to the old domain name and pointers to old domain name sll certificates in the nginx configuration to use the new domain name;
-```
+```bash
 # update config
 cd /etc/nginx/conf.d
 nano default.conf
 
 # Leave container
 exit
-```
+
 # Start nginx
 docker start espocrm-nginx
 ```
@@ -572,15 +572,9 @@ docker start espocrm-nginx
 - Be sure that none of the test projects is using textit.
 - Deactivate any active workflows that might still run on the copied production data (e.g. "Send messages" and "Get message status").
 
----
-
 # Support and Resources
 
 For additional help and resources:
 - [EspoCRM Official Documentation](https://docs.espocrm.com/)
 - [EspoCRM Community Forum](https://forum.espocrm.com/)
 - [Azure Documentation](https://docs.microsoft.com/en-us/azure/)
-
----
-
-*This guide was created for the Netherlands Red Cross' 510 team. For questions or updates, please reach out.*
