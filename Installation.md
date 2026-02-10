@@ -7,8 +7,6 @@ On this page you can find information on how to install EspoCRM.
 * [Restoring installation to a new VM](#restore-backup-in-a-new-vm)
 * [Support and Resources](#support-and-resources)
 
----
-
 # Create a Virtual Machine in Azure
 
 ### Introduction
