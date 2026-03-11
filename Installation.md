@@ -566,6 +566,7 @@ docker start espocrm-nginx
 
 - Be sure that none of the test projects is using textit.
 - Deactivate any active workflows that might still run on the copied production data (e.g. "Send messages" and "Get message status").
+- When restoring the back-up of a VM, it does not change the SSH password to reach the new VM. For security reasons, you might want to consider changing the password. You can easily do so by navigating to the VM resource in the Azure portal, and the going to Help -> Reset Password
 
 # Support and Resources
 
