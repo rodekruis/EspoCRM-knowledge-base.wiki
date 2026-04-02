@@ -427,18 +427,18 @@ Keeping your software up to date is important because software updates improve e
 	  - Go to settings->size + performance
 	  - Select a bigger size disk. Click safe
 	  - Start VM again
-5. Make a backup of the VM 
+5. Enable maintenance mode in EspoCRM: Administration > Settings > Maintenance Mode
+6. Make a backup of the VM 
     - Go to the VM in Azure > Backup + disaster recovery > Backup > Backup now
-6. If an external database is used: make a backup of the database
+7. If an external database is used: make a backup of the database
     - Go to the database in Azure > Settings > Backup and restore > Backup now
-3. Review if the current PHP version of the system is compatible with the EspoCRM version you're going to upgrade to
+8. Review if the current PHP version of the system is compatible with the EspoCRM version you're going to upgrade to
     - In your EspoCRM instance, go to Administration > System requirements > Check your PHP version
     - Compare to PHP version supported by version you want to upgrade to; the PHP version required by the latest EspoCRM release can be found [here](https://docs.espocrm.com/administration/server-configuration/)
     - If necessary, upgrade PHP:
         - SSH into the VM
         - Run `sudo apt-get update && sudo apt-get upgrade`
-7. Enable maintenance mode in EspoCRM: Administration > Settings > Maintenance Mode
-8. Disable cron in EspoCRM: Administration > Settings > Disable Cron
+9. Disable cron in EspoCRM: Administration > Settings > Disable Cron
 
 ### Upgrade
 1. SSH into the VM
