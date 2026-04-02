@@ -422,11 +422,11 @@ Keeping your software up to date is important because software updates improve e
     - Review system information that is shown, or run `df -h`
     - In case of insufficient disk space, increase the memory of the VM used;
         - Stop the VM in Azure
-	- Go to settings -> disk
-	- Click on the disk
-	- Go to settings->size + performance
-	- Select a bigger size disk. Click safe
-	- Start VM again
+	  - Go to settings -> disk
+	  - Click on the disk
+	  - Go to settings->size + performance
+	  - Select a bigger size disk. Click safe
+	  - Start VM again
 5. Make a backup of the VM 
     - Go to the VM in Azure > Backup + disaster recovery > Backup > Backup now
 6. If an external database is used: make a backup of the database
