@@ -414,6 +414,7 @@ Adding indexes can significantly improve performance of list view loading, repor
 
 # Upgrade EspoCRM version
 Keeping your software up to date is important because software updates improve existing features, patch security flaws, add new security features and fix bugs. Using outdated software can lead to security vulnerabilities, which cybercriminals and hackers can exploit to gain unauthorized access to your accounts, data and device.
+
 We would recommend upgrading your EspoCRM instance at least once a year. It would be advised to keep an eye on the releases, and if there's any highly important upgrade, do it as soon as possible.
 
 ### Before upgrading
