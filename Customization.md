@@ -15,7 +15,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Remove Custom Prefix](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#remove-custom-prefix)
 * [Cascading Select with Automatic Filters](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#cascading-select-with-automatic-filters)
 * [Setting the GET API limit](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#setting-the-get-api-limit)
-* [User inactivity handling in EspoCRM (Last Login via Scheduled Job)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization/_edit#user-inactivity-handling-in-espocrm-last-login-via-scheduled-job)
+* [User inactivity handling in EspoCRM (Last Login via Scheduled Job)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#user-inactivity-handling-in-espocrm-last-login-via-scheduled-job)
 
 
 # Extensions
