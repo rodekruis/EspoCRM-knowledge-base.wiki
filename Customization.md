@@ -15,6 +15,8 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Remove Custom Prefix](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#remove-custom-prefix)
 * [Cascading Select with Automatic Filters](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#cascading-select-with-automatic-filters)
 * [Setting the GET API limit](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#setting-the-get-api-limit)
+* [User inactivity handling in EspoCRM (Last Login via Scheduled Job)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization/_edit#user-inactivity-handling-in-espocrm-last-login-via-scheduled-job)
+
 
 # Extensions
 ## Introduction
@@ -560,3 +562,222 @@ Then: `sudo nano config.php` (or any other type of editor)
 Find `recordListMaxSizeLimit` and change the number to the desired numer
 
 Close and save.
+
+
+# User inactivity handling in EspoCRM (Last Login via Scheduled Job)
+
+## TL;DR
+
+**Goal:** automatically set Users who have not logged in for _x_ days to `isActive = false`.
+
+EspoCRM’s built‑in **“Last Access”** value is UI‑only and cannot be used for automation.  
+To safely deactivate inactive users, we implemented a **custom Scheduled Job** that:
+
+- derives **last successful login** timestamps from the **Auth Log**
+- stores them in a **custom User field** (recommended: `cLastLoginAt`)
+- enables **reports, workflows, and policy enforcement**
+- avoids hooks, core changes, and UI‑based heuristics
+
+This approach is **secure, deterministic, upgrade‑safe, and lightweight**.
+
+---
+
+## Background / Problem
+
+EspoCRM displays a *Last Access* timestamp on the User profile, but:
+
+- it is **not stored as a normal database field**
+- it reflects **activity**, not authentication
+- it is **not accessible** to:
+  - reports
+  - formulas
+  - workflows
+  - scheduled automations
+  - jobs
+
+For **security‑relevant decisions** (e.g. disabling unused accounts), using UI activity is unreliable and unsafe.
+
+---
+
+## Solution overview
+
+We implemented **last login tracking** using three layers:
+
+1. **Scheduled Job (technical layer)**
+   - Collects authentication facts from the Auth Log
+   - Writes them to a real, storable field
+2. **List Reports (selection layer)**
+   - Identify users who have not logged in for _x_ period of time
+3. **Scheduled Workflows (policy layer)**
+   - Enforce deactivation and/or notifications
+
+---
+
+## Implementation details
+
+### 1. Create the custom User field
+In EspoCRM UI:
+
+1. Go to Administration → Entity Manager → User
+2. Add a new field:
+   * Name: cLastLoginAt
+   * Type: DateTime
+   * Label: Last login at
+3. Save
+4. Add to layout (optional)
+
+Purpose:
+This field stores the last successful authentication timestamp per user.
+Users who never logged in will remain NULL.
+
+### 2. Create job registration
+
+Make sure you are at the root path: /var/www/espocrm/data/espocrm
+
+Create metadata directory structure if it does not exist
+```
+sudo mkdir -p custom/Espo/Custom/Resources/metadata/app
+```
+
+Create scheduledJobs.json with the job registration
+```
+sudo tee custom/Espo/Custom/Resources/metadata/app/scheduledJobs.json > /dev/null <<'EOF'
+{
+  "SyncUserLastLoginAt": {
+    "jobClassName": "Espo\\Custom\\Jobs\\SyncUserLastLoginAt"
+  }
+}
+EOF
+```
+
+Fix ownership and permissions
+```
+sudo chown -R www-data:www-data custom/Espo/Custom/Resources
+sudo chmod 0755 custom/Espo/Custom/Resources
+sudo chmod 0644 custom/Espo/Custom/Resources/metadata/app/scheduledJobs.json
+```
+
+
+### 3. Create the Scheduled Job PHP file
+
+Create the Jobs directory if it does not exist
+```
+sudo mkdir -p custom/Espo/Custom/Jobs
+```
+
+Create the job PHP file with the full implementation
+```
+sudo tee custom/Espo/Custom/Jobs/SyncUserLastLoginAt.php > /dev/null <<'EOF'
+<?php
+
+namespace Espo\Custom\Jobs;
+
+use Espo\Core\Job\JobDataLess;
+
+class SyncUserLastLoginAt implements JobDataLess
+{
+    public function run(): void
+    {
+        // Load internal configuration (contains DB credentials)
+        $config = include 'data/config-internal.php';
+        $db = $config['database'];
+
+        $dsn = sprintf(
+            'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+            $db['host'],
+            $db['port'] ?? 3306,
+            $db['dbname'],
+            $db['charset'] ?? 'utf8mb4'
+        );
+
+        $options = [
+            \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
+            \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+        ];
+
+        // Enforce TLS when database requires secure transport
+        if (!empty($db['sslCA'])) {
+            $options[\PDO::MYSQL_ATTR_SSL_CA] = $db['sslCA'];
+            $options[\PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
+
+        $pdo = new \PDO($dsn, $db['user'], $db['password'], $options);
+
+        // Determine last successful login per user from auth logs
+        $rows = $pdo->query("
+            SELECT username, MAX(created_at) AS last_login
+            FROM auth_log_record
+            WHERE username IS NOT NULL AND username <> ''
+            GROUP BY username
+        ")->fetchAll();
+
+        if (!$rows) {
+            return;
+        }
+
+        // Update stored last login field on User entity
+        $update = $pdo->prepare("
+            UPDATE user
+            SET c_last_login_at = :lastLogin
+            WHERE user_name = :username
+        ");
+
+        foreach ($rows as $row) {
+            $update->execute([
+                ':lastLogin' => $row['last_login'],
+                ':username'  => $row['username'],
+            ]);
+        }
+    }
+}
+EOF
+```
+
+The job must:
+* load DB config from data/config-internal.php
+* connect via TLS (required when require_secure_transport=ON)
+* discover the Auth Log table dynamically
+* compute MAX(login_timestamp) per username
+* update user.c_last_login_at
+
+
+### 4. Apply Changes
+
+After adding or modifying job files:
+```
+php clear_cache.php
+php rebuild.php
+```
+
+Optional manual test: 
+```
+sudo docker exec -it espocrm bash -c "cd /var/www/html && php clear_cache.php && php rebuild.php && php bin/command run-job SyncUserLastLoginAt"
+```
+Note that the above can be different if the database is not containerized.
+
+Create a Scheduled Job via the EspoCRM Admin UI:
+Administration -> Scheduled Jobs -> + Create Scheduled Job -> Select SyncUserLastLoginAt and schedule it accordingly (e.g. weekly at a certain time at night).
+
+### 5. Create List Report of Users not having logged in for x period of time
+
+Create a List Report on the User entity with filters:
+* isActive = true
+* cLastLoginAt < now − X days
+* (optional) exclude system, admin, or API users
+
+This report defines who should be affected, but does not take action yet.
+
+
+### 6. Create Flowchart on User entity using the List Report to automatically deactivate and/or notify them
+
+Create a Workflow or BPM Flowchart:
+* Entity: User
+* Source: the List Report created above
+* Actions:
+    * set isActive = false
+    * optionally send notification(s)
+
+Important:
+The Scheduled Job only prepares data.
+All policy decisions belong in workflows/flowcharts.
+
