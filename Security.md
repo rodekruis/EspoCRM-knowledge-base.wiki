@@ -23,7 +23,7 @@ Many configuration and security measures will require you to login into the VM h
 
 Stolen, weak, or reused user credentials are the most simple and exploited security risk. Proper user management is key to mitigate this risk.
 * We always recommend **Single Sign-On (SSO)**, linked to Microsoft Entra ID (see [here how to set it up](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#single-sign-on-active-directory)). This ensures that all organizational security measures (2FA, password changes, etc.) are enforced, and that users who leave the organization cannot login anymore.
-* If that is not possible, we recommend to [automatically deactivate users who haven't logged in in a while](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization/_edit#deactivate-users-who-havent-logged-in).
+* If that is not possible, we recommend to [automatically deactivate users who haven't logged in in a while](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#deactivate-users-who-havent-logged-in).
 * We always recommend to use personal accounts, and not generic ones, both for normal users and admins.
 * We always recommend to enforce 2-Factor Authentication (2FA) on all users (see below how to).
 
