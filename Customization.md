@@ -15,7 +15,7 @@ You can find documentation and step-by-step guide on how to customize EspoCRM.
 * [Remove Custom Prefix](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#remove-custom-prefix)
 * [Cascading Select with Automatic Filters](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#cascading-select-with-automatic-filters)
 * [Setting the GET API limit](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#setting-the-get-api-limit)
-* [User inactivity handling in EspoCRM (Last Login via Scheduled Job)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#user-inactivity-handling-in-espocrm-last-login-via-scheduled-job)
+* [Deactivate users who haven't logged in](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#deactivate-users-who-havent-logged-in)
 
 
 # Extensions
@@ -101,13 +101,13 @@ If a field can be calculated with [EspoCRM-compatible SQL expressions](https://d
 ```
 
 # Duplicate checking for custom fields
-Click [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/duplication/dupecheck.md)
+See [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/duplication/dupecheck.md)
 
 # Create global filters for all users
-Click [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/globalFilters/globalFilter.md)
+See [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/globalFilters/globalFilter.md)
 
 # Field validation with regex
-Click [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/fieldValidation/fieldValidation.md)
+See [here](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/customization/fieldValidation/fieldValidation.md)
 
 # Export and import flowcharts, workflows and reports
 
@@ -267,7 +267,6 @@ Another way of communicating with users directly through the interface is by add
 
 <img width="200" height="100" alt="image" src="https://github.com/user-attachments/assets/c0f6a989-be82-4d41-a0d0-83f9dc1ac358" />
 
-
 # Translations
 
 Translations in EspoCRM can be done by changing the labels in the [Label Manager](https://www.espocrm.com/tips/label-manager/). Since this can be a lot of work to translate manually, there is a [special script](https://github.com/rodekruis/espo-translate) to translate everything automatically. One can choose whether to translate only custom entities or the whole application. After automatic translation, one should still check the quality of the translations in the Label Manager and potentially add or edit translations. The preferred language can be selected by users by clicking on the three dots in the top-right of the screen and then selecting Language.
@@ -307,7 +306,7 @@ To remove the custom prefix, the following steps are needed:
 
 # Cascading Select with Automatic Filters
 
-#### Problem and Context
+### Problem and Context
 
 In humanitarian projects, we often need users to select information from long lists in a specific hierarchical order, for example:
 1. First, select **Region** (admin level 1)
@@ -326,7 +325,7 @@ In EspoCRM terms, this translates into the following user flow:
 
 Bottom line: The user only sees relevant options and no long lists.
 
-#### How to implement this
+### How to implement this
 
 > [!NOTE]
 > In the following, we call `MainEntity` the entity which contains the cascading select fields; if there is more than one, repeat the following steps for each entity.
@@ -563,10 +562,7 @@ Find `recordListMaxSizeLimit` and change the number to the desired numer
 
 Close and save.
 
-
-# User inactivity handling in EspoCRM (Last Login via Scheduled Job)
-
-## TL;DR
+# Deactivate users who haven't logged in
 
 **Goal:** automatically set Users who have not logged in for _x_ days to `isActive = false`.
 
@@ -579,8 +575,6 @@ To safely deactivate inactive users, we implemented a **custom Scheduled Job** t
 - avoids hooks, core changes, and UI‑based heuristics
 
 This approach is **secure, deterministic, upgrade‑safe, and lightweight**.
-
----
 
 ## Background / Problem
 
@@ -597,8 +591,6 @@ EspoCRM displays a *Last Access* timestamp on the User profile, but:
 
 For **security‑relevant decisions** (e.g. disabling unused accounts), using UI activity is unreliable and unsafe.
 
----
-
 ## Solution overview
 
 We implemented **last login tracking** using three layers:
@@ -610,8 +602,6 @@ We implemented **last login tracking** using three layers:
    - Identify users who have not logged in for _x_ period of time
 3. **Scheduled Workflows (policy layer)**
    - Enforce deactivation and/or notifications
-
----
 
 ## Implementation details
 
@@ -656,7 +646,6 @@ sudo chown -R www-data:www-data custom/Espo/Custom/Resources
 sudo chmod 0755 custom/Espo/Custom/Resources
 sudo chmod 0644 custom/Espo/Custom/Resources/metadata/app/scheduledJobs.json
 ```
-
 
 ### 3. Create the Scheduled Job PHP file
 
@@ -740,7 +729,6 @@ The job must:
 * compute MAX(login_timestamp) per username
 * update user.c_last_login_at
 
-
 ### 4. Apply Changes
 
 After adding or modifying job files:
@@ -766,7 +754,6 @@ Create a List Report on the User entity with filters:
 * (optional) exclude system, admin, or API users
 
 This report defines who should be affected, but does not take action yet.
-
 
 ### 6. Create Flowchart on User entity using the List Report to automatically deactivate and/or notify them
 
