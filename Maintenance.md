@@ -35,14 +35,14 @@ EspoCRM releases updates regularly, covering both new features and patch version
 
 Avoid skipping minor or major upgrades. This can cause incompatibilities between components in the EspoCRM system, which can lead to moderate to severe failures such as workflows, etc.
 
-Follow instruction here to upgrade EspoCRM: https://docs.espocrm.com/administration/upgrading/.
+Follow instruction : https://docs.espocrm.com/administration/upgrading/.
 
 # Upgrading EspoCRM advanced pack
 The Advanced Pack is a separately licensed extension that adds reporting, workflows, and other capabilities. It must be upgraded independently of the core application.
 
-Follow instruction in this wiki [Advance pack](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#advanced-pack)
+Follow instruction : [Advance pack](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#advanced-pack) in this wiki.
 
 # Security fixes in VM
 An VM running EspoCRM includes an operating system (typically Ubuntu or Debian Linux) that must be patched independently of the EspoCRM application itself. If using Azure VM, security patches can be configured once to automatically install.
 
-Follow instruction in this wiki [Automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates)
+Follow instruction : [Automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates) in this wiki
