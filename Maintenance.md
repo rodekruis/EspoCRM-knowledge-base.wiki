@@ -1,5 +1,5 @@
 # EspoCRM maintenance
-Maintaining an EspoCRM instance means performing regular, planned activities that keep the application secure, stable, and performing well over time. This includes keeping the software up to date, applying security fixes to the underlying hosting machine (Azure VM), and verifying that critical functions continue to work as expected.
+Maintaining an EspoCRM instance means performing regular, planned activities that keep the application secure, stable, and performing well over time. This includes keeping the software up to date, applying security fixes to the underlying hosting machine (e.g. Azure VM), and verifying that critical functions continue to work as expected.
 
 Maintenance is part of an ongoing ownership of the system — not a one-time setup task.
 
@@ -28,7 +28,7 @@ Schedule:
 # Prerequisite
 - Access to ssh of VM that host EspoCRM instance (for EspoCRM core upgrade)
 - Access to EspoCRM as `admin` (for Advance pack upgrade)
-- Access to Azure resources that host EspoCRM instance (for security patch and backup)
+- Access to resources that host EspoCRM instance (e.g. access to Azure for security patch and backup)
 
 # Upgrading EspoCRM instance
 EspoCRM releases updates regularly, covering both new features and patch versions. Ideally an EspoCRM instance should be upgraded as soon as a new release is published even if it is a patch. At least, an instance can be upgraded when new minor version is release. 
