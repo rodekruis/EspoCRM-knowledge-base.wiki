@@ -376,13 +376,14 @@ This article explains how to integrate espoCRM with 121. In this example we are 
 
 [SendGrid](https://sendgrid.com/en-us) is a cloud-based mass email service owned by Twilio. It offers a free plan with 100 emails/day; 510 has a paid account, contact Maarten to get access.
 
-### via SMTP
-Set up:
+Set up on SendGrid:
 1. Sign up and check the [Setup Guide](https://app.sendgrid.com/guide?integrate=true)
 2. Create a [**sender identity**](https://app.sendgrid.com/settings/sender_auth), i.e. the “from” email address your recipients see in their inbox
 3. Select [**SMTP relay**](https://app.sendgrid.com/guide/integrate/langs/smtp) and create an API key
-4. in EspoCRM, go to Administration -> Outbound Emails, and configure as shown on [SendGrid -> SMTP Relay](https://app.sendgrid.com/guide/integrate/langs/smtp)
-5. select `Send Test Email` and verify that it works
+
+### via SMTP
+2. in EspoCRM, go to Administration -> Outbound Emails, and configure as shown on [SendGrid -> SMTP Relay](https://app.sendgrid.com/guide/integrate/langs/smtp)
+3. select `Send Test Email` and verify that it works
 
 ### via API
 If SMTP is disabled on the server that hosts EspoCRM, e.g., [A2 Hosting](https://kb.hosting.com/docs/using-external-smtp-servers-to-send-e-mail), you can still send emails via the SendGrid API, called via flowchart, using a task with action `Send HTTP Request`.
