@@ -376,6 +376,7 @@ This article explains how to integrate espoCRM with 121. In this example we are 
 
 [SendGrid](https://sendgrid.com/en-us) is a cloud-based mass email service owned by Twilio. It offers a free plan with 100 emails/day; 510 has a paid account, contact Maarten to get access.
 
+### via SMTP
 Set up:
 1. Sign up and check the [Setup Guide](https://app.sendgrid.com/guide?integrate=true)
 2. Create a [**sender identity**](https://app.sendgrid.com/settings/sender_auth), i.e. the “from” email address your recipients see in their inbox
@@ -383,7 +384,41 @@ Set up:
 4. in EspoCRM, go to Administration -> Outbound Emails, and configure as shown on [SendGrid -> SMTP Relay](https://app.sendgrid.com/guide/integrate/langs/smtp)
 5. select `Send Test Email` and verify that it works
 
-### Instructions to unblock the automatic email notifications send by DEH (using Twilio SendGrid). 
+### via API
+If SMTP is disabled on the server that hosts EspoCRM, e.g., [A2 Hosting](https://kb.hosting.com/docs/using-external-smtp-servers-to-send-e-mail), you can still send emails via the SendGrid API, called via flowchart, using a task with action `Send HTTP Request`.
+
+```
+Request Type
+POST
+URL
+https://api.sendgrid.com/v3/mail/send
+Headers
+Authorization: Bearer <my-API-key>
+Content Type
+application/json
+Payload
+{
+  "personalizations": [
+    {
+      "to": [
+        {
+          "email": "{$to}"
+        }
+      ]
+    }
+  ],
+  "from": {
+    "email": "<system-email>",
+    "name": "<system-name>"
+  },
+  "subject": "{$subject}",
+  "content": [
+    { "type": "text/html", "value": "{$body}" }
+  ]
+}
+```
+
+#### Instructions to unblock the automatic email notifications send by DEH (using Twilio SendGrid). 
 These instructions apply to each Admin Center individually. If configured for the NS, it will enable email reception for NS email addresses.
 
 1. Go to: Admin Center Microsoft
