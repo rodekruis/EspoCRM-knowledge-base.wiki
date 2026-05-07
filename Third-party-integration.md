@@ -419,7 +419,7 @@ Payload
 }
 ```
 
-#### Instructions to unblock the automatic email notifications send by DEH (using Twilio SendGrid). 
+### what if SendGrid is filtered as spam?
 These instructions apply to each Admin Center individually. If configured for the NS, it will enable email reception for NS email addresses.
 
 1. Go to: Admin Center Microsoft
