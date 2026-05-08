@@ -38,6 +38,7 @@ EspoCRM publishes regular releases, including both feature releases and patch ve
 - At a minimum, the instance **must** be upgraded when a new major version is released.
 
 Avoid skipping minor or major versions. Skipping upgrades can introduce incompatibilities between EspoCRM components and extensions, potentially causing partial or severe failures (e.g. broken workflows, reporting issues, or data inconsistencies).
+
 Always follow [the official EspoCRM upgrade instructions](https://docs.espocrm.com/administration/upgrading/).
 
 # Upgrade EspoCRM Advanced Pack
