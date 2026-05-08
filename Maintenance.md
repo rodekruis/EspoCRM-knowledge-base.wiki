@@ -1,48 +1,54 @@
 # EspoCRM maintenance
-Maintaining an EspoCRM instance means performing regular, planned activities that keep the application secure, stable, and performing well over time. This includes keeping the software up to date, applying security fixes to the underlying hosting machine (e.g. Azure VM), and verifying that critical functions continue to work as expected.
+Maintaining an EspoCRM instance involves regular, planned activities to keep the system **secure, stable, and performant** over time. This includes keeping EspoCRM itself up to date, applying security updates to the underlying hosting environment (e.g. an Azure VM), and periodically verifying that critical functionality continues to work as expected.
 
-Maintenance is part of an ongoing ownership of the system — not a one-time setup task.
+Maintenance is part of ongoing system ownership. It is not a one‑time setup task.
 
 # Why maintenance?
-- Security: Unpatched software is the most common entry point for attackers. Regular updates close known vulnerabilities.
+Regular maintenance is essential for several reasons:
+- Security: Unpatched software is one of the most common entry points for attackers. Regular updates close known vulnerabilities.
 - Stability: New releases fix bugs and improve reliability, reducing the risk of unexpected errors or data loss.
 - Compliance: Keeping systems current supports data governance obligations and reduces audit risk.
 - Performance: Updates often include optimisations that improve response times and reduce resource usage on the VM.
 - Supportability: Running outdated versions makes it harder to get help from the EspoCRM community or vendor.
 
-# Maintenance frequency
-Not all tasks require the same cadence:
-- Weekly tasks look into security – OS security patches
-- (if applicable) Monthly tasks focus on monitoring – Backup checks.
-- Quarterly tasks address application upgrades – EspoCRM core and the Advanced Pack.
-- Annual tasks provide a broader/major upgrades – EspoCRM core and the Advanced Pack.
+# Recommended maintenance frequency
 
-Schedule:
-| Task | Frequency | Method |
+The table below outlines recommended maintenance activities and their ideal minimum frequencies.
+
+| Task | Frequency (ideal to minimum) | Method |
 | ---- | --------- | ------ |
-| EspoCRM core version upgrade | Appx. bi-weekly (patch) <br> Appx. quarterly (minor version) <br> Appx. yearly (major version)| Manual |
-| Advanced Pack upgrade  | [] | Manual |
-| VM OS security patches | Weekly | Automated/Manual |
-| Backup verification (if applicable) | Monthly | Manual |
+| Backup | Daily* to weekly | Automated if possible, manual otherwise |
+| Server OS security updates | Weekly* to monthly | Automated if possible, manual otherwise |
+| Backup verification (if applicable) | Monthly* to quarterly | Manual |
+| EspoCRM core upgrades | Quarterly* to yearly | Manual |
+| EspoCRM Advanced Pack upgrades | Quarterly* to yearly | Manual |
 
-# Prerequisite
-- Access to ssh of VM that host EspoCRM instance (for EspoCRM core upgrade)
-- Access to EspoCRM as `admin` (for Advance pack upgrade)
-- Access to resources that host EspoCRM instance (e.g. access to Azure for security patch and backup)
+\* **510-hosted EspoCRM instances** follow these frequencies by default.
 
-# Upgrading EspoCRM instance
-EspoCRM releases updates regularly, covering both new features and patch versions. Ideally an EspoCRM instance should be upgraded as soon as a new release is published even if it is a patch. At least, an instance can be upgraded when new minor version is release. 
+# Prerequisites
+Depending on the maintenance task, the following access may be required:
+- **SSH access** to the VM hosting the EspoCRM instance (for EspoCRM core upgrades and server maintenance)
+- **EspoCRM administrator access** (for Advanced Pack upgrades and post‑upgrade checks)
+- **Administrator access to the hosting provider** (e.g. Azure) for backups and server‑level security updates
 
-Avoid skipping minor or major upgrades. This can cause incompatibilities between components in the EspoCRM system, which can lead to moderate to severe failures such as workflows, etc.
+# Upgrade EspoCRM core
+EspoCRM publishes regular releases, including both feature releases and patch versions.
 
-Follow instruction : https://docs.espocrm.com/administration/upgrading/.
+- Ideally, an EspoCRM instance should be upgraded **as soon as a new release is published**, including patch releases.
+- At a minimum, the instance **must** be upgraded when a new major version is released.
 
-# Upgrading EspoCRM advanced pack
-The Advanced Pack is a separately licensed extension that adds reporting, workflows, and other capabilities. It must be upgraded independently of the core application.
+Avoid skipping minor or major versions. Skipping upgrades can introduce incompatibilities between EspoCRM components and extensions, potentially causing partial or severe failures (e.g. broken workflows, reporting issues, or data inconsistencies).
+Always follow [the official EspoCRM upgrade instructions](https://docs.espocrm.com/administration/upgrading/).
 
-Follow instruction : [Advance pack](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#advanced-pack) in this wiki.
+# Upgrade EspoCRM Advanced Pack
+The EspoCRM Advanced Pack is a separately licensed extension that adds functionality such as advanced reporting, workflows, and business logic. It must be upgraded independently of the EspoCRM core application.
 
-# Security fixes in VM
-An VM running EspoCRM includes an operating system (typically Ubuntu or Debian Linux) that must be patched independently of the EspoCRM application itself. If using Azure VM, security patches can be configured once to automatically install.
+Advanced Pack upgrades require EspoCRM administrator access.
 
-Follow instruction : [Automated security updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates) in this wiki
+Follow the instructions documented [here](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#advanced-pack).
+
+# Server security updates
+An EspoCRM instance runs on a virtual machine with its own operating system (typically Ubuntu or Debian). This operating system must be patched independently of the EspoCRM application.
+
+* **Azure‑hosted instances** can enable automated OS security updates, see [here](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates).
+* **Other hosting providers** may offer similar functionality. Consult the provider’s documentation to understand whether automated security updates are available and how to enable them.
