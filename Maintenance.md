@@ -60,4 +60,4 @@ Regular backups are critical to ensure data can be restored in case of failure, 
 - Azure-hosted instances can use Azure’s built‑in backup functionality (e.g. Azure VM backups), which can be configured to run automatically, see [here](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#set-up-backup-schedule-for-vm).
 - Instances hosted with other providers should rely on the backup mechanisms offered by that provider. Consult the provider’s documentation to understand what backup options are available, how frequently backups run, and how restores are performed.
 
-Regardless of the provider, **backup verification**, i.e. to ensure that backups exist and can be restored, is the responsibility of the system owner.
+Regardless of the provider, **backup verification**, i.e. ensuring that backups exist and can be restored, is the responsibility of the system owner.
