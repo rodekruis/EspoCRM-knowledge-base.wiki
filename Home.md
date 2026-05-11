@@ -75,7 +75,7 @@ Comparison with other products
 * Salesforce: 287 - 3,793 CHF _per user per year_
 * MS Dynamics: 575 - 17,243 CHF _per user per year_
 
-### Azure Non-profit subsciption
+### Azure Non-profit subscription
 - What is the Azure non-profit subscription?​
   - Microsoft provides grants and discounts for eligible nonprofit organizations, including cloud services like Microsoft 365, Azure and Power Platform, Surface hardware, on-premises software, and digital skilling.
   - The non-profit subscription offers $2,000 (USD) free credits per year. These credits can be used for the Azure IT infrastructure, which will normally mean that the VM does not cost any actual money, as it is not more than $2000.
