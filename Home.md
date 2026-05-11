@@ -75,6 +75,25 @@ Comparison with other products
 * Salesforce: 287 - 3,793 CHF _per user per year_
 * MS Dynamics: 575 - 17,243 CHF _per user per year_
 
+### Azure Non-profit subsciption
+- What is the Azure non-profit subscription?​
+  - Microsoft provides grants and discounts for eligible nonprofit organizations, including cloud services like Microsoft 365, Azure and Power Platform, Surface hardware, on-premises software, and digital skilling.
+  - The non-profit subscription offers $2,000 (USD) free credits per year. These credits can be used for the Azure IT infrastructure, which will normally mean that the VM does not cost any actual money, as it is not more than $2000.
+  - More information: [Technology and software grants and discounts for nonprofits | Microsoft Nonprofits](https://www.microsoft.com/en-us/nonprofits/offers-for-nonprofits)
+> Annual Azure Grant
+Leverage $2,000 (USD) Azure services credits per year and access the complete portfolio of Azure products and cloud services. Sign up for the Nonprofit Azure Onboarding Concierge and Success Center to set up your credits.
+- Who is eligible for the Azure non-profit subscription? 
+  - Eligibility is country specific. From our experience every RCRC organization is eligible for the non-profit subscription. ​
+  - For more information: [Nonprofits Grants & Credits Eligibility | Microsoft Nonprofits](https://www.microsoft.com/en-us/nonprofits/eligibility)
+- How to apply for the Azure non-profit subscription​?
+  - Go to: [Nonprofit offers](https://nonprofit.microsoft.com/en-us/getting-started)
+  - Press "Apply"
+    - _The non-profit subscription can be added to the Microsoft 365 account (where the NS manages their email addresses). We can also continue and merge it later by contacting Microsoft, but not preferred due to the extra time and effort it takes)_
+  - Follow the steps
+  - Wait for approval​
+    - It can take a few business days for Microsoft to validate your organization. ​
+  - Once it is accepted, you can sign in to the [Nonprofit hub](https://nonprofit.microsoft.com/en-us/getting-started) to manage your account.
+
 
 <!--## EspoCRM interface
 ### Entities
