@@ -14,10 +14,22 @@ The recommendations on this page are a collection of our own learnings and sever
 
 # SSH best practices
 
+## Logging in
 Many configuration and security measures will require you to login into the VM hosting EspoCRM. This is usually done via SSH from terminal or a dedicated client like PuTTY. SSH access constitutes a risk because it might be exploited by bad actors, therefore it must be secured. Under the `Network settings` of the VM, in Azure Portal:
 * Make sure that there's no `inbound port rule` allowing any IP to SSH into the VM (`Source`: `Any` and `Protocol`: `TPC`).
 * If you need to SSH and the instance is still being developed / not in production, allow-list your IP by adding a dedicated inbound port rule; this is still risky, as a bad actor can impersonate your IP, a.k.a. [IP spoofing](https://www.cloudflare.com/learning/ddos/glossary/ip-spoofing/). Once you're done, delete the port rule.
 * If you need to SSH and the instance is already in production,  use **Bastion** to login into the VM (`Connect` > `Bastion`); if it's not setup already, ask your Data Specialist to help you set it up.
+
+## Usage of sensitive credentials
+Avoid entering passwords directly in command-line prompts. Commands executed in the shell are often stored in the bash history (or similar), which may expose sensitive credentials.
+
+Instead, use more secure alternatives such as:
+- Environment variables for passing credentials
+- Dedicated tools or clients when interacting with services (e.g., MySQL Workbench, DBeaver for databases)
+
+This reduces the risk of unintentionally storing or exposing passwords through shell history logs.
+
+Additionally, it is always recommended to use a password manager (eg. Bitwarden)
 
 # User management
 
