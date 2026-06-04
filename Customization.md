@@ -332,8 +332,8 @@ Bottom line: The user only sees relevant options and no long lists.
 
 1. Create three entities, for example, `Level1`, `Level2`, and `Level3`.
 2. Set up relationships, for example:
-      * Link `Level1` many-to-one with `Level2`
-      * Link `Level2` many-to-one with `Level3`
+      * Link `Level2` many-to-one with `Level1`
+      * Link `Level3` many-to-one with `Level2`
 
       * Link `MainEntity` with `Level1`, `Level2`, `Level3` (**choose one** of the two patterns below):
         - **Single selection (many-to-one):**
@@ -364,14 +364,20 @@ So handlers go here:
 > Placeholder meaning:
 > - `<link-to-levelX>` = Link name on `MainEntity` (e.g. `regions`, `cercleses`)
 > - `<levelY-link-to-levelX>` = Link name on the child entity (`LevelY`) pointing to its parent (`LevelX`) (e.g. `region` on `Level2`, `cercles` on `Level3`)
+> - `<relationship-type-suffix>` = suffix added to the handler filename according to the relationship type between `MainEntity` and the parent level used for filtering:
+>   * `MtoO` if `MainEntity.<link-to-levelX>` is many-to-one 
+>   * `MtoM` if `MainEntity.<link-to-levelX>` is many-to-many
 
-First handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level2-by-level1>.js`
+First handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level2-by-level1><relationship-type-suffix>.js`
+Example: 
+- `district-by-province-MtoO.js` 
+- `district-by-province-MtoM.js`
 
 > Two variants depending on `MainEntity` relationship type to `Level1`:
->   * **Variant A** If `MainEntity.<link-to-level1>` is many-to-one → use `...Id` and filter `is`
->   * **Variant B** If `MainEntity.<link-to-level1>` is many-to-many → use `...Ids` and filter `in`
+>   * **Variant A — MtoO** If `MainEntity.<link-to-level1>` is many-to-one → use `...Id` and filter `is`
+>   * **Variant B — MtoM** If `MainEntity.<link-to-level1>` is many-to-many → use `...Ids` and filter `in`
 
-**Variant A**
+**Variant A — MtoO**
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
@@ -412,7 +418,7 @@ define(['handlers/select-related'], Dep => {
     }
 });
 ```
-**Variant B**
+**Variant B — MtoM**
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
@@ -444,12 +450,12 @@ define(['handlers/select-related'], Dep => {
 });
 ```
 
-Second handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level3-by-level2>.js`
+Second handler: `/var/www/espocrm/data/espocrm/client/custom/src/handlers/select-related/<level3-by-level2><relationship-type-suffix>.js`
 
 > Two variants depending on `MainEntity` relationship type to `Level2`:
->   * **Variant A** If `MainEntity.<link-to-level2>` is many-to-one → use `...Id` and filter `is`
->   * **Variant B** If `MainEntity.<link-to-level2>` is many-to-many → use `...Ids` and filter `in`
-**Variant A**
+>   * **Variant A — MtoO** If `MainEntity.<link-to-level2>` is many-to-one → use `...Id` and filter `is`
+>   * **Variant B — MtoM** If `MainEntity.<link-to-level2>` is many-to-many → use `...Ids` and filter `in`
+**Variant A — MtoO**
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
@@ -490,7 +496,7 @@ define(['handlers/select-related'], Dep => {
     }
 });
 ```
-**Variant B**
+**Variant B — MtoM**
 ```
 define(['handlers/select-related'], Dep => {
     return class extends Dep {
@@ -525,6 +531,7 @@ define(['handlers/select-related'], Dep => {
 
 5. Adjust the client of the `MainEntity`: `/var/www/espocrm/data/espocrm/custom/Espo/Custom/Resources/metadata/clientDefs/<MainEntity>.json`
 > Replace <link-to-levelX> keys below with the actual relationshipPanels keys.
+> Replace each handler name with the correct variant suffix: `MtoO` or `MtoM`, depending on the relationship type between `MainEntity` and the parent level.
 ```
 ...
     "relationshipPanels": {
@@ -535,14 +542,14 @@ define(['handlers/select-related'], Dep => {
         "<link-to-level2>": {
             "layout": null,
             "selectPrimaryFilterName": null,
-            "selectHandler": "custom:handlers/select-related/<level2-by-level1>",
-            "createHandler": "custom:handlers/select-related/<level2-by-level1>"
+            "selectHandler": "custom:handlers/select-related/<level2-by-level1><relationship-type-suffix>",
+            "createHandler": "custom:handlers/select-related/<level2-by-level1><relationship-type-suffix>"
         },
         "<link-to-level3>": {
             "layout": null,
             "selectPrimaryFilterName": null,
-            "selectHandler": "custom:handlers/select-related/<level3-by-level2>",
-            "createHandler": "custom:handlers/select-related/<level3-by-level2>"
+            "selectHandler": "custom:handlers/select-related/<level3-by-level2><relationship-type-suffix>",
+            "createHandler": "custom:handlers/select-related/<level3-by-level2><relationship-type-suffix>"
         }
     }
 ...
