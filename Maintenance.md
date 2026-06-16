@@ -76,3 +76,8 @@ Regular checks on active users and their role(s) is very important. Make sure th
 A possibility is to set up [automatic deactivation of users who have not logged in for a while](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#deactivate-users-who-havent-logged-in).
 
 Besides that, plan regular checks to see if the user list is still up to date.
+
+# Password management
+Updates on passwords are advised. Both for real users and other users. 
+
+If an external database is used, it is recommended to update the database password at least once a year.
