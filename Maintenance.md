@@ -81,3 +81,4 @@ Besides that, plan regular checks to see if the user list is still up to date.
 Updates on passwords are advised. Both for real users and other users. 
 
 If an external database is used, it is recommended to update the database password at least once a year.
+Make sure that the connection is not lost, so update the password in the config internal file as well.
