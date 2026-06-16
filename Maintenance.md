@@ -54,6 +54,14 @@ An EspoCRM instance runs on a virtual machine with its own operating system (typ
 * Azure‑hosted instances can enable automated OS security updates, see [here](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates).
 * Other hosting providers may offer similar functionality. Consult the provider’s documentation to understand whether automated security updates are available and how to enable them.
 
+# Renew SSL Certificates
+SSL certificates need to be renewed, see here for reference:
+- [Renew SSL Certificate](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-certificate)
+- [Renew SSL Database Certificate](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#renew-ssl-database-certificate)
+
+# Other security updates
+The [Security](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security) page of this Wiki is updated whenever new knowledge about security measures arise (eg. based on pentest results). Check this page for changes and apply the new security measures to your system.
+
 # Backups
 Regular backups are critical to ensure data can be restored in case of failure, data corruption, or security incidents.
 
@@ -61,3 +69,10 @@ Regular backups are critical to ensure data can be restored in case of failure, 
 - Instances hosted with other providers should rely on the backup mechanisms offered by that provider. Consult the provider’s documentation to understand what backup options are available, how frequently backups run, and how restores are performed.
 
 Regardless of the provider, **backup verification**, i.e. ensuring that backups exist and can be restored, is the responsibility of the system owner.
+
+# User management
+Regular checks on active users and their role(s) is very important. Make sure that once a user does not need access to the system anymore, or their responsibility changes, this is reflected well in the system.
+
+A possibility is to set up [automatic deactivation of users who have not logged in for a while](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Customization#deactivate-users-who-havent-logged-in).
+
+Besides that, plan regular checks to see if the user list is still up to date.
