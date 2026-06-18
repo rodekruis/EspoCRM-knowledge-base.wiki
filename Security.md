@@ -46,6 +46,8 @@ Often, we (510) have an admin account on EspoCRM instances owned by other NS's. 
 
 # EspoCRM security measures
 
+For recommendations from EspoCRM itself, please refer [here](https://docs.espocrm.com/administration/config-params/#brute-force-prevention-for-ip-address). Additionally, the following is advised.
+
 ### Enforce short session timeout, strong passwords and 2FA
 
 First and foremost: every admin account must have 2-Factor Authentication (2FA) enabled.
