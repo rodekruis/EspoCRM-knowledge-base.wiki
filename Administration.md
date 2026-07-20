@@ -413,44 +413,195 @@ Adding indexes can significantly improve performance of list view loading, repor
 4. Rebuild EspoCRM (`docker exec -it espocrm php rebuild.php`)
 
 # Upgrade EspoCRM version
-Keeping your software up to date is important because software updates improve existing features, patch security flaws, add new security features and fix bugs. Using outdated software can lead to security vulnerabilities, which cybercriminals and hackers can exploit to gain unauthorized access to your accounts, data and device.
 
+Keeping your software up to date is important because software updates improve existing features, patch security flaws, add new security features and fix bugs. Using outdated software can lead to security vulnerabilities, which cybercriminals and hackers can exploit to gain unauthorized access to your accounts, data and device.
 We would recommend upgrading your EspoCRM instance at least once a year. It would be advised to keep an eye on the releases, and if there's any highly important upgrade, do it as soon as possible.
 
-### Before upgrading
-1. Review [release notes](https://github.com/espocrm/espocrm/releases) and check if anything changed that could potentially cause issues.
-2. Review if there is enough disk space for the upgrade
-    - SSH into VM
-    - Review system information that is shown, or run `df -h`
-    - In case of insufficient disk space, increase the memory of the VM used;
-        - Stop the VM in Azure
-	  - Go to settings -> disk
-	  - Click on the disk
-	  - Go to settings->size + performance
-	  - Select a bigger size disk. Click safe
-	  - Start VM again
-5. Enable maintenance mode in EspoCRM: Administration > Settings > Maintenance Mode
-6. Make a backup of the VM 
-    - Go to the VM in Azure > Backup + disaster recovery > Backup > Backup now
-7. If an external database is used: make a backup of the database
-    - Go to the database in Azure > Settings > Backup and restore > Backup now
-8. Review if the current PHP version of the system is compatible with the EspoCRM version you're going to upgrade to
-    - In your EspoCRM instance, go to Administration > System requirements > Check your PHP version
-    - Compare to PHP version supported by version you want to upgrade to; the PHP version required by the latest EspoCRM release can be found [here](https://docs.espocrm.com/administration/server-configuration/)
-    - If necessary, upgrade PHP:
-        - SSH into the VM
-        - Run `sudo apt-get update && sudo apt-get upgrade`
-9. Disable cron in EspoCRM: Administration > Settings > Disable Cron
+## Before upgrading
 
-### Upgrade
+1. Review [release notes](https://github.com/espocrm/espocrm/releases) and check if anything changed that could potentially cause issues.
+   * Check whether the upgrade crosses a major version boundary (e.g. 9.x → 10.x). If so, read the **Major version upgrades** section below before continuing — extra one-time steps apply.
+   * If Advanced Pack is installed and you're upgrading across the 9→10 boundary specifically: we encountered the need to upgrade Advanced Pack to version 3.13.x during this exact jump, so it's strongly recommended to upgrade Advanced Pack to 3.13.x first. This requirement isn't published anywhere by EspoCRM — we only found out via the migration failing partway through — so treat it as a specific lesson from this jump rather than a general rule. If you hit a similar error for a different extension, restore the pre-upgrade backup, update that extension, and retry.
+2. Review if there is enough disk space for the upgrade
+   * SSH into VM
+   * Review system information that is shown, or run `df -h`
+   * In case of insufficient disk space, increase the memory of the VM used;
+      * Stop the VM in Azure
+      * Go to settings -> disk
+      * Click on the disk
+      * Go to settings->size + performance
+      * Select a bigger size disk. Click safe
+      * Start VM again
+3. Enable maintenance mode in EspoCRM: Administration > Settings > Maintenance Mode
+4. Make a backup of the VM
+   * Go to the VM in Azure > Backup + disaster recovery > Backup > Backup now
+5. If an external database is used: make a backup of the database
+   * Go to the database in Azure > Settings > Backup and restore > Backup now
+6. Review if the current PHP version of the system is compatible with the EspoCRM version you're going to upgrade to
+   * In your EspoCRM instance, go to Administration > System requirements > Check your PHP version
+   * Compare to PHP version supported by version you want to upgrade to; the PHP version required by the latest EspoCRM release can be found [here](https://docs.espocrm.com/administration/server-configuration/)
+   * If necessary, upgrade PHP:
+      * SSH into the VM
+      * Run `sudo apt-get update && sudo apt-get upgrade`
+7. Disable cron in EspoCRM: Administration > Settings > Disable Cron
+
+## Upgrade
+
 1. SSH into the VM
 2. Run `sudo wget -N https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh && sudo bash install.sh --command`
-3. Run `sudo /var/www/espocrm/command.sh upgrade`
+3. If crossing a major version boundary, complete the relevant one-time migration in **Major version upgrades** below first.
+4. Run `sudo /var/www/espocrm/command.sh upgrade`
+5. Watch the upgrade complete: `sudo docker logs espocrm --tail 100 -f`. If it doesn't finish and instead shows an error about an extension version, see the extension-update note under Before upgrading.
 
-### After upgrading
-10. Disable maintenance mode in EspoCRM
-11. Enable cron in EspoCRM
-12. Review if everything still works as expected. Monitor the logs carefully for any errors that might pop up. It is also recommended to do a general test of running flows and if everything still seems to work as expected
+## After upgrading
+
+1. Disable maintenance mode in EspoCRM
+2. Enable cron in EspoCRM
+3. Review if everything still works as expected. Monitor the logs carefully for any errors that might pop up. It is also recommended to do a general test of running flows and if everything still seems to work as expected. If the site looks blank, broken, or shows a 404, see Troubleshooting below.
+4. Clear your browser's cache/data as a standard step after any upgrade — old cached files can cause buttons or parts of the page to go missing, even though nothing is actually wrong. See **Some users see missing buttons or a partially empty screen** below.
+
+## Major version upgrades
+
+Some major versions need a few extra one-time steps on top of the standard flow above.
+
+### v10: application directory mount migration
+
+From v10 onwards, the app itself is already built into the Docker image, so it no longer needs its own folder shared with the container. Only three folders still need to be shared: `data`, `custom`, and `client/custom`. This means a one-time change is needed in `/var/www/espocrm/docker-compose.yaml`.
+
+For the `espocrm`, `espocrm-daemon` and `espocrm-websocket` containers, replace:
+```yaml
+volumes:
+  - ./data/espocrm:/var/www/html
+```
+with:
+```yaml
+volumes:
+  - ./data/espocrm/data:/var/www/html/data
+  - ./data/espocrm/custom:/var/www/html/custom
+  - ./data/espocrm/client/custom:/var/www/html/client/custom
+```
+Double check the `./data/espocrm/...` part is typed correctly on all three lines. A typo here won't give an error — Docker just quietly creates an empty folder instead, which then looks like a broken install.
+
+**Do not** make this change for `espocrm-nginx`. Unlike the other containers, nginx doesn't have the app built in, so it still needs the whole folder shared with it like before. Leave `espocrm-db` and `espocrm-certbot` as they are too — this change doesn't apply to them.
+
+Before restarting anything, check the file is still valid:
+```
+sudo docker compose -f /var/www/espocrm/docker-compose.yaml config
+```
+Then stop and start everything together to apply the change:
+```
+sudo /var/www/espocrm/command.sh stop
+sudo /var/www/espocrm/command.sh start
+```
+A plain `docker restart` isn't enough here — it doesn't re-read the docker-compose.yaml file, so the folder change wouldn't actually take effect.
+
+### Refresh nginx-served front-end (mandatory for v10).
+
+Since the app is now in the image, the host `client`/`public` that nginx serves are not updated by the upgrade and will be stale. Refresh them and verify parity _before_ handing back to users:
+
+```
+sudo docker cp espocrm:/var/www/html/client/. /tmp/client_new/
+sudo rsync -a --exclude='custom' /tmp/client_new/ /var/www/espocrm/data/espocrm/client/
+sudo docker cp espocrm:/var/www/html/public/. /var/www/espocrm/data/espocrm/public/
+sudo chown -R www-data:www-data /var/www/espocrm/data/espocrm/{client,public}
+sudo docker exec espocrm-nginx nginx -s reload
+```
+
+Then confirm client/lib/espo-main.js is byte-identical to the image copy. A 200 from curl / does not prove this — check the asset itself.
+
+### Removing obsolete files (optional cleanup)
+
+Once the site has been running fine on v10, the old folders that used to be shared with the app containers before the migration aren't used by anything anymore and can be tidied up. This is optional — nothing breaks if you leave them, since nothing reads them anymore, but it keeps the folder clean.
+
+Rename rather than delete straight away, so it's easy to undo if something unexpected still needed them:
+```
+cd /var/www/espocrm/data/espocrm
+sudo mv application application.old
+sudo mv vendor vendor.old
+sudo mv bin bin.old
+sudo mv html html.old
+sudo mv install install.old
+sudo mv bootstrap.php bootstrap.php.old
+sudo mv clear_cache.php clear_cache.php.old
+sudo mv command.php command.php.old
+sudo mv cron.php cron.php.old
+sudo mv daemon.php daemon.php.old
+sudo mv extension.php extension.php.old
+sudo mv preload.php preload.php.old
+sudo mv rebuild.php rebuild.php.old
+sudo mv upgrade.php upgrade.php.old
+sudo mv websocket.php websocket.php.old
+sudo mv index.php index.php.old
+```
+This top-level `index.php` is a leftover from before v10 — PHP-FPM executes `public/index.php` from its own image instead, so this file is genuinely unused. Confirmed against this instance's actual nginx config, matching what EspoCRM's own documentation recommends removing.
+
+To be safe, wait a few days after renaming before removing anything for good — just in case something unexpected turns out to still need one of these:
+```
+cd /var/www/espocrm/data/espocrm
+sudo rm -rf application.old vendor.old bin.old html.old install.old *.old
+```
+Always run `pwd` first to confirm you're in the right folder before an `rm -rf` — a wrong relative path fails silently rather than throwing an error, which can trick you into thinking the cleanup happened when it didn't.
+
+## Troubleshooting
+
+To check what's going on inside any container, you can view its logs:
+```
+sudo docker logs <container-name> --tail 100
+```
+Replace `<container-name>` with the one you want to check, e.g. `espocrm`, `espocrm-nginx`, `espocrm-daemon`, `espocrm-websocket`, or `espocrm-db`. Add `-f` at the end to keep watching new lines as they come in, instead of just showing the last 100.
+
+### Daemon and websocket containers stuck after upgrading
+
+After upgrading, you might see the daemon and websocket Docker containers not starting up properly — they seem to hang, logging something like "Waiting for the main container to be ready...". This happens because maintenance mode is still switched on from before the upgrade.
+
+To fix it, turn maintenance mode off directly in the config file (you don't need to go into the container for this, since the file is directly accessible on the VM):
+```
+sudo nano /var/www/espocrm/data/espocrm/data/config.php
+```
+Find `'maintenanceMode' => true,` and change `true` to `false`. Keep the comma and quotes exactly as they are, otherwise the file will break. Then restart everything so the change is picked up:
+```
+sudo /var/www/espocrm/command.sh restart
+```
+
+### 404 error on the page itself, after a v10 mount migration
+
+This usually means the `docker-compose.yaml` mount change wasn't actually applied yet. Check that `espocrm-nginx` was recreated properly using `sudo docker compose -f /var/www/espocrm/docker-compose.yaml up -d espocrm-nginx` (or a full `command.sh stop` / `start`) rather than a plain `docker restart`, which doesn't pick up mount changes. Confirm what's actually mounted with:
+```
+sudo docker inspect espocrm-nginx --format '{{json .Mounts}}'
+```
+
+### Blank page, or missing buttons/styling, for everyone (not just one browser or user)
+
+If this happens for every user, in every browser, nginx is most likely still serving old front-end files after a major version upgrade — since v10, these no longer get refreshed automatically as part of the upgrade process the way they used to.
+
+Try refreshing `client/` first, since that's the one we've confirmed nginx serves directly as static files:
+```
+sudo docker cp espocrm:/var/www/html/client/. /tmp/client_new/
+sudo rsync -a --exclude='custom' /tmp/client_new/ /var/www/espocrm/data/espocrm/client/
+```
+Reload and check. If it's still broken, also try refreshing `public/`:
+```
+sudo docker cp espocrm:/var/www/html/public/. /var/www/espocrm/data/espocrm/public/
+```
+Neither of these touches `client/custom`, `data`, or `custom` — your own customizations and data stay exactly as they are.
+
+We've only confirmed this whole scenario for the 9→10 jump specifically — it's untested whether smaller version bumps within v10.x need this too, and untested whether `public/` actually needs refreshing on its own or whether `client/` alone is enough. Worth narrowing down and updating this note if you learn more from a future upgrade.
+
+Note: the top-level `index.php` (outside `public/`) does not need copying — it's not read by nginx or PHP-FPM in this setup at all, PHP-FPM always executes `public/index.php` from its own image. See the cleanup step under Major version upgrades above for removing the unused one.
+
+### Some users see missing buttons or a partially empty screen
+
+If this only happens for certain people, and only in their normal browser (not in an incognito window), it's a browser cache issue on their end, not a real problem with EspoCRM — different from the previous entry, which affects everyone. Clearing cookies alone is often not enough — clearing all browsing data (not just cookies) usually fixes it. This can be necessary whenever the page doesn't render right or things seem to be missing after an upgrade, so it's actually a good habit to just do this by default any time you upgrade.
+
+## Rollback
+
+```
+sudo /var/www/espocrm/command.sh restore "/var/www/espocrm-backup/<archive-name>.tar.gz"
+```
+For an external database, restore the SQL dump separately:
+```
+sudo /var/www/espocrm/command.sh import-sql "/path/to/db_backup.sql"
+```
 
 # Cleaning MySQL database
 
