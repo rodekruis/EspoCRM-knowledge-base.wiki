@@ -509,6 +509,8 @@ sudo docker exec espocrm-nginx nginx -s reload
 
 Then confirm client/lib/espo-main.js is byte-identical to the image copy. A 200 from curl / does not prove this — check the asset itself.
 
+Neither of these touches `client/custom`, `data`, or `custom` — your own customizations and data stay exactly as they are. We've only confirmed this to be needed for the 9→10 jump specifically — it's untested whether smaller version bumps within v10.x need this too, and untested whether `public/` actually needs refreshing on its own or whether `client/` alone is enough. Worth narrowing down and updating this note if you learn more from a future upgrade.
+
 ### Removing obsolete files (optional cleanup)
 
 Once the site has been running fine on v10, the old folders that used to be shared with the app containers before the migration aren't used by anything anymore and can be tidied up. This is optional — nothing breaks if you leave them, since nothing reads them anymore, but it keeps the folder clean.
@@ -572,7 +574,7 @@ sudo docker inspect espocrm-nginx --format '{{json .Mounts}}'
 
 ### Blank page, or missing buttons/styling, for everyone (not just one browser or user)
 
-If this happens for every user, in every browser, nginx is most likely still serving old front-end files after a major version upgrade — since v10, these no longer get refreshed automatically as part of the upgrade process the way they used to.
+If this happens for every user, in every browser, nginx is most likely still serving old front-end files after a major version upgrade — since v10, these no longer get refreshed automatically as part of the upgrade process the way they used to. For mitigation, see "Refresh nginx-served front-end (mandatory for v10)" above.
 
 Try refreshing `client/` first, since that's the one we've confirmed nginx serves directly as static files:
 ```
@@ -583,9 +585,6 @@ Reload and check. If it's still broken, also try refreshing `public/`:
 ```
 sudo docker cp espocrm:/var/www/html/public/. /var/www/espocrm/data/espocrm/public/
 ```
-Neither of these touches `client/custom`, `data`, or `custom` — your own customizations and data stay exactly as they are.
-
-We've only confirmed this whole scenario for the 9→10 jump specifically — it's untested whether smaller version bumps within v10.x need this too, and untested whether `public/` actually needs refreshing on its own or whether `client/` alone is enough. Worth narrowing down and updating this note if you learn more from a future upgrade.
 
 Note: the top-level `index.php` (outside `public/`) does not need copying — it's not read by nginx or PHP-FPM in this setup at all, PHP-FPM always executes `public/index.php` from its own image. See the cleanup step under Major version upgrades above for removing the unused one.
 
@@ -594,14 +593,16 @@ Note: the top-level `index.php` (outside `public/`) does not need copying — it
 If this only happens for certain people, and only in their normal browser (not in an incognito window), it's a browser cache issue on their end, not a real problem with EspoCRM — different from the previous entry, which affects everyone. Clearing cookies alone is often not enough — clearing all browsing data (not just cookies) usually fixes it. This can be necessary whenever the page doesn't render right or things seem to be missing after an upgrade, so it's actually a good habit to just do this by default any time you upgrade.
 
 ## Rollback
-
+If the application cannot be restored to a healthy state, confirm a pre-upgrade backup exists. Make sure to always make a back-up before starting any upgrade — a rollback is only possible if backups were taken.
 ```
 sudo /var/www/espocrm/command.sh restore "/var/www/espocrm-backup/<archive-name>.tar.gz"
 ```
-For an external database, restore the SQL dump separately:
-```
-sudo /var/www/espocrm/command.sh import-sql "/path/to/db_backup.sql"
-```
+For an external database, make sure to restore the database separately. Above command does not touch an external database. You must restore the external DB as well, to the same pre-upgrade backup:
+
+- Azure Database for MySQL → portal *Backup and restore* (point-in-time / the pre-upgrade backup).
+- Self-managed → re-import the dump, e.g. `sudo /var/www/espocrm/command.sh import-sql "/path/to/espo_pre_upgrade.sql"`, or `mysql -u <user> -p <db> < espo_pre_upgrade.sql`.
+
+Restore files and DB from the same point in time.
 
 # Cleaning MySQL database
 
