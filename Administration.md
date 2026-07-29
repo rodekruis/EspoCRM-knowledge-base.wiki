@@ -554,13 +554,28 @@ Replace `<container-name>` with the one you want to check, e.g. `espocrm`, `espo
 
 ### Daemon and websocket containers stuck after upgrading
 
-After upgrading, you might see the daemon and websocket Docker containers not starting up properly — they seem to hang, logging something like "Waiting for the main container to be ready...". This happens because maintenance mode is still switched on from before the upgrade.
+After upgrading, you might see the `espocrm-daemon` and `espocrm-websocket` containers restart-cycling, logging `Waiting for the main container to be ready...`, even though the main `espocrm` container is `Up` and healthy.
 
-To fix it, turn maintenance mode off directly in the config file (you don't need to go into the container for this, since the file is directly accessible on the VM):
+This is expected during the upgrade window and is usually not a fault. On startup these containers run `bin/command app-check` and only proceed once it passes all checks (exit 0). During the "Before upgrading" steps you deliberately turned two of those checks red:
+
+- `Not in maintenance mode` → FAIL while maintenance mode is on
+- `Cron is enabled` → FAIL while cron is disabled
+
+So the containers keep waiting until both maintenance mode is disabled and cron is re-enabled — i.e. until you complete the "After upgrading" steps. (The earlier guidance blamed maintenance mode alone; cron being disabled keeps them waiting too.)
+
+Normal fix: just finish the "After upgrading" steps — disable maintenance mode and re-enable cron in Administration > Settings. Within a restart cycle or two the daemon and websocket will go to `Up` and stay there. You can confirm the gate is clear by running:
+```
+sudo docker exec espocrm bin/command app-check
+```
+
+All four lines should read `OK` and the command should exit 0.
+
+Only if they stay stuck after both are cleared: turn maintenance mode off directly in the config file and restart:
 ```
 sudo nano /var/www/espocrm/data/espocrm/data/config.php
 ```
-Find `'maintenanceMode' => true,` and change `true` to `false`. Keep the comma and quotes exactly as they are, otherwise the file will break. Then restart everything so the change is picked up:
+
+Find `'maintenanceMode' => true`, and change `true` to `false` (keep the comma and quotes exactly). Also confirm `'cronDisabled' => false`. Then:
 ```
 sudo /var/www/espocrm/command.sh restart
 ```
