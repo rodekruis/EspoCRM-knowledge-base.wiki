@@ -544,6 +544,22 @@ sudo rm -rf application.old vendor.old bin.old html.old install.old *.old
 ```
 Always run `pwd` first to confirm you're in the right folder before an `rm -rf` — a wrong relative path fails silently rather than throwing an error, which can trick you into thinking the cleanup happened when it didn't.
 
+### PHP version gate — step through a PHP 8.3 image when upgrading from an older release
+The dockerised upgrade runs the online upgrade using the PHP version bundled in the target image, but each downloaded upgrade package is validated against the version you're upgrading from. Older EspoCRM releases refuse to run under a PHP that's newer than they support — so if you jump straight onto an image whose PHP is too new for your current version, the upgrade aborts before doing anything.
+
+We hit this upgrading 8.4.1 → 10.0.3. Pinning the image straight to `9.3.10-fpm` (or `10.0.3-fpm`) failed immediately with:
+```
+info: Start upgrading from version 8.4.1.
+Error: Your PHP version (8.4.22) is not supported. Required version: >=8.1.0 <8.4.0.
+error: Upgrade process failed. Starting the actual version.
+```
+
+EspoCRM 8.4.x requires PHP <8.4, but the 9.3.x and 10.x images ship PHP 8.4. PHP 8.4 support only landed in 9.3. Nothing migrated, the app just fell back and kept running the old version.
+
+Fix: step through a PHP 8.3 image first. The newest v9 image still on PHP 8.3 is 9.2.7-fpm (PHP 8.3.29). Bringing the stack up on that image lets the online upgrader step 8.4.x → 9.0 → 9.1 → 9.2 under a PHP the older packages accept; from 9.3 onward the PHP 8.4 images are fine.
+
+Rule of thumb: before a major jump, confirm your current version supports the PHP in the target image. If it doesn't, step through the highest release that shares a PHP your current version accepts, then continue.
+
 ## Troubleshooting
 
 To check what's going on inside any container, you can view its logs:
