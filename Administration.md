@@ -862,7 +862,198 @@ BEGIN
 
 # Monitoring and alerts
 
-work in progress.
+Monitoring helps you immediately detect problems, so that you can solve them as soon as possible. 
+Most common problems that we've encountered and that you should monitor:
+- Database/disk being full
+- SSL certificate expired
+- Formula scripts/flowcharts failing, typically because of missing or malformed data
+- Third-party apps (e.g. SendGrid, Outlook) failing, because of changed permissions or credentials expired or out of credits, resulting in e.g. emails not being sent
+- People do multiple attempts at password recovery but still fail in the end [to do: no monitoring solution for this yet]
+
+With an EspoCRM application, this means monitoring the server on which it runs, i.e. the virtual machine, and the application itself. In the following, we will refer to a few Azure concepts:
+- **metric**: the thing that you want to measure, and how, e.g. available memory
+- **alert**: what is created when the metric is above/below threshold
+- **action**: whatever you want to do when an alert is created, e.g. send an email
+
+and a few Azure resources that implement these concepts:
+- **Metric alert rule**: the rule that defines when a certain metric is above/below threshold
+- **Log search alert rule**: the same, but for things that are not available as a ready-made metric and have to be queried from stored logs instead
+- **Data collection rule**: what tells the agent running on the VM which measurements to collect, and where to send them
+- **Log Analytics workspace**: where logs and log-based measurements are stored, and where you query them with KQL
+- **Action group**: a set of actions that are taken following one or more alerts
+
+## Action group
+
+Create the action group **first**: every alert rule below (both VM and EspoCRM) will refer to it. One action group is enough for the whole application.
+
+- from the Azure Portal > `Monitor` > `Alerts` > `Action groups` > `+ Create` and select
+  - Resource group: the same one as the VM, so that everything stays together
+  - Action group name: `espocrm-action-group`
+  - Display name: `espocrm` (or application-specific)
+  - under `Notifications`: Notification type: `Email/SMS message/Push/Voice`, Name: `email-510`, then tick `Email` and fill in the address of whoever maintains this instance
+- click `Review + create` > `Create`
+
+Prefer a shared mailbox or a distribution list rather than a personal address, so that alerts survive people leaving the team.
+
+## Monitoring EspoCRM
+
+EspoCRM already stores logs, and since v8.3 [can make them visible from the UI](https://docs.espocrm.com/administration/log/#admin-ui). Still, it can't measure specific metrics nor take actions. For this, we will use again the Azure machinery.
+
+
+### Error logs
+
+The number of error logs captures all problems related to formula scripts/flowcharts, third-party apps being unavailable, and failed CRUD operations on records. How to set it up:
+
+- Create a Log Analytics workspace in Azure
+- Create an Application Insights resource in Azure, and link it to the Log Analytics workspace that you just created.
+- Install the [azure-monitor-logs](https://github.com/rodekruis/EspoCRM-knowledge-base/tree/main/extensions/azure-monitor-logs#azure-monitor-logs) extension in EspoCRM and send logs to the Application Insights.
+- from the Azure Portal > App Insights resource go to `Monitoring` > `Alerts` > `+ Create` > `Alert rule` and select
+  - Signal name: `Custom log search`
+  - Search query:
+  ```kusto
+    traces
+    | where cloud_RoleName == "vm-name"
+    | where severityLevel >= 3
+    | summarize Errors = count() by cloud_RoleName
+  ```
+  replace `vm-name` with what you configured in EspoCRM `data/config-internal.php` > `azureMonitorLogs` > `roleName`
+  - Measure: `Errors`
+  - Aggregation type: `Total`
+  - Aggregation granularity: `15 minutes`
+  - Alert logic > Operator: `Greater than`, Threshold value: 0, Frequency of evaluation: `10 minutes`
+- click `Next: Actions >` then select `espocrm-action-group`.
+- click `Next: Details >` then select 
+  - Severity: `2 - Warning`
+  - Alert rule name: `espocrm-logs-alert`
+  - Advanced options > Mute actions: on, Mute actions for: 1 hour
+
+
+### Availability
+
+Availability measures whether EspoCRM is working and accessible or is down or inaccessible. It is measured as number of successful HTTP(S) requests to the application, from an external probe. It captures issues such as SSL certificate expired, database is down, too many concurrent jobs / RAM is full, etc. How to set it up:
+
+- from the Azure Portal > App Insights resource go to `Investigate` > `Availability` > `+ Add Standard test` and select
+  - Name: `availability-test`
+  - URL: `http(s)://<your-espo-url-or-ip>/api/v1/App/user`
+  - Parse dependent requests: off
+  - Enable retries for availability test failures: on
+  - [if using SSL] Enable SSL certificate validity: on
+  - Test frequency: 5 min
+  - Test locations: 5
+  - Success criteria > Test Timeout: 120 seconds, HTTP Response: on, Response code equals: 401
+  - Alerts: `Enabled`
+- The results of this test will be stored in Applications Insights under the table `AppAvailabilityResults`.
+- Go to `Monitoring` > `Alerts` > `Alert rules` and select the newly created alert rule `availability-test-<app-insights-name>`.
+- Under `Alert rule configuration` > `Actions` select `espocrm-action-group`.
+
+## Monitoring the VM
+
+Azure offers an out-of-the-box solution called [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/vm/monitor-vm) that measures the most common indicators of server health. It is worth knowing that these come from two different places:
+
+- **host metrics** are measured by Azure from outside the machine. They are collected automatically, for free, without installing anything, and they cover CPU, memory, network and server availability.
+- **guest metrics** are measured from inside the machine by an agent that Azure installs on it. They are the only way to see things the host cannot, most importantly **how full the filesystem is**.
+
+We use both: host metrics for the general health alerts, guest metrics for the disk. How to set it up:
+
+- from the Azure Portal > Virtual machine resource go to `Monitor` > `Monitor Settings` and select
+  - `Enable detailed metrics`:
+    - `OpenTelemetry metrics`: on
+    - `[Classic] Log-based metrics`: off
+  - `Type of telemetry`: `Agent-based - Linux`
+  - `Data Collection Endpoint`: leave blank
+  - `Enable recommended alerts`: off
+    - this would otherwise create around 10 alert rules plus a new action group, too messy; the full list is documented under [Azure Monitor Baseline Alerts](https://azure.github.io/azure-monitor-baseline-alerts/services/Compute/virtualMachines/)
+    - note that switching it off reduces but does **not** eliminate what gets created, see the cleanup step below
+  - at the top of the page: `Customize infrastructure monitoring` > `Azure Monitor workspace` > select the workspace corresponding to your Subscription
+
+  | Name               | Resource group        | Subscription                      |
+  | ------------------ | --------------------- | --------------------------------- |
+  | 510-shared-cva     | shared-infrastructure | 510 - Cash and Voucher Assistance |
+  | 510-shared-aa      | shared-infrastructure | 510 - Anticipatory Action         |
+  | 510-shared-cea     | shared-infrastructure | 510 - CEA Thematic Area           |
+  | 510-shared-es      | shared-infrastructure | 510 - Emergency Support           |
+  | 510-shared-general | shared-infrastructure | 510 - General                     |
+  | 510-shared-wl      | shared-infrastructure | 510 - Water and Landscape         |
+  - still under `Customize infrastructure monitoring`, select `Performance counters`: on and `OpenTelemetry metrics`: on, then `Save`.
+    - leave `OpenTelemetry per process metrics` off unless you really need per-process detail: the performance counters are free, the per-process ones are not
+- the metrics will now be visible on the VM page > `Monitor`; be patient, it takes 15-30 minutes before the first ones show up, and until then the charts stay empty even though everything is configured correctly
+- **clean up what Azure created behind your back**: even with `Enable recommended alerts` off, Azure still creates an action group `VMI-ActionGroup-<vm-name>` and a metric alert `VM Availability - <vm-name>`. The action group notifies whoever clicked `Enable`, personally, which we want to avoid, and the alert duplicates `espocrm-vm-unavailable` below. Delete both from the Azure Portal > resource group of the VM.
+
+### Host metric alert rules
+
+We now need to set up our own alert rules:
+
+- from the Azure Portal > Virtual machine resource go to `Monitoring` > `Alerts` > `+ Create` > `Alert rule`; the scope is already the VM
+- under `Condition` click `See all signals`, pick the signal from the table below and set the threshold
+- under `Actions` select `espocrm-action-group`
+- under `Details` set the severity and the name from the table, then `Review + create`
+
+| Signal | Operator | Threshold | Aggregation | Granularity | Severity | Alert rule name |
+| --- | --- | --- | --- | --- | --- | --- |
+| `VM Availability` | Less than | `1` | Average | 5 minutes | `1 - Error` | `espocrm-vm-unavailable` |
+| `Percentage CPU` | Greater than | `80` | Average | 15 minutes | `3 - Informational` | `espocrm-vm-cpu` |
+| `Available Memory Bytes` | Less than | `1000000000` (1 GB) | Average | 15 minutes | `2 - Warning` | `espocrm-vm-memory` |
+
+Under `Advanced options` set `Automatically resolve alerts` on, so that you also get notified when the problem is over.
+
+### Guest metric alert rules (disk being full)
+
+This is the problem we hit most often, and the one host metrics **cannot** see: Azure measures disk I/O, not how full the filesystem is. The agent has to report it from inside the machine, and the values have to be stored in a Log Analytics workspace, where we can query them with KQL.
+
+- create a Log Analytics workspace in Azure (you should have created one earlier already for the EspoCRM logs)
+- type `Data collection rules` in the search bar at the top of the Azure Portal; depending on the portal version it is not always visible under `Monitor`
+- `+ Create a data collection rule` and select
+  - Rule Name: `espocrm-disk-dcr`, same resource group and same region as the workspace
+  - Platform Type: `Linux`
+  - Data Collection Endpoint: leave blank
+- under `Resources` > `+ Add resources` select **only** your VM; do not select the resource group or the subscription, or you will start collecting from every machine in it
+- under `Collect and deliver` > `+ Add new data source` and select
+  - Data source type: `Performance Counters`
+  - select these two counters under `Disk`:
+    - `Logical Disk(*)\% Used Space`
+    - `Logical Disk(*)\Free Megabytes`
+- under `Destination` > `+ Add destination` > `Destination type`: `Log Analytics workspaces`, then select the Log Analytics workspace that you created earlier
+- `Review + create`
+
+Before going further, check that the data is actually arriving: it takes about 15 minutes from the moment the rule is created. From the Azure Portal > Virtual machine resource go to `Monitoring` > `Logs` and run
+
+```kusto
+Perf
+| where ObjectName == "Logical Disk" and CounterName == "% Used Space"
+| summarize arg_max(TimeGenerated, CounterValue) by InstanceName
+```
+
+You should get one row per mount point (`/`, `/boot`, etc.). Don't continue until this returns something, otherwise you will end up with an alert rule that looks fine but never fires.
+
+Then we need to create the actual alert rule:
+
+- from the Azure Portal > Virtual machine resource go to `Monitoring` > `Alerts` > `+ Create` > `Alert rule` and select
+  - Signal name: `Custom log search`
+  - Search query:
+  ```kusto
+    Perf
+    | where ObjectName == "Logical Disk" and CounterName == "% Used Space"
+    | where InstanceName == "/"
+    | summarize AggregatedValue = avg(CounterValue) by Computer, bin(TimeGenerated, 15m)
+  ```
+  - Measure: `AggregatedValue`
+  - Aggregation type: `Average`
+  - Aggregation granularity: `15 minutes`
+  - Alert logic > Operator: `Greater than`, Threshold value: 85, Frequency of evaluation: `15 minutes`
+- click `Next: Actions >` then select `espocrm-action-group`.
+- click `Next: Details >` then select
+  - Severity: `1 - Error`
+  - Alert rule name: `espocrm-vm-disk-full`
+
+> [!NOTE]
+> The query filters on `InstanceName == "/"` on purpose. `/boot` is a small separate partition that can sit above 90% on an otherwise healthy machine, so including it would make this alert fire more or less permanently. It does fill up on its own though: every kernel update leaves the old kernel image behind, and once `/boot` is completely full `apt` can no longer install a new kernel (`apt autoremove` fails too, since it needs some free space to run). Note that this is made *worse* by Azure automatic patching: [when Automatic VM Guest Patching is enabled, Ubuntu's own automatic updates are disabled](https://learn.microsoft.com/en-us/azure/virtual-machines/automatic-vm-guest-patching#enablement-and-assessment), and the Azure patch extension installs new kernels without ever cleaning up the old ones. To prevent it, schedule a weekly cleanup on the VM:
+> ```bash
+> sudo tee /etc/cron.weekly/autoremove-kernels >/dev/null <<'EOF'
+> #!/bin/sh
+> apt-get -y autoremove --purge
+> EOF
+> sudo chmod +x /etc/cron.weekly/autoremove-kernels
+> ```
 
 
 
