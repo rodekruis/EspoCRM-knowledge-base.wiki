@@ -867,10 +867,10 @@ Most common problems that we've encountered and that you should monitor:
 - Database/disk being full
 - SSL certificate expired
 - Formula scripts/flowcharts failing, typically because of missing or malformed data
-- Third-party apps (e.g. SendGrid, Outlook) failing, because of changed permissions or credentials expired or out of credits, resulting in e.g. emails not being sent
+- Third-party apps (e.g. SendGrid, Outlook) failing, because of changed permissions or credentials expired, resulting in e.g. emails not being sent
 - People do multiple attempts at password recovery but still fail in the end [to do: no monitoring solution for this yet]
 
-With an EspoCRM application, this means monitoring the server on which it runs, i.e. the virtual machine, and the application itself. In the following, we will refer to a few Azure concepts:
+With EspoCRM, monitoring comprises the server on which it runs, i.e. the virtual machine, and the application itself. In the following, we will refer to a few Azure concepts:
 - **metric**: the thing that you want to measure, and how, e.g. available memory
 - **alert**: what is created when the metric is above/below threshold
 - **action**: whatever you want to do when an alert is created, e.g. send an email
