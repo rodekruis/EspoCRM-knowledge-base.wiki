@@ -1,5 +1,5 @@
 On this page you can find information on:
-* [Advanced Pack](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#advanced-package)
+* [Advanced Pack](#advanced-pack)
 * [Setting binary logs expiry policy](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-binary-logs-expiry-policy)
 * [Disable binlogs through docker compose file](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#disable-binlogs-through-docker-compose-file)
 * [Setting the GET api limit](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-the-get-api-limit)
@@ -12,6 +12,7 @@ On this page you can find information on:
 * [Performance tweaking](#performance-tweaking)
 * [Upgrade EspoCRM version](#upgrade-espocrm-version)
 * [Clean the database](#cleaning-mysql-database)
+* [Monitoring and alerts](#monitoring-and-alerts)
 
 # Advanced Pack
 The Advanced Pack can be installed following these steps:
@@ -858,5 +859,11 @@ CREATE PROCEDURE <event-name>_proc()
 BEGIN
 ```
   Also make sure you use `<event-name>_proc` in your logs instead of `<event-name>` so that you can easily distinguish your test runs and event runs in the logs table. You can now call the Stored Procedure by running `call <event-name>-proc();`. Results of your run can be read from the logs table `SELECT * FROM event_debug_log;`.
+
+# Monitoring and alerts
+
+work in progress.
+
+
 
 
