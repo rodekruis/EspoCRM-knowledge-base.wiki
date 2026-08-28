@@ -423,6 +423,14 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
 1. Review [release notes](https://github.com/espocrm/espocrm/releases) and check if anything changed that could potentially cause issues.
    * Check whether the upgrade crosses a major version boundary (e.g. 9.x → 10.x). If so, read the **Major version upgrades** section below before continuing — extra one-time steps apply.
    * If Advanced Pack is installed and you're upgrading across the 9→10 boundary specifically: we encountered the need to upgrade Advanced Pack to version 3.13.x during this exact jump, so it's strongly recommended to upgrade Advanced Pack to 3.13.x first. This requirement isn't published anywhere by EspoCRM — we only found out via the migration failing partway through — so treat it as a specific lesson from this jump rather than a general rule. If you hit a similar error for a different extension, restore the pre-upgrade backup, update that extension, and retry.
+   * Confirmed a second time on a 9.0.6 → 10.0.6 upgrade (August 2026), where 3.13.6 was the version installed to clear it. The migration stops with:
+     ```
+     Running prepare migrations...
+         10.0... FAIL
+     Error: EspoCRM 10.0 is not compatible with 'Advanced Pack' extension of versions lower than 3.13.0. You need to upgrade the extension.
+     error: Migration failed: customizations may be incompatible with the new version.
+     ```
+     Useful detail: this fails during *prepare* migrations, i.e. **before** the database schema is touched, so nothing ends up half-migrated. The `espocrm` container will restart-loop on this error until you either install a compatible Advanced Pack or pin the image back to the previous version. To install the extension you need a working admin UI, so pin back first — see **Reverting to a 9.x image after a failed v10 upgrade** under Troubleshooting.
 2. Review if there is enough disk space for the upgrade
    * SSH into VM
    * Review system information that is shown, or run `df -h`
@@ -484,6 +492,8 @@ volumes:
 Double check the `./data/espocrm/...` part is typed correctly on all three lines. A typo here won't give an error — Docker just quietly creates an empty folder instead, which then looks like a broken install.
 
 **Do not** make this change for `espocrm-nginx`. Unlike the other containers, nginx doesn't have the app built in, so it still needs the whole folder shared with it like before. Leave `espocrm-db` and `espocrm-certbot` as they are too — this change doesn't apply to them.
+
+Also note this mount layout is **only valid with a v10 image**. The three-folder split works because v10 ships the application inside the image; 9.x images do not. If you ever pin the image back to a 9.x tag, you must revert the mounts at the same time — see **Reverting to a 9.x image after a failed v10 upgrade** under Troubleshooting.
 
 Before restarting anything, check the file is still valid:
 ```
@@ -603,6 +613,46 @@ This usually means the `docker-compose.yaml` mount change wasn't actually applie
 ```
 sudo docker inspect espocrm-nginx --format '{{json .Mounts}}'
 ```
+
+### Reverting to a 9.x image after a failed v10 upgrade
+
+If a v10 upgrade fails and you pin the image tag back to a 9.x release (for example to restore service while you sort out a blocking extension), **changing the image tag alone is not enough** — you must revert the mounts in the same step.
+
+The v10 three-folder split relies on the application being built into the image. A 9.x image doesn't contain it, so with the split mounts `/var/www/html` ends up nearly empty and the container crash-loops with:
+```
+PHP Warning:  require_once(/var/www/html/bootstrap.php): Failed to open stream: No such file or directory
+PHP Fatal error:  Uncaught Error: Failed opening required '/var/www/html/bootstrap.php'
+```
+The site returns **502** because nginx has no working PHP-FPM upstream.
+
+So when reverting to a 9.x image, put the whole-folder mount back for `espocrm`, `espocrm-daemon` and `espocrm-websocket`:
+```yaml
+volumes:
+  - ./data/espocrm:/var/www/html
+```
+Then recreate the containers with `command.sh stop` / `command.sh start` (not `docker restart`, which won't re-read the compose file). Re-apply the split mounts when you move forward to v10 again.
+
+### 500 error / cannot log in after reverting from v10 to 9.x
+
+After reverting to a 9.x image, the login page may return **500** even though the containers are up and the site root returns 200. The application log shows:
+```
+CRITICAL: InjectableFactory: Class 'Espo\Core\Authentication\Hook\Hooks\UsernameFailedAttemptsLimit' does not exist. :: GET /Settings
+CRITICAL: InjectableFactory: Class 'Espo\Core\Authentication\Hook\Hooks\UsernameFailedAttemptsLimit' does not exist. :: GET /I18n
+```
+
+Cause: the v10 container rebuilt `data/cache` before its migration failed. That cache references classes that only exist in v10, and `data` is a shared folder, so it survives the revert. The 9.x code then loads the v10 cache and dies on every authenticated bootstrap call — `GET /Settings` and `GET /I18n` are exactly the two calls the login screen makes, which is why it looks like login is broken specifically.
+
+Fix — clear the cache and rebuild:
+```
+sudo rm -rf /var/www/espocrm/data/espocrm/data/cache/*
+sudo docker exec --user www-data espocrm php command.php rebuild
+```
+The rebuild should print `Rebuild has been done.` and exit 0. Verify with the endpoints rather than just the homepage — `/api/v1/Settings` and `/api/v1/I18n` should both return 200:
+```
+curl -sk -o /dev/null -w '%{http_code}\n' https://<your-domain>/api/v1/Settings
+```
+
+The same reasoning applies in reverse: clear the cache before moving the image forward to v10 again, so the new code never reads a cache built by the old one.
 
 ### Blank page, or missing buttons/styling, for everyone (not just one browser or user)
 
