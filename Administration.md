@@ -920,7 +920,7 @@ Most common problems that we've encountered and that you should monitor:
 - Third-party apps (e.g. SendGrid, Outlook) failing, because of changed permissions or credentials expired, resulting in e.g. emails not being sent
 - People do multiple attempts at password recovery but still fail in the end [to do: no monitoring solution for this yet]
 
-With EspoCRM, monitoring comprises the server on which it runs, i.e. the virtual machine, and the application itself. In the following, we will refer to a few Azure concepts:
+With EspoCRM, monitoring comprises the server on which it runs, i.e. the virtual machine, the application itself, and optionally the external database (mySQL). In the following, we will refer to a few Azure concepts:
 - **metric**: the thing that you want to measure, and how, e.g. available memory
 - **alert**: what is created when the metric is above/below threshold
 - **action**: whatever you want to do when an alert is created, e.g. send an email
@@ -1024,8 +1024,11 @@ We use both: host metrics for the general health alerts, guest metrics for the d
   | 510-shared-es      | shared-infrastructure | 510 - Emergency Support           |
   | 510-shared-general | shared-infrastructure | 510 - General                     |
   | 510-shared-wl      | shared-infrastructure | 510 - Water and Landscape         |
-  - still under `Customize infrastructure monitoring`, select `Performance counters`: on and `OpenTelemetry metrics`: on, then `Save`.
-    - leave `OpenTelemetry per process metrics` off unless you really need per-process detail: the performance counters are free, the per-process ones are not
+  - still under `Customize infrastructure monitoring`, select
+    - `Performance counters`: on
+    - `OpenTelemetry metrics`: on
+    - `OpenTelemetry per process metrics`: off
+- save and create
 - the metrics will now be visible on the VM page > `Monitor`; be patient, it takes 15-30 minutes before the first ones show up, and until then the charts stay empty even though everything is configured correctly
 - **clean up what Azure created behind your back**: even with `Enable recommended alerts` off, Azure still creates an action group `VMI-ActionGroup-<vm-name>` and a metric alert `VM Availability - <vm-name>`. The action group notifies whoever clicked `Enable`, personally, which we want to avoid, and the alert duplicates `espocrm-vm-unavailable` below. Delete both from the Azure Portal > resource group of the VM.
 
@@ -1104,6 +1107,34 @@ Then we need to create the actual alert rule:
 > EOF
 > sudo chmod +x /etc/cron.weekly/autoremove-kernels
 > ```
+
+## Monitoring the database [optional]
+
+This applies **only** if EspoCRM uses an external [Azure Database for MySQL flexible server](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/overview). If the database runs in the `espocrm-db` container on the VM itself, it shares the VM's filesystem and is already covered by `espocrm-vm-disk-full` above, there is nothing extra to set up.
+ 
+Two things are worth alerting on. Both make EspoCRM fail in ways that are easy to mistake for an application bug:
+ 
+- **storage filling up**: when the database reaches its storage limit the server switches to read-only. EspoCRM keeps loading and showing records, but every save silently fails or throws an error, which looks like a permissions or workflow problem rather than a full disk.
+- **connections running out**: EspoCRM cannot reach the database at all, and you get Error 500 on every page. The application log shows connection errors, not something recognisably about the database being at its limit.
+
+The rules are created on the database resource rather than on the VM, but they use the same action group as everything else:
+ 
+- from the Azure Portal > Azure Database for MySQL flexible server resource go to `Monitoring` > `Alerts` > `+ Create` > `Alert rule`; the scope is already the database
+- under `Condition` click `See all signals`, pick the signal from the table below and set the threshold
+- under `Actions` select `espocrm-action-group`
+- under `Details` set the severity and the name from the table, then `Review + create`
+
+| Signal               | Operator     | Threshold                           | Aggregation | Lookback period | Check every | Severity      | Alert rule name           |
+| -------------------- | ------------ | ----------------------------------- | ----------- | --------------- | ----------- | ------------- | ------------------------- |
+| `Storage percent`    | Greater than | `85`                                | Average     | 15 minutes      | 5 minutes   | `1 - Error`   | `espocrm-db-storage`      |
+| `Active connections` | Greater than | 80% of `max_connections`, see below | Average     | 5 minutes       | 1 minute    | `2 - Warning` | `espocrm-db-connections`  |
+ 
+Under `Advanced options` set `Automatically resolve alerts` on, so that you also get notified when the problem is over, same as for the VM rules.
+
+Notes:
+- When `espocrm-db-storage` fires, clean up before scaling up: see [Cleaning MySQL database](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#cleaning-mysql-database) and [Setting binary logs expiry policy](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-binary-logs-expiry-policy). In our experience most of the growth is deleted records that were never purged and logs kept for the default 30 days, both of which are recoverable for free. Resizing is non-reversible.
+- For `espocrm-db-connections`, there is no percentage metric here, so you have to know your own limit before you can set a threshold. `max_connections` depends on the SKU and changes when you scale the server, so look it up rather than assuming: Portal > database resource > `Settings` > `Server parameters`, search for `max_connections`.
+- Both rules are metric alerts, which means they only fire while the database is running and reporting metrics. We don't need a separate availability metric because if the database is down then the [availability test](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#availability) will fire.
 
 
 
