@@ -431,6 +431,11 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
      error: Migration failed: customizations may be incompatible with the new version.
      ```
      Useful detail: this fails during *prepare* migrations, i.e. **before** the database schema is touched, so nothing ends up half-migrated. The `espocrm` container will restart-loop on this error until you either install a compatible Advanced Pack or pin the image back to the previous version. To install the extension you need a working admin UI, so pin back first — see **Reverting to a 9.x image after a failed v10 upgrade** under Troubleshooting.
+   * Confirmed a **third** time on a 9.3.9 → 10.0.6 upgrade (August 2026), again cleared with 3.13.6. This time it was caught *before* starting, which is much cheaper than recovering from the restart loop — so make this a routine pre-flight step rather than something you discover from a failed migration. Read the installed set straight from the database and check **every** extension, not just Advanced Pack:
+     ```sql
+     SELECT name, version, is_installed FROM extension WHERE deleted = 0;
+     ```
+     If you update an extension at this point, re-take any "before" measurements you have already captured — the extension versions you would otherwise compare against are now stale.
 2. Review if there is enough disk space for the upgrade
    * SSH into VM
    * Review system information that is shown, or run `df -h`
@@ -475,7 +480,13 @@ Some major versions need a few extra one-time steps on top of the standard flow 
 
 ### v10: application directory mount migration
 
-From v10 onwards, the app itself is already built into the Docker image, so it no longer needs its own folder shared with the container. Only three folders still need to be shared: `data`, `custom`, and `client/custom`. This means a one-time change is needed in `/var/www/espocrm/docker-compose.yaml`.
+From v10 onwards, the app itself is already built into the Docker image, so it no longer needs its own folder shared with the container. Only three folders still need to be shared: `data`, `custom`, and `client/custom`. This means a one-time change is needed in the compose file.
+
+Check what that file is actually called before you start — installs differ, and a command pointed at the wrong spelling silently does nothing useful rather than erroring clearly:
+```
+ls /var/www/espocrm/docker-compose.y*
+```
+It may be `docker-compose.yml` **or** `docker-compose.yaml`. The commands below use `.yaml`; substitute whichever your instance has.
 
 For the `espocrm`, `espocrm-daemon` and `espocrm-websocket` containers, replace:
 ```yaml
@@ -499,12 +510,26 @@ Before restarting anything, check the file is still valid:
 ```
 sudo docker compose -f /var/www/espocrm/docker-compose.yaml config
 ```
-Then stop and start everything together to apply the change:
+
+Then apply the change — **and mind the order, because it depends on whether the v10 image has been pulled yet.**
+
+If you have *not* pulled it yet (the usual case, and always the case when the image tag is floating like `espocrm/espocrm:fpm`), do **not** run `stop`/`start` here. `start` would bring the containers back up on the **old cached 9.x image with the new v10 mounts**, which empties `/var/www/html` and crash-loops — the exact failure described under **Reverting to a 9.x image after a failed v10 upgrade**. Instead, go straight to the upgrade and let it land both changes at once:
+```
+sudo /var/www/espocrm/command.sh upgrade
+```
+`command.sh upgrade` is `docker compose pull` followed by `docker compose up -d`, so it re-reads the compose file: the new image and the new mounts are applied together in a single container recreation. This was used successfully for a 9.3.9 → 10.0.6 upgrade in August 2026.
+
+Only if the target image is already present locally, stop and start everything together instead:
 ```
 sudo /var/www/espocrm/command.sh stop
 sudo /var/www/espocrm/command.sh start
 ```
-A plain `docker restart` isn't enough here — it doesn't re-read the docker-compose.yaml file, so the folder change wouldn't actually take effect.
+A plain `docker restart` isn't enough in either case — it doesn't re-read the compose file, so the folder change wouldn't actually take effect.
+
+It is also worth clearing `data/cache` before the new image starts, so v10 never reads a cache built by 9.x (the mirror image of the problem described under **500 error / cannot log in after reverting from v10 to 9.x**):
+```
+sudo rm -rf /var/www/espocrm/data/espocrm/data/cache/*
+```
 
 ### Refresh nginx-served front-end (mandatory for v10).
 
@@ -590,14 +615,26 @@ This is expected during the upgrade window and is usually not a fault. On startu
 
 So the containers keep waiting until both maintenance mode is disabled and cron is re-enabled — i.e. until you complete the "After upgrading" steps. (The earlier guidance blamed maintenance mode alone; cron being disabled keeps them waiting too.)
 
-Normal fix: just finish the "After upgrading" steps — disable maintenance mode and re-enable cron in Administration > Settings. Within a restart cycle or two the daemon and websocket will go to `Up` and stay there. You can confirm the gate is clear by running:
+Normal fix: just finish the "After upgrading" steps — disable maintenance mode and re-enable cron in Administration > Settings. You can confirm the gate is clear by running:
 ```
 sudo docker exec espocrm bin/command app-check
 ```
 
 All four lines should read `OK` and the command should exit 0.
 
-Only if they stay stuck after both are cleared: turn maintenance mode off directly in the config file and restart:
+**They may not recover on their own, though — don't wait it out.** Earlier guidance said they would go `Up` "within a restart cycle or two"; in practice they can stay `Restarting` for ten minutes or more after the gate is genuinely clear. The reason is Docker's restart backoff: each failed start increases the delay, up to about a minute, so the container keeps replaying failures from *before* you fixed anything. Once `app-check` exits 0, just reset the backoff explicitly:
+```
+sudo docker restart espocrm-daemon espocrm-websocket
+```
+They should come up immediately and stay up. Confirm there is genuinely no new output rather than trusting the accumulated log:
+```
+sudo docker logs espocrm-daemon --since 2m
+```
+This should print nothing, and `docker ps` should show the uptimes growing.
+
+A useful sanity check while diagnosing: run `app-check` **inside the stuck container itself** (`sudo docker exec espocrm-daemon bin/command app-check`). If that exits 0 while the container is still cycling, the gate is clear and you are looking at backoff, not a real failure.
+
+Only if they stay stuck after both are cleared **and** a restart hasn't helped: turn maintenance mode off directly in the config file and restart:
 ```
 sudo nano /var/www/espocrm/data/espocrm/data/config.php
 ```
@@ -606,6 +643,19 @@ Find `'maintenanceMode' => true`, and change `true` to `false` (keep the comma a
 ```
 sudo /var/www/espocrm/command.sh restart
 ```
+
+### `nginx -s reload` fails with "host not found in upstream"
+
+During the upgrade window a reload can fail like this:
+```
+nginx: [emerg] host not found in upstream "espocrm-websocket:8080" in /etc/nginx/conf.d/default.conf:60
+```
+
+This is a **symptom, not a separate fault**. nginx resolves its upstreams at config-load time, and `espocrm-websocket` is unresolvable while it is restart-cycling on the maintenance-mode/cron gate described above. Clear that gate first (and restart the container if backoff is holding it down), then run the reload again — it will succeed.
+
+Two things worth knowing while it is failing:
+- The reload failing does **not** break the site. The old config stays loaded, and refreshed `client/`/`public/` files are served straight from disk, so a front-end refresh still takes effect without the reload.
+- Warnings about `the "listen ... http2" directive is deprecated` in the same output are unrelated and harmless; only the `[emerg]` line matters.
 
 ### 404 error on the page itself, after a v10 mount migration
 
