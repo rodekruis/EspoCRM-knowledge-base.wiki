@@ -458,6 +458,12 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
       * SSH into the VM
       * Run `sudo apt-get update && sudo apt-get upgrade`
 7. Disable cron in EspoCRM: Administration > Settings > Disable Cron
+8. Pin the infrastructure image tags, so that upgrading EspoCRM doesn't also upgrade your database engine and web server — see **The upgrade also upgrades MariaDB and nginx — pin them first** under Major version upgrades. Also note the currently resolved images for every container, so any drift is visible afterwards:
+   ```
+   for c in espocrm espocrm-db espocrm-nginx espocrm-websocket espocrm-daemon; do
+     sudo docker inspect $c --format "$c: {{.Config.Image}} {{.Image}}"
+   done
+   ```
 
 ## Upgrade
 
@@ -472,7 +478,8 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
 1. Disable maintenance mode in EspoCRM
 2. Enable cron in EspoCRM
 3. Review if everything still works as expected. Monitor the logs carefully for any errors that might pop up. It is also recommended to do a general test of running flows and if everything still seems to work as expected. If the site looks blank, broken, or shows a 404, see Troubleshooting below.
-4. Clear your browser's cache/data as a standard step after any upgrade — old cached files can cause buttons or parts of the page to go missing, even though nothing is actually wrong. See **Some users see missing buttons or a partially empty screen** below.
+4. Check whether the database engine moved during the upgrade, and repair it if it did — `bin/command app-check` reports `Database: OK` even when it has, so this needs checking explicitly. See **The upgrade also upgrades MariaDB and nginx — pin them first**.
+5. Clear your browser's cache/data as a standard step after any upgrade — old cached files can cause buttons or parts of the page to go missing, even though nothing is actually wrong. See **Some users see missing buttons or a partially empty screen** below.
 
 ## Major version upgrades
 
@@ -595,6 +602,48 @@ EspoCRM 8.4.x requires PHP <8.4, but the 9.3.x and 10.x images ship PHP 8.4. PHP
 Fix: step through a PHP 8.3 image first. The newest v9 image still on PHP 8.3 is 9.2.7-fpm (PHP 8.3.29). Bringing the stack up on that image lets the online upgrader step 8.4.x → 9.0 → 9.1 → 9.2 under a PHP the older packages accept; from 9.3 onward the PHP 8.4 images are fine.
 
 Rule of thumb: before a major jump, confirm your current version supports the PHP in the target image. If it doesn't, step through the highest release that shares a PHP your current version accepts, then continue.
+
+### The upgrade also upgrades MariaDB and nginx — pin them first
+
+`command.sh upgrade` is `docker compose pull` followed by `docker compose up -d`. That pull re-resolves **every** floating tag in the compose file, not just EspoCRM's. Our default compose uses `mariadb:latest` and `nginx`, so an EspoCRM upgrade quietly carries a **database engine upgrade** with it.
+
+This is not hypothetical. During the 9.3.9 → 10.0.6 upgrade (August 2026) MariaDB went from **12.0.2 to 12.3.3** without anyone choosing it. The database container log showed:
+
+```
+[Note] [Entrypoint]: MariaDB upgrade (mariadb-upgrade or creating healthcheck users) required, but skipped due to $MARIADB_AUTO_UPGRADE setting
+[Note] Starting MariaDB 12.3.3-MariaDB-ubu2404 ...
+```
+
+So the engine was running against the *previous* version's system tables, with the vendor-required `mariadb-upgrade` never run. Nothing surfaced this: the site worked, `docker ps` showed healthy, and `bin/command app-check` still reported `Database: OK`. It was only found by inspecting the container directly.
+
+**Prevention** — before upgrading, pin the tiers that should never move on their own to whatever is currently running, and let the bundled DB self-heal if it ever does change:
+
+```yaml
+  espocrm-db:
+    image: mariadb:12.3          # was: mariadb:latest
+    environment:
+      MARIADB_AUTO_UPGRADE: "1"  # run the required upgrade instead of skipping it
+
+  espocrm-nginx:
+    image: nginx:1.31            # was: nginx
+```
+
+Leave `espocrm/espocrm:fpm` floating — that tag *is* the upgrade mechanism, and pinning it stops `command.sh upgrade` from doing anything. `certbot/certbot` can stay floating too; it runs `--rm` and benefits from being current.
+
+**Detection and repair** — add this to your post-upgrade checks:
+
+```
+sudo docker exec espocrm-db sh -c 'mariadb-upgrade --check-if-upgrade-is-needed -u root -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+It should say the installation is already upgraded. If instead it reports a version jump and `Check required!`, take a backup and run it for real:
+
+```
+sudo /var/www/espocrm/command.sh backup
+sudo docker exec espocrm-db sh -c 'mariadb-upgrade -u root -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+Every table should report `OK`, ending with `Phase 8/8: Running 'FLUSH PRIVILEGES'`. A missing `mysql_upgrade_info` file in `/var/www/espocrm/data/mariadb/data/` means the upgrade has never run on that data directory.
 
 ## Troubleshooting
 
