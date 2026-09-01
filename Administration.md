@@ -1104,7 +1104,7 @@ With EspoCRM, monitoring comprises the server on which it runs, i.e. the virtual
 and a few Azure resources that implement these concepts:
 - **Metric alert rule**: the rule that defines when a certain metric is above/below threshold
 - **Log search alert rule**: the same, but for things that are not available as a ready-made metric and have to be queried from stored logs instead
-- **Data collection rule**: what tells the agent running on the VM which measurements to collect, and where to send them
+- **Data collection rule** (DCR): what tells the agent running on the VM which measurements to collect, and where to send them
 - **Log Analytics workspace**: where logs and log-based measurements are stored, and where you query them with KQL
 - **Action group**: a set of actions that are taken following one or more alerts
 
@@ -1120,57 +1120,6 @@ Create the action group **first**: every alert rule below (both VM and EspoCRM) 
 - click `Review + create` > `Create`
 
 Prefer a shared mailbox or a distribution list rather than a personal address, so that alerts survive people leaving the team.
-
-## Monitoring EspoCRM
-
-EspoCRM already stores logs, and since v8.3 [can make them visible from the UI](https://docs.espocrm.com/administration/log/#admin-ui). Still, it can't measure specific metrics nor take actions. For this, we will use again the Azure machinery.
-
-
-### Error logs
-
-The number of error logs captures all problems related to formula scripts/flowcharts, third-party apps being unavailable, and failed CRUD operations on records. How to set it up:
-
-- Create a Log Analytics workspace in Azure
-- Create an Application Insights resource in Azure, and link it to the Log Analytics workspace that you just created.
-- Install the [azure-monitor-logs](https://github.com/rodekruis/EspoCRM-knowledge-base/tree/main/extensions/azure-monitor-logs#azure-monitor-logs) extension in EspoCRM and send logs to the Application Insights.
-- from the Azure Portal > App Insights resource go to `Monitoring` > `Alerts` > `+ Create` > `Alert rule` and select
-  - Signal name: `Custom log search`
-  - Search query:
-  ```kusto
-    traces
-    | where cloud_RoleName == "vm-name"
-    | where severityLevel >= 3
-    | summarize Errors = count() by cloud_RoleName
-  ```
-  replace `vm-name` with what you configured in EspoCRM `data/config-internal.php` > `azureMonitorLogs` > `roleName`
-  - Measure: `Errors`
-  - Aggregation type: `Total`
-  - Aggregation granularity: `15 minutes`
-  - Alert logic > Operator: `Greater than`, Threshold value: 0, Frequency of evaluation: `10 minutes`
-- click `Next: Actions >` then select `espocrm-action-group`.
-- click `Next: Details >` then select 
-  - Severity: `2 - Warning`
-  - Alert rule name: `espocrm-logs-alert`
-  - Advanced options > Mute actions: on, Mute actions for: 1 hour
-
-
-### Availability
-
-Availability measures whether EspoCRM is working and accessible or is down or inaccessible. It is measured as number of successful HTTP(S) requests to the application, from an external probe. It captures issues such as SSL certificate expired, database is down, too many concurrent jobs / RAM is full, etc. How to set it up:
-
-- from the Azure Portal > App Insights resource go to `Investigate` > `Availability` > `+ Add Standard test` and select
-  - Name: `availability-test`
-  - URL: `http(s)://<your-espo-url-or-ip>/api/v1/App/user`
-  - Parse dependent requests: off
-  - Enable retries for availability test failures: on
-  - [if using SSL] Enable SSL certificate validity: on
-  - Test frequency: 5 min
-  - Test locations: 5
-  - Success criteria > Test Timeout: 120 seconds, HTTP Response: on, Response code equals: 401
-  - Alerts: `Enabled`
-- The results of this test will be stored in Applications Insights under the table `AppAvailabilityResults`.
-- Go to `Monitoring` > `Alerts` > `Alert rules` and select the newly created alert rule `availability-test-<app-insights-name>`.
-- Under `Alert rule configuration` > `Actions` select `espocrm-action-group`.
 
 ## Monitoring the VM
 
@@ -1229,7 +1178,7 @@ Under `Advanced options` set `Automatically resolve alerts` on, so that you also
 
 This is the problem we hit most often, and the one host metrics **cannot** see: Azure measures disk I/O, not how full the filesystem is. The agent has to report it from inside the machine, and the values have to be stored in a Log Analytics workspace, where we can query them with KQL.
 
-- create a Log Analytics workspace in Azure (you should have created one earlier already for the EspoCRM logs)
+- create a Log Analytics workspace in Azure
 - type `Data collection rules` in the search bar at the top of the Azure Portal; depending on the portal version it is not always visible under `Monitor`
 - `+ Create a data collection rule` and select
   - Rule Name: `espocrm-disk-dcr`, same resource group and same region as the workspace
@@ -1311,6 +1260,75 @@ Notes:
 - When `espocrm-db-storage` fires, clean up before scaling up: see [Cleaning MySQL database](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#cleaning-mysql-database) and [Setting binary logs expiry policy](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-binary-logs-expiry-policy). In our experience most of the growth is deleted records that were never purged and logs kept for the default 30 days, both of which are recoverable for free. Resizing is non-reversible.
 - For `espocrm-db-connections`, there is no percentage metric here, so you have to know your own limit before you can set a threshold. `max_connections` depends on the SKU and changes when you scale the server, so look it up rather than assuming: Portal > database resource > `Settings` > `Server parameters`, search for `max_connections`.
 - Both rules are metric alerts, which means they only fire while the database is running and reporting metrics. We don't need a separate availability metric because if the database is down then the [availability test](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#availability) will fire.
+
+## Monitoring EspoCRM
+
+EspoCRM already stores logs, and since v8.3 [can make them visible from the UI](https://docs.espocrm.com/administration/log/#admin-ui). Still, it can't measure specific metrics nor take actions. For this, we will use again the Azure machinery.
+
+### Error logs
+
+The number of error logs captures all problems related to formula scripts/flowcharts, third-party apps being unavailable, and failed CRUD operations on records. To collect logs from EspoCRM, we will use a Data Collection Rule linked to a Log Analytics workspace.
+
+First, check that the Azure Monitor Agent is set up. It is, if you followed [Monitoring the VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#monitoring-the-vm). To be sure, from the Azure Portal > Virtual machine resource go to `Settings` > `Extensions + applications` and look for `AzureMonitorLinuxAgent`. It must also be able to access the logs, you can test it with
+```bash
+sudo -u azuremonitoragent head -n 1 /var/www/espocrm/data/espocrm/data/logs/espo-$(date +%F).log
+```
+if this fails with `Permission denied`, make the path traversable (`chmod o+x` on each parent), the files readable (`chmod o+r`) and fix the umask of whatever writes them, or tomorrow's file will be unreadable again.
+
+Then, set up the Data Collection Rule:
+- Create a Log Analytics workspace in Azure (you should have done it already for monitoring the VM)
+- Get [this script](to-add-later), fill in the variables at the top, then run it with the [Az module](https://learn.microsoft.com/en-us/powershell/azure/install-azure-powershell) installed. This script creates:
+  - a custom table `espocrmlogs_CL` in the Log Analytics workspace
+  - a DCR that collects the EspoCRM logs, parse them, and saves them in `espocrmlogs_CL`
+
+Before going further, check that the data is actually arriving; it takes about 15 minutes. From the Azure Portal > Log Analytics workspace go to `Logs` and run
+
+```kusto
+espocrmlogs_CL
+| project TimeGenerated, TimeStamp, Severity, Message
+| order by TimeGenerated desc
+| take 20
+```
+
+Don't continue until this returns rows with `Severity` filled in. Only new logs are collected, so go back to EspoCRM and trigger an error (e.g. a formula script with `1/0;`).
+
+Then set up the Alert rule:
+- from the Azure Portal > Log Analytics workspace go to `Monitoring` > `Alerts` > `+ Create` > `Alert rule` and select
+  - Signal name: `Custom log search`
+  - Search query:
+```kusto
+    espocrmlogs_CL
+    | where Severity in ("ERROR", "CRITICAL", "ALERT", "EMERGENCY")
+    | summarize Errors = count() by Computer
+```
+  - Measure: `Errors`
+  - Aggregation type: `Total`
+  - Aggregation granularity: `15 minutes`
+  - Alert logic > Operator: `Greater than`, Threshold value: 0, Frequency of evaluation: `10 minutes`
+- click `Next: Actions >` then select `espocrm-action-group`
+- click `Next: Details >` then select
+  - Severity: `2 - Warning`
+  - Alert rule name: `espocrm-applog-alert`
+  - Advanced options > Mute actions: on, Mute actions for: 1 hour
+
+### Availability
+
+Availability measures whether EspoCRM is working and accessible or is down or inaccessible. It is measured as number of successful HTTP(S) requests to the application, from an external probe. It captures issues such as SSL certificate expired, database is down, too many concurrent jobs / RAM is full, etc. How to set it up:
+
+- Create an Application Insights resource in Azure, workspace-based, linked to the Log Analytics workspace you already have.
+- from the Azure Portal > App Insights resource go to `Investigate` > `Availability` > `+ Add Standard test` and select
+  - Name: `availability-test`
+  - URL: `http(s)://<your-espo-url-or-ip>/api/v1/App/user`
+  - Parse dependent requests: off
+  - Enable retries for availability test failures: on
+  - [if using SSL] Enable SSL certificate validity: on
+  - Test frequency: 5 min
+  - Test locations: 5
+  - Success criteria > Test Timeout: 120 seconds, HTTP Response: on, Response code equals: 401
+  - Alerts: `Enabled`
+- The results of this test will be stored in Applications Insights under the table `AppAvailabilityResults`.
+- Go to `Monitoring` > `Alerts` > `Alert rules` and select the newly created alert rule `availability-test-<app-insights-name>`.
+- Under `Alert rule configuration` > `Actions` select `espocrm-action-group`.
 
 
 
