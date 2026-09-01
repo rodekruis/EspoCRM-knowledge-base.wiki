@@ -467,6 +467,23 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
 
 ## Upgrade
 
+First check that the instance is actually upgradeable by the standard path — on a legacy whole-folder mount it is not, and the steps below will do nothing:
+```
+sudo docker logs espocrm 2>&1 | head -20
+```
+If you see this, **skip to Major version upgrades and do the mount migration instead** — that migration *is* the upgrade for this instance:
+```
+warning: LEGACY INSTALLATION METHOD DETECTED.
+warning: Do not mount /var/www/html directly. Instead, mount the following directories separately:
+warning:   /var/www/html/custom
+warning:   /var/www/html/data
+warning:   /var/www/html/client/custom
+warning: No further EspoCRM upgrades will be available.
+```
+The v10 image refuses to run the online upgrader while `/var/www/html` is mounted whole, so `command.sh upgrade` completes without upgrading anything. This is easy to miss because the site keeps working normally. One instance ran **9.1.1 application code under a 10.0.3 image for three weeks** this way (September 2026).
+
+Related trap: with a whole-folder mount the application code comes from the **host**, so the image tag tells you nothing about the running version. Check the version itself — `sudo grep -m1 "'version'" /var/www/espocrm/data/espocrm/data/config.php` before v10, and `sudo docker exec espocrm bin/command version` from v10 onward.
+
 1. SSH into the VM
 2. Run `sudo wget -N https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh && sudo bash install.sh --command`
 3. If crossing a major version boundary, complete the relevant one-time migration in **Major version upgrades** below first.
@@ -478,6 +495,7 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
 1. Disable maintenance mode in EspoCRM
 2. Enable cron in EspoCRM
 3. Review if everything still works as expected. Monitor the logs carefully for any errors that might pop up. It is also recommended to do a general test of running flows and if everything still seems to work as expected. If the site looks blank, broken, or shows a 404, see Troubleshooting below.
+4. **Actually create and save a record** on your customised entities — don't rely on the site loading. Browsing, list views and dashboards are all *read* paths and stay green even when every save is failing. Leave optional fields empty while testing, since that is what exposes newly-strict behaviour. If a save fails, check `data/espocrm/data/logs/` and see "Saving a record fails after upgrading to v10" under Troubleshooting.
 4. Check whether the database engine moved during the upgrade, and repair it if it did — `bin/command app-check` reports `Database: OK` even when it has, so this needs checking explicitly. See **The upgrade also upgrades MariaDB and nginx — pin them first**.
 5. Clear your browser's cache/data as a standard step after any upgrade — old cached files can cause buttons or parts of the page to go missing, even though nothing is actually wrong. See **Some users see missing buttons or a partially empty screen** below.
 
@@ -603,9 +621,28 @@ Fix: step through a PHP 8.3 image first. The newest v9 image still on PHP 8.3 is
 
 Rule of thumb: before a major jump, confirm your current version supports the PHP in the target image. If it doesn't, step through the highest release that shares a PHP your current version accepts, then continue.
 
+**This applies to the online upgrader only — not to the v10 mount migration.** The gate above exists because the online upgrader *downloads* an upgrade package and validates it against the version you are coming from. Once you move to the v10 three-folder mounts, the application is supplied by the image and the container runs its bundled *migrations* instead, so no package is downloaded and no PHP check against the old version applies. A 9.1.1 → 10.0.6 upgrade (September 2026) went straight onto the PHP 8.4 image this way and migrated cleanly, with no 9.2.7 hop.
+
+Before adding a stepping-stone hop, check whether the target image actually contains a migration step for your current version — if it does, the hop is unnecessary:
+```
+sudo docker run --rm --entrypoint sh espocrm/espocrm:fpm -c 'ls application/Espo/Core/Upgrades/Migrations'
+```
+The 10.0.6 image lists `V7_2` through `V10_0`, so it can migrate a 9.1 instance directly.
+
 ### The upgrade also upgrades MariaDB and nginx — pin them first
 
 `command.sh upgrade` is `docker compose pull` followed by `docker compose up -d`. That pull re-resolves **every** floating tag in the compose file, not just EspoCRM's. Our default compose uses `mariadb:latest` and `nginx`, so an EspoCRM upgrade quietly carries a **database engine upgrade** with it.
+
+**Treat the pin as routine maintenance, not only an upgrade step.** Any `docker compose pull` re-resolves these tags — including one run for an unrelated reason — so the drift does not wait for an upgrade. On a 9.1.1 → 10.0.6 upgrade (September 2026) the engine had already moved from **11.7.2 to 12.3.2** weeks before anyone started upgrading, with `mariadb-upgrade` never run. Nothing indicated it: the site worked, `docker ps` was healthy, and `app-check` reported `Database: OK`.
+
+What finally surfaced it was a **backup failing**, which is worth recognising because it is the likeliest way you will meet this:
+```
+mariadb-dump: Couldn't execute 'SHOW FUNCTION STATUS WHERE Db = 'espocrm'':
+Column count of mysql.proc is wrong. Expected 22, found 21.
+Created with MariaDB 110702, now running 120302.
+Please use mariadb-upgrade to fix this error (1558)
+```
+Note the failure mode: `mariadb-dump` exits non-zero but still writes a large, complete-looking `.sql` file. Always check the exit status and confirm the dump ends with `-- Dump completed`, or you will carry a truncated backup into the upgrade. Run `mariadb-upgrade` (below), then re-take the dump.
 
 This is not hypothetical. During the 9.3.9 → 10.0.6 upgrade (August 2026) MariaDB went from **12.0.2 to 12.3.3** without anyone choosing it. The database container log showed:
 
@@ -652,6 +689,46 @@ To check what's going on inside any container, you can view its logs:
 sudo docker logs <container-name> --tail 100
 ```
 Replace `<container-name>` with the one you want to check, e.g. `espocrm`, `espocrm-nginx`, `espocrm-daemon`, `espocrm-websocket`, or `espocrm-db`. Add `-f` at the end to keep watching new lines as they come in, instead of just showing the last 100.
+
+### Saving a record fails after upgrading to v10 (`array\at` and other strict formula functions)
+
+After a successful v10 upgrade the site loads, lists and dashboards work, and `app-check` is all `OK` — but **creating or saving a record fails**. The application log (`data/espocrm/data/logs/`) shows:
+```
+CRITICAL: (0) Before-save formula script failed. Function array\at;
+Cannot access array value by non-existing index 1. :: POST /<Entity>
+```
+
+Cause: **v10 made `array\at` strict.** Given an index that doesn't exist, 9.x logged `index doesn't exist` and returned `null`; v10 throws a `FunctionRuntimeError`. Because a thrown error aborts the *entire* before-save script, the whole save fails — not just that one line.
+
+This bites any formula that indexes an array without checking its length. The usual pattern is splitting an optional field into parts:
+```
+$parts = string\split(someOptionalField, ' ');
+fieldA = array\at($parts, 0);   // fine
+fieldB = array\at($parts, 1);   // throws when the field is empty
+```
+An empty string splits into **one** element, so index 0 succeeds and index 1 throws. The index named in the log tells you how many parts were actually present. Records created by an integration that always populates the field keep working, which is why this often surfaces first as "I can't create a record by hand".
+
+Fix — guard on the length. `if` blocks are lazily evaluated, so this is safe:
+```
+$parts = string\split(someOptionalField, ' ');
+$count = array\length($parts);
+fieldA = null; fieldB = null;
+if ($count > 0) { fieldA = array\at($parts, 0); }
+if ($count > 1) { fieldB = array\at($parts, 1); }
+```
+This restores the 9.x result (`null` for missing parts) without relying on the lenient behaviour.
+
+Two things worth knowing while fixing this:
+
+- **Check every entity, not just the one that failed.** Such blocks are typically copy-pasted between entities, so the same latent break usually exists in more than one place.
+- **The formula may not be where you expect.** Entity Manager writes to `custom/Espo/Custom/Resources/metadata/formula/<Entity>.json`, but a formula shipped by an extension lives under `custom/Espo/Modules/<Module>/Resources/metadata/formula/<Entity>.json`. Editing the extension copy on disk is lost at the next extension update — fix it in the extension source, or override it via Entity Manager. To find the effective script regardless of source:
+  ```
+  sudo docker exec espocrm php -r 'require "/var/www/html/bootstrap.php";
+  $a = new \Espo\Core\Application();
+  echo $a->getContainer()->get("metadata")->get(["formula","<Entity>","beforeSaveCustomScript"]);'
+  ```
+
+Unrelated `WARNING: (400) Field validation failure; ... type: required` lines in the same log are normal — that is ordinary validation for a required field left empty, not an upgrade problem.
 
 ### Daemon and websocket containers stuck after upgrading
 
