@@ -1135,18 +1135,6 @@ Azure offers an out-of-the-box solution called [Azure Monitor](https://learn.mic
 
 Anything the agent collects (the disk counters, and the EspoCRM log files) is governed by a **Data Collection Rule**. A DCR is configuration that lives in Azure, not on the machine: the agent reads it and does what it says.
 
-Each DCR answers five questions:
-
-| Part | Question it answers | Disk DCR | Log-files DCR |
-| --- | --- | --- | --- |
-| Data source | what to collect | performance counters | text log files |
-| Stream | what shape it arrives in | `Microsoft-Perf` | `Custom-Text-espocrmlogs` |
-| Transformation | what to change on the way | nothing | split the line into `Severity`, `Message`, … |
-| Destination | where it goes | Log Analytics workspace, built-in `Perf` table | the same workspace, custom `espocrmlogs_CL` table |
-| Association | which machines it applies to | the VM | the VM |
-
-A built-in table like `Perf` is already there; a custom table has to be created first, must end in `_CL`, and the rule cannot create it for you.
-
 > [!NOTE]
 > A DCR takes effect from the moment it is associated, and never backfills. Whatever was already on disk or already measured stays where it is.
 
@@ -1187,7 +1175,7 @@ This installs the agent and turns on the host metrics.
 
 ### 2. Create the data collection rules
 
-Both rules, the custom log table and both associations are created in one run by [`NewDcrAndTable.ps1`](to-add-later).
+Both rules, the custom log table and both associations are created in one run by [`NewDcrAndTable.ps1`](scripts/CreateDCRAndTable.ps1).
 
 Do not do this from the Azure Portal. For the log files in particular the wizard insists on a Data Collection Endpoint, which this setup does not need — the agent pushes to the DCR, nothing pulls — and it wants the custom table to exist before it will let you finish, while offering to create that table only from inside the same wizard. Scripting it also keeps every instance identical, which clicking does not.
 
