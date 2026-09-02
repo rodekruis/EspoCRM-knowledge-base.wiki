@@ -1117,7 +1117,7 @@ Set it up in this order: the action group first, then collection, then the alert
 
 Create the action group **first**: every alert rule below will refer to it. One action group is enough for the whole application.
 
-- from the Azure Portal > `Monitor` > `Alerts` > `Action groups` > `+ Create` and select
+- from the Azure Portal > `Monitor` > `Alerts` > `+ Create` > `Action group`  and select
   - Resource group: the same one as the VM, so that everything stays together
   - Action group name: `espocrm-action-group`
   - Display name: `espocrm` (or application-specific)
@@ -1140,22 +1140,9 @@ Anything the agent collects (the disk counters, and the EspoCRM log files) is go
 
 ### 1. Run the script
 
-The agent, the custom log table, both DCRs and both associations are created in one run by [`NewDcrAndTable.ps1`](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/scripts/CreateDCRAndTable.ps1).
+The agent, the custom log table, both DCRs and both associations are created in one run by [`NewDcrAndTable.ps1`](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/scripts/CreateDCRAndTable.ps1). Do not do this from the Azure Portal, that creates unnecessary junk.
 
-Do not do this from the Azure Portal, for three reasons. For the log files the wizard insists on a Data Collection Endpoint, which this setup does not need — the agent pushes to the DCR, nothing pulls — and it wants the custom table to exist before it will let you finish, while offering to create that table only from inside the same wizard. The `Monitor` > `Monitor Settings` blade, which is the Portal's way of installing the agent, additionally creates an action group `VMI-ActionGroup-<vm-name>` and a metric alert `VM Availability - <vm-name>` that duplicate what we set up here, the action group notifying whoever clicked the button, personally — you then have to remember to delete both. And scripting keeps every instance identical, which clicking does not.
-
-Before running it:
-
-- create a Log Analytics workspace in Azure, in the same resource group as the VM
-- confirm the agent will be able to read the log files. It reads them as its own user, not as root and not as `www-data`:
-
-```bash
-  sudo -u azuremonitoragent head -n 1 /var/www/espocrm/data/espocrm/data/logs/espo-$(date +%F).log
-```
-
-  If this fails with `Permission denied`, nothing will ever be ingested and Azure will not tell you why. Make each parent directory traversable (`sudo chmod o+x /var/www /var/www/espocrm/...`) and the files readable (`sudo chmod o+r .../espo-*.log`). New files inherit the umask of the process writing them, so if tomorrow's file comes out unreadable again, fix it at the source rather than re-running `chmod` forever.
-
-  On a machine where the agent has never been installed the command fails with "unknown user" instead — that is fine, run the script and come back to this check afterwards.
+Before running it, create a Log Analytics workspace in Azure, in the same resource group as the VM.
 
 Then run the script with the [Az module](https://learn.microsoft.com/en-us/powershell/azure/install-azure-powershell) installed.
 
