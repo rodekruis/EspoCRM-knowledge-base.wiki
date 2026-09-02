@@ -1138,52 +1138,16 @@ Anything the agent collects (the disk counters, and the EspoCRM log files) is go
 > [!NOTE]
 > A DCR takes effect from the moment it is associated, and never backfills. Whatever was already on disk or already measured stays where it is.
 
-### 1. Enable monitoring on the VM
+### 1. Run the script
 
-This installs the agent and turns on the host metrics.
+The agent, the custom log table, both DCRs and both associations are created in one run by [`NewDcrAndTable.ps1`](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/scripts/CreateDCRAndTable.ps1).
 
-- from the Azure Portal > Virtual machine resource go to `Monitor` > `Monitor Settings` and select
-  - `Enable detailed metrics`:
-    - `OpenTelemetry metrics`: on
-    - `[Classic] Log-based metrics`: off
-  - `Type of telemetry`: `Agent-based - Linux`
-  - `Data Collection Endpoint`: leave blank
-  - `Enable recommended alerts`: off
-    - this would otherwise create around 10 alert rules plus a new action group, too messy; the full list is documented under [Azure Monitor Baseline Alerts](https://azure.github.io/azure-monitor-baseline-alerts/services/Compute/virtualMachines/)
-    - note that switching it off reduces but does **not** eliminate what gets created, see the cleanup step below
-  - at the top of the page: `Customize infrastructure monitoring` > `Azure Monitor workspace` > select the workspace corresponding to your Subscription
-
-  | Name               | Resource group        | Subscription                      |
-  | ------------------ | --------------------- | --------------------------------- |
-  | 510-shared-cva     | shared-infrastructure | 510 - Cash and Voucher Assistance |
-  | 510-shared-aa      | shared-infrastructure | 510 - Anticipatory Action         |
-  | 510-shared-cea     | shared-infrastructure | 510 - CEA Thematic Area           |
-  | 510-shared-es      | shared-infrastructure | 510 - Emergency Support           |
-  | 510-shared-general | shared-infrastructure | 510 - General                     |
-  | 510-shared-wl      | shared-infrastructure | 510 - Water and Landscape         |
-
-  - still under `Customize infrastructure monitoring`, select
-    - `Performance counters`: on
-    - `OpenTelemetry metrics`: on
-    - `OpenTelemetry per process metrics`: off
-- save and create
-- the metrics will now be visible on the VM page > `Monitor`; be patient, it takes 15-30 minutes before the first ones show up, and until then the charts stay empty even though everything is configured correctly
-- **clean up what Azure created behind your back**: even with `Enable recommended alerts` off, Azure still creates an action group `VMI-ActionGroup-<vm-name>` and a metric alert `VM Availability - <vm-name>`. The action group notifies whoever clicked `Enable`, personally, which we want to avoid, and the alert duplicates `espocrm-vm-unavailable` below. Delete both from the Azure Portal > resource group of the VM.
-
-> [!NOTE]
-> The **Azure Monitor workspace** selected here is not the same thing as the **Log Analytics workspace** used everywhere else on this page. The first stores Prometheus-style infrastructure metrics; the second stores logs and is what the DCRs and every KQL query below refer to. Similar names, different resources; do not substitute one for the other.
-
-### 2. Create the data collection rules
-
-Both rules, the custom log table and both associations are created in one run by [`NewDcrAndTable.ps1`](scripts/CreateDCRAndTable.ps1).
-
-Do not do this from the Azure Portal. For the log files in particular the wizard insists on a Data Collection Endpoint, which this setup does not need — the agent pushes to the DCR, nothing pulls — and it wants the custom table to exist before it will let you finish, while offering to create that table only from inside the same wizard. Scripting it also keeps every instance identical, which clicking does not.
+Do not do this from the Azure Portal, for three reasons. For the log files the wizard insists on a Data Collection Endpoint, which this setup does not need — the agent pushes to the DCR, nothing pulls — and it wants the custom table to exist before it will let you finish, while offering to create that table only from inside the same wizard. The `Monitor` > `Monitor Settings` blade, which is the Portal's way of installing the agent, additionally creates an action group `VMI-ActionGroup-<vm-name>` and a metric alert `VM Availability - <vm-name>` that duplicate what we set up here, the action group notifying whoever clicked the button, personally — you then have to remember to delete both. And scripting keeps every instance identical, which clicking does not.
 
 Before running it:
 
 - create a Log Analytics workspace in Azure, in the same resource group as the VM
-- confirm the agent is there: Azure Portal > Virtual machine resource > `Settings` > `Extensions + applications`, look for `AzureMonitorLinuxAgent`
-- confirm the agent can read the log files. It reads them as its own user, not as root and not as `www-data`:
+- confirm the agent will be able to read the log files. It reads them as its own user, not as root and not as `www-data`:
 
 ```bash
   sudo -u azuremonitoragent head -n 1 /var/www/espocrm/data/espocrm/data/logs/espo-$(date +%F).log
@@ -1191,12 +1155,27 @@ Before running it:
 
   If this fails with `Permission denied`, nothing will ever be ingested and Azure will not tell you why. Make each parent directory traversable (`sudo chmod o+x /var/www /var/www/espocrm/...`) and the files readable (`sudo chmod o+r .../espo-*.log`). New files inherit the umask of the process writing them, so if tomorrow's file comes out unreadable again, fix it at the source rather than re-running `chmod` forever.
 
-Then fill in the variables at the top of the script and run it with the [Az module](https://learn.microsoft.com/en-us/powershell/azure/install-azure-powershell) installed. Expect `StatusCode : 200` (or `202`, the table is created asynchronously) from the table call, and `ProvisioningState : Succeeded` from the deployment.
+  On a machine where the agent has never been installed the command fails with "unknown user" instead — that is fine, run the script and come back to this check afterwards.
+
+Then run the script with the [Az module](https://learn.microsoft.com/en-us/powershell/azure/install-azure-powershell) installed.
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File ./NewDcrAndTable.ps1 `
+  -SubscriptionID <subscription-id> `
+  -ResourceGroup <resource-group> `
+  -LogAnalyticsWorkspaceName <workspace-name> `
+  -VirtualMachineName <vm-name> `
+  -TenantID <tenant-id>
+```
+
+ Expect `StatusCode : 200` (or `202`, the table is created asynchronously) from the table call, and `ProvisioningState : Succeeded` from the deployment. The deployment waits for the agent to install, so it takes a few minutes.
 
 What it creates:
 
 | Resource | Name | What it does |
 | --- | --- | --- |
+| VM extension | `AzureMonitorLinuxAgent` | the agent both rules depend on; set to upgrade itself automatically |
+| Managed identity | system-assigned, on the VM | what the agent authenticates with; added only if the VM has none |
 | Custom table | `espocrmlogs_CL` | destination for the application logs; named after `$TableName`, so change that and the queries below change too |
 | DCR | `espocrm-applogs-dcr` | tails `espo-*.log`, splits each line into `TimeStamp`, `Severity`, `ErrorCode` and `Message`, keeps the whole line in `RawData` |
 | DCR | `espocrm-disk-dcr` | collects `Logical Disk(*)\% Used Space` and `Logical Disk(*)\Free Megabytes` into the built-in `Perf` table |
@@ -1208,7 +1187,19 @@ Re-running the script is safe and is how you change things: the table call is a 
 - **A `PUT` can add columns but cannot remove or retype them.** Undoing a mistake in a column type means deleting the table and losing what is in it.
 - **The VM has to be in `$ResourceGroup`.** The associations are deployed at resource-group scope, so a VM in a different resource group than the workspace fails with a resource-not-found error, after the rules themselves have already been created.
 
-### 3. Check that the data is arriving
+> [!NOTE]
+> We deliberately do **not** enable VM insights, i.e. the charts under `VM > Monitor`. Nothing on this page needs it: the host metric alerts run on platform metrics that Azure collects for free without an agent, and disk usage comes from `espocrm-disk-dcr`. Enabling it is also what creates the two junk resources described above. If you do want the charts, enable it afterwards from the Azure Portal > Virtual machine resource > `Monitor` > `Monitor Settings`, delete `VMI-ActionGroup-<vm-name>` and `VM Availability - <vm-name>` from the resource group, and select the Azure Monitor workspace matching your subscription. Note that an **Azure Monitor workspace** is not the same resource as a **Log Analytics workspace**: the first stores Prometheus-style infrastructure metrics, the second stores logs and is what everything else on this page refers to.
+>
+> | Name               | Resource group        | Subscription                      |
+> | ------------------ | --------------------- | --------------------------------- |
+> | 510-shared-cva     | shared-infrastructure | 510 - Cash and Voucher Assistance |
+> | 510-shared-aa      | shared-infrastructure | 510 - Anticipatory Action         |
+> | 510-shared-cea     | shared-infrastructure | 510 - CEA Thematic Area           |
+> | 510-shared-es      | shared-infrastructure | 510 - Emergency Support           |
+> | 510-shared-general | shared-infrastructure | 510 - General                     |
+> | 510-shared-wl      | shared-infrastructure | 510 - Water and Landscape         |
+
+### 2. Check that the data is arriving
 
 It takes about 15 minutes from the moment the rules are created. Do not build alert rules before both of these return something, or you will end up with rules that look fine and never fire.
 
