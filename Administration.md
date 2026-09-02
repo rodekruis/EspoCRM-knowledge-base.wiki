@@ -1155,7 +1155,7 @@ pwsh -ExecutionPolicy Bypass -File ./NewDcrAndTable.ps1 `
   -TenantID <tenant-id>
 ```
 
- Expect `StatusCode : 200` (or `202`, the table is created asynchronously) from the table call, and `ProvisioningState : Succeeded` from the deployment. The deployment waits for the agent to install, so it takes a few minutes.
+Expect `StatusCode : 200` (or `202`, the table is created asynchronously) from the table call, and `ProvisioningState : Succeeded` from the deployment. The deployment waits for the agent to install, so it takes a few minutes.
 
 What it creates:
 
