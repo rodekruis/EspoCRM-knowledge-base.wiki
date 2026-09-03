@@ -251,3 +251,19 @@ If Maintenance Configuration is not already configured, follow these steps first
 1. Go to Azure Marketplace and create a new Maintenance Configuration
 2. Give it a sensible name; Maintenance scope: Guest (Azure VM, Arc-enabled VMs/servers); Reboot setting: Reboot if required
 3. Add a schedule: for example repeating every sunday night with a maintenance window of 3h55m. 
+
+> [!WARNING]
+> The Maintenance Configuration never runs
+> `apt-get autoremove`, so superseded kernel packages accumulate and slowly fill up `/boot`.
+> Once it is full, `apt upgrade` itself starts failing (the kernel postinst cannot write the
+> initramfs). On Debian/Ubuntu images, let `unattended-upgrades` clean up instead:
+>
+> ```bash
+> sudo tee /etc/apt/apt.conf.d/99-remove-unused >/dev/null <<'EOF'
+> Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+> Unattended-Upgrade::Remove-Unused-Dependencies "true";
+> EOF
+> ```
+>
+> Verify with `unattended-upgrades --dry-run --debug`. Apt never removes the running or the
+> latest kernel, so this is safe on a live VM.
