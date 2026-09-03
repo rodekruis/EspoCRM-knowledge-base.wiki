@@ -253,17 +253,34 @@ If Maintenance Configuration is not already configured, follow these steps first
 3. Add a schedule: for example repeating every sunday night with a maintenance window of 3h55m. 
 
 > [!WARNING]
-> The Maintenance Configuration never runs
-> `apt-get autoremove`, so superseded kernel packages accumulate and slowly fill up `/boot`.
-> Once it is full, `apt upgrade` itself starts failing (the kernel postinst cannot write the
-> initramfs). On Debian/Ubuntu images, let `unattended-upgrades` clean up instead:
+> The Maintenance Configuration patches through the Azure Linux patch extension, which never runs
+> `apt-get autoremove`. Superseded kernel packages therefore accumulate until the disk fills up, at which point `apt upgrade` itself starts
+> failing. Schedule an independent cleanup:
 >
 > ```bash
-> sudo tee /etc/apt/apt.conf.d/99-remove-unused >/dev/null <<'EOF'
-> Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
-> Unattended-Upgrade::Remove-Unused-Dependencies "true";
-> EOF
-> ```
+> sudo tee /etc/systemd/system/apt-autoremove.service >/dev/null <<'EOF'
+> [Unit]
+> Description=Purge orphaned packages and obsolete kernels
 >
-> Verify with `unattended-upgrades --dry-run --debug`. Apt never removes the running or the
-> latest kernel, so this is safe on a live VM.
+> [Service]
+> Type=oneshot
+> Environment=DEBIAN_FRONTEND=noninteractive
+> ExecStart=/usr/bin/apt-get -y autoremove --purge -o DPkg::Lock::Timeout=600
+> EOF
+>
+> sudo tee /etc/systemd/system/apt-autoremove.timer >/dev/null <<'EOF'
+> [Unit]
+> Description=Weekly apt autoremove
+>
+> [Timer]
+> OnCalendar=Sun *-*-* 04:00:00
+> Persistent=true
+> RandomizedDelaySec=30m
+>
+> [Install]
+> WantedBy=timers.target
+> EOF
+>
+> sudo systemctl daemon-reload
+> sudo systemctl enable --now apt-autoremove.timer
+> ```
