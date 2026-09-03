@@ -1111,12 +1111,11 @@ and a few Azure resources that implement these concepts:
 - **Log Analytics workspace**: where logs and log-based measurements are stored, and where you query them with KQL
 - **Action group**: a set of actions that are taken following one or more alerts
 
-Set it up in this order: the action group first, then collection, then the alert rules. An alert rule cannot be created before the data it queries exists.
+## Shared resources
 
-## Action group
+First we set up shard resources: an **Action group** and a **Log Analytics workspace**.
 
-Create the action group **first**: every alert rule below will refer to it. One action group is enough for the whole application.
-
+Create the action group:
 - from the Azure Portal > `Monitor` > `Alerts` > `+ Create` > `Action group`  and select
   - Resource group: the same one as the VM, so that everything stays together
   - Action group name: `espocrm-action-group`
@@ -1126,36 +1125,42 @@ Create the action group **first**: every alert rule below will refer to it. One 
 
 Prefer a shared mailbox or a distribution list rather than a personal address, so that alerts survive people leaving the team.
 
-## Collecting the data
+Then, create the log analytics workspace:
+- from the Azure Portal > Resource group > `+ Create` > `Log Analytics workspace`
 
-Azure offers an out-of-the-box solution called [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/vm/monitor-vm) that measures the most common indicators of server health. It is worth knowing that these come from two different places:
+## Data collection
 
-- **host metrics** are measured by Azure from outside the machine. They are collected automatically, for free, without installing anything, and they cover CPU, memory, network and server availability.
-- **guest metrics** are measured from inside the machine by an agent that Azure installs on it. They are the only way to see things the host cannot, most importantly **how full the filesystem is**.
+Azure offers an out-of-the-box solution called [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/vm/monitor-vm) that measures the most common indicators of server health.
 
 Anything the agent collects (the disk counters, and the EspoCRM log files) is governed by a **Data Collection Rule**. A DCR is configuration that lives in Azure, not on the machine: the agent reads it and does what it says.
 
 > [!NOTE]
 > A DCR takes effect from the moment it is associated, and never backfills. Whatever was already on disk or already measured stays where it is.
 
-### 1. Run the script
+### Run the script
 
-The agent, the custom log table, both DCRs and both associations are created in one run by [`NewDcrAndTable.ps1`](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/scripts/CreateDCRAndTable.ps1). Do not do this from the Azure Portal, that creates unnecessary junk.
+The Azure Monitor agent, the custom log table, both DCRs and both associations are created in one run by [`new-dcr-and-table.sh`](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/scripts/new-dcr-and-table.sh). Do not do this from the Azure Portal, that creates unnecessary junk.
 
-Before running it, create a Log Analytics workspace in Azure, in the same resource group as the VM.
+Before running it, check that the log files are readable by the agent's unprivileged user, on the VM:
 
-Then run the script with the [Az module](https://learn.microsoft.com/en-us/powershell/azure/install-azure-powershell) installed.
-
-```powershell
-pwsh -ExecutionPolicy Bypass -File ./NewDcrAndTable.ps1 `
-  -SubscriptionID <subscription-id> `
-  -ResourceGroup <resource-group> `
-  -LogAnalyticsWorkspaceName <workspace-name> `
-  -VirtualMachineName <vm-name> `
-  -TenantID <tenant-id>
+```bash
+sudo find /var/www/espocrm -type d -path '*/data/logs'
+namei -l <that directory>/espo-$(date +%F).log
 ```
 
-Expect `StatusCode : 200` (or `202`, the table is created asynchronously) from the table call, and `ProvisioningState : Succeeded` from the deployment. The deployment waits for the agent to install, so it takes a few minutes.
+Every directory in the path needs `o+x`, the log directory itself `o+rx` (the agent lists it to resolve the wildcard), and the files `o+r`. If not, nothing is ever ingested and Azure does not tell you why.
+
+Then run the script, either in Azure Cloud Shell as-is or anywhere with [az cli](https://learn.microsoft.com/en-us/cli/azure/?view=azure-cli-latest) installed:
+
+```bash
+bash new-dcr-and-table.sh \
+     --subscription <subscription-id> \
+     --resource-group <resource-group> \
+     --workspace <log-analytics-workspace-name> \
+     --vm <vm-name>
+```
+
+The workspace and the VM must both be in `--resource-group`: the associations are deployed at resource-group scope, so a VM elsewhere fails only *after* the rules have been created. Two options are optional: `--table-name` (default `espocrmlogs`) and `--retention-days` (default `30`).
 
 What it creates:
 
@@ -1163,30 +1168,17 @@ What it creates:
 | --- | --- | --- |
 | VM extension | `AzureMonitorLinuxAgent` | the agent both rules depend on; set to upgrade itself automatically |
 | Managed identity | system-assigned, on the VM | what the agent authenticates with; added only if the VM has none |
-| Custom table | `espocrmlogs_CL` | destination for the application logs; named after `$TableName`, so change that and the queries below change too |
+| Custom table | `espocrmlogs_CL` | destination for the application logs; named after `--table-name`, so change that and the queries below change too |
 | DCR | `espocrm-applogs-dcr` | tails `espo-*.log`, splits each line into `TimeStamp`, `Severity`, `ErrorCode` and `Message`, keeps the whole line in `RawData` |
 | DCR | `espocrm-disk-dcr` | collects `Logical Disk(*)\% Used Space` and `Logical Disk(*)\Free Megabytes` into the built-in `Perf` table |
 | Associations | `<rule>-association` | attaches each rule to the VM |
 
-Re-running the script is safe and is how you change things: the table call is a `PUT` and the deployment is incremental. Three things to know before you do:
-
-- **`$Columns` and the transformation have to stay in sync.** The transformation's final `project` must produce exactly the columns the table has, same names and same casing. Change one, change the other, re-run so both land together.
-- **A `PUT` can add columns but cannot remove or retype them.** Undoing a mistake in a column type means deleting the table and losing what is in it.
-- **The VM has to be in `$ResourceGroup`.** The associations are deployed at resource-group scope, so a VM in a different resource group than the workspace fails with a resource-not-found error, after the rules themselves have already been created.
+Re-running the script is safe and is how you change things.
 
 > [!NOTE]
-> We deliberately do **not** enable VM insights, i.e. the charts under `VM > Monitor`. Nothing on this page needs it: the host metric alerts run on platform metrics that Azure collects for free without an agent, and disk usage comes from `espocrm-disk-dcr`. Enabling it is also what creates the two junk resources described above. If you do want the charts, enable it afterwards from the Azure Portal > Virtual machine resource > `Monitor` > `Monitor Settings`, delete `VMI-ActionGroup-<vm-name>` and `VM Availability - <vm-name>` from the resource group, and select the Azure Monitor workspace matching your subscription. Note that an **Azure Monitor workspace** is not the same resource as a **Log Analytics workspace**: the first stores Prometheus-style infrastructure metrics, the second stores logs and is what everything else on this page refers to.
->
-> | Name               | Resource group        | Subscription                      |
-> | ------------------ | --------------------- | --------------------------------- |
-> | 510-shared-cva     | shared-infrastructure | 510 - Cash and Voucher Assistance |
-> | 510-shared-aa      | shared-infrastructure | 510 - Anticipatory Action         |
-> | 510-shared-cea     | shared-infrastructure | 510 - CEA Thematic Area           |
-> | 510-shared-es      | shared-infrastructure | 510 - Emergency Support           |
-> | 510-shared-general | shared-infrastructure | 510 - General                     |
-> | 510-shared-wl      | shared-infrastructure | 510 - Water and Landscape         |
+> We deliberately do **not** enable VM insights, i.e. the charts under `VM > Monitor`. Nothing on this page needs it: the host metric alerts run on platform metrics that Azure collects for free without an agent, and disk usage comes from `espocrm-disk-dcr`. Enabling it creates unnecessary junk.
 
-### 2. Check that the data is arriving
+### Check that the data is arriving
 
 It takes about 15 minutes from the moment the rules are created. Do not build alert rules before both of these return something, or you will end up with rules that look fine and never fire.
 
@@ -1211,9 +1203,9 @@ espocrmlogs_CL
 
 You should get recent log lines with `Severity` filled in. Remember that only lines written *after* the rule was associated are collected, so trigger something that logs (a failed login will do) rather than waiting for yesterday's errors to appear.
 
-If rows arrive but `Severity` and `Message` are empty while `RawData` is full, the transformation is not matching the log format; compare a real line against the regexes in the script. If nothing arrives at all, re-check the file pattern (in particular the `data/espocrm/data` doubling in the path), re-run the `azuremonitoragent` read test, confirm the associations exist under VM > `Monitoring` > `Data Collection Rules`, and read the agent's own log on the VM: `sudo tail -100 /var/opt/microsoft/azuremonitoragent/log/mdsd.err`.
+If rows arrive but `Severity` and `Message` are empty while `RawData` is full, the transformation is not matching the log format; compare a real line against the regexes in `espocrm-monitoring.json`. If nothing arrives at all, re-check the file pattern (in particular the `data/espocrm/data` doubling in the path), re-run the `namei` permission check above, confirm the associations exist under VM > `Monitoring` > `Data Collection Rules`, and read the agent's own log on the VM: `sudo tail -100 /var/opt/microsoft/azuremonitoragent/log/mdsd.err`.
 
-## Monitoring the VM
+## VM alerts
 
 This is how you set up the alert rules for the VM.
 
@@ -1237,36 +1229,26 @@ Under `Advanced options` set `Automatically resolve alerts` on, so that you also
 This is the problem we hit most often, and the one host metrics **cannot** see: Azure measures disk I/O, not how full the filesystem is. `espocrm-disk-dcr` reports it from inside the machine into `Perf`, and we query it with KQL.
 
 - from the Azure Portal > Log Analytics workspace go to `Monitoring` > `Alerts` > `+ Create` > `Alert rule` and select
-  - Signal name: `Custom log search`
-  - Search query:
+  - `Signal name`: `Custom log search`
+  - `Search query`:
 
-```kusto
+    ```kusto
     Perf
     | where ObjectName == "Logical Disk" and CounterName == "% Used Space"
     | where InstanceName == "/"
     | summarize AggregatedValue = avg(CounterValue) by Computer, bin(TimeGenerated, 15m)
-```
+    ```
 
-  - Measure: `AggregatedValue`
-  - Aggregation type: `Average`
-  - Aggregation granularity: `15 minutes`
-  - Alert logic > Operator: `Greater than`, Threshold value: 85, Frequency of evaluation: `15 minutes`
+  - `Measure`: `AggregatedValue`
+  - `Aggregation type`: `Average`
+  - `Aggregation granularity`: `15 minutes`
+  - `Alert logic` > `Operator`: `Greater than`, `Threshold value`: `85`, `Frequency of evaluation`: `15 minutes`
 - click `Next: Actions >` then select `espocrm-action-group`
 - click `Next: Details >` then select
-  - Severity: `1 - Error`
-  - Alert rule name: `espocrm-vm-disk-full`
+  - `Severity`: `1 - Error`
+  - `Alert rule name`: `espocrm-vm-disk-full`
 
-> [!NOTE]
-> The query filters on `InstanceName == "/"` on purpose. `/boot` is a small separate partition that can sit above 90% on an otherwise healthy machine, so including it would make this alert fire more or less permanently. It does fill up on its own though: every kernel update leaves the old kernel image behind, and once `/boot` is completely full `apt` can no longer install a new kernel (`apt autoremove` fails too, since it needs some free space to run). Note that this is made *worse* by Azure automatic patching: [when Automatic VM Guest Patching is enabled, Ubuntu's own automatic updates are disabled](https://learn.microsoft.com/en-us/azure/virtual-machines/automatic-vm-guest-patching#enablement-and-assessment), and the Azure patch extension installs new kernels without ever cleaning up the old ones. To prevent it, schedule a weekly cleanup on the VM:
-> ```bash
-> sudo tee /etc/cron.weekly/autoremove-kernels >/dev/null <<'EOF'
-> #!/bin/sh
-> apt-get -y autoremove --purge
-> EOF
-> sudo chmod +x /etc/cron.weekly/autoremove-kernels
-> ```
-
-## Monitoring EspoCRM
+## EspoCRM alerts
 
 EspoCRM already stores logs, and since v8.3 [can make them visible from the UI](https://docs.espocrm.com/administration/log/#admin-ui). Still, it can't measure specific metrics nor take actions. For this, we will use again alert rules.
 
@@ -1275,58 +1257,52 @@ EspoCRM already stores logs, and since v8.3 [can make them visible from the UI](
 The number of error logs captures all problems related to formula scripts/flowcharts, third-party apps being unavailable, and failed CRUD operations on records. `espocrm-applogs-dcr` is already streaming them into `espocrmlogs_CL`; all that is left is the alert rule.
 
 - from the Azure Portal > Log Analytics workspace go to `Monitoring` > `Alerts` > `+ Create` > `Alert rule` and select
-  - Signal name: `Custom log search`
-  - Search query:
+  - `Signal name`: `Custom log search`
+  - `Search query`:
 
-```kusto
+    ```kusto
     espocrmlogs_CL
     | where Severity in ("ERROR", "CRITICAL", "ALERT", "EMERGENCY")
     | summarize Errors = count() by Computer
-```
+    ```
 
-  - Measure: `Errors`
-  - Aggregation type: `Total`
-  - Aggregation granularity: `15 minutes`
-  - Alert logic > Operator: `Greater than`, Threshold value: 0, Frequency of evaluation: `10 minutes`
-- click `Next: Actions >` then select `espocrm-action-group`
+  - `Measure`: `Errors`
+  - `Aggregation type`: `Total`
+  - `Aggregation granularity`: `15 minutes`
+  - `Alert logic` > `Operator`: `Greater than`, `Threshold value`: `0`, `Frequency of evaluation`: `10 minutes`
+- click `Next: Actions >` then select `Use action groups` > `espocrm-action-group`
 - click `Next: Details >` then select
-  - Severity: `2 - Warning`
-  - Alert rule name: `espocrm-applog-alert`
-  - Advanced options > Mute actions: on, Mute actions for: 1 hour
+  - `Severity`: `2 - Warning`
+  - `Alert rule name`: `espocrm-applog-alert`
+  - `Advanced options` > `Mute actions`: on, `Mute actions for`: `1 hour`
 
-Filtering on the parsed `Severity` column is why the transformation is worth having: a stack trace line that happens to contain the word `ERROR` has no `Severity` of its own and is correctly ignored. Mute actions is not optional here — one broken formula script fires on every save, and without it you get an email per evaluation window until someone fixes it.
-
-To test the whole chain end to end, put a deliberately failing before-save formula on a low-stakes entity (Administration > Entity Manager > entity > Formula > Before Save Custom Script) and save one record:
+To test the whole chain end to end, put a deliberately failing before-save formula on a low-stakes entity (`Administration` > `Entity Manager` > entity > `Formula` > `Before Save Custom Script`)
 
 ```
-ifThen(
-    entity\attribute('name') == 'AZMON SMOKE TEST',
-    azmon\smokeTest()
-);
+1 / 0;
 ```
+and save one record.
 
-`azmon\smokeTest` does not exist, so the script throws at runtime; `ifThen` is lazy, so every other save is untouched. Follow it from `tail -f` on the VM, to `espocrmlogs_CL` in the workspace, to the alert email, then remove the formula.
-
-### Availability
+### Application availability
 
 Availability measures whether EspoCRM is working and accessible or is down or inaccessible. It is measured as number of successful HTTP(S) requests to the application, from an external probe. It captures issues such as SSL certificate expired, database is down, too many concurrent jobs / RAM is full, etc. How to set it up:
 
 - create an **Application Insights** resource in Azure, workspace-based, linked to the Log Analytics workspace you already have. It is needed only for this test, the logs above do not go through it.
 - from the Azure Portal > App Insights resource go to `Investigate` > `Availability` > `+ Add Standard test` and select
-  - Name: `availability-test`
-  - URL: `http(s)://<your-espo-url-or-ip>/api/v1/App/user`
-  - Parse dependent requests: off
-  - Enable retries for availability test failures: on
-  - [if using SSL] Enable SSL certificate validity: on
-  - Test frequency: 5 min
-  - Test locations: 5
-  - Success criteria > Test Timeout: 120 seconds, HTTP Response: on, Response code equals: 401
-  - Alerts: `Enabled`
+  - `Name`: `availability-test`
+  - `URL`: `http(s)://<your-espo-url-or-ip>/api/v1/App/user`
+  - `Parse dependent requests`: off
+  - `Enable retries for availability test failures`: on
+  - [if using SSL] `Enable SSL certificate validity`: on
+  - `Test frequency`: `5 min`
+  - `Test locations`: `5`
+  - `Success criteria` > `Test Timeout`: `120 seconds`, `HTTP Response`: on, `Response code equals`: 401
+  - `Alerts`: `Enabled`
 - The results of this test will be stored in Applications Insights under the table `AppAvailabilityResults`.
 - Go to `Monitoring` > `Alerts` > `Alert rules` and select the newly created alert rule `availability-test-<app-insights-name>`.
 - Under `Alert rule configuration` > `Actions` select `espocrm-action-group`.
 
-## Monitoring the database [optional]
+## MySQL alerts
 
 This applies **only** if EspoCRM uses an external [Azure Database for MySQL flexible server](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/overview). If the database runs in the `espocrm-db` container on the VM itself, it shares the VM's filesystem and is already covered by `espocrm-vm-disk-full` above, there is nothing extra to set up.
 
@@ -1353,7 +1329,7 @@ Notes:
 
 - When `espocrm-db-storage` fires, clean up before scaling up: see [Cleaning MySQL database](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#cleaning-mysql-database) and [Setting binary logs expiry policy](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-binary-logs-expiry-policy). In our experience most of the growth is deleted records that were never purged and logs kept for the default 30 days, both of which are recoverable for free. Resizing is non-reversible.
 - For `espocrm-db-connections`, there is no percentage metric here, so you have to know your own limit before you can set a threshold. `max_connections` depends on the SKU and changes when you scale the server, so look it up rather than assuming: Portal > database resource > `Settings` > `Server parameters`, search for `max_connections`.
-- Both rules are metric alerts, which means they only fire while the database is running and reporting metrics. We don't need a separate availability metric because if the database is down then the [availability test](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#availability) will fire.
+- Both rules are metric alerts, which means they only fire while the database is running and reporting metrics. We don't need a separate availability metric because if the database is down then the [availability test](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#application-availability) will fire.
 
 
 
