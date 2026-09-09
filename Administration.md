@@ -1095,7 +1095,7 @@ Most common problems that we've encountered and that you should monitor:
 - SSL certificate expired
 - Formula scripts/flowcharts failing, typically because of missing or malformed data
 - Third-party apps (e.g. SendGrid, Outlook) failing, because of changed permissions or credentials expired, resulting in e.g. emails not being sent
-- People do multiple attempts at password recovery but still fail in the end [to do: no monitoring solution for this yet]
+- People do multiple attempts at password recovery but still fail in the end
 
 With EspoCRM, monitoring comprises the server on which it runs, i.e. the virtual machine, the application itself, and optionally the external database (mySQL). In the following, we will refer to a few Azure concepts:
 
@@ -1139,7 +1139,7 @@ Anything the agent collects (the disk counters, and the EspoCRM log files) is go
 
 ### Run the script
 
-The Azure Monitor agent, the custom log table, both DCRs and both associations are created in one run by [`new-dcr-and-table.sh`](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/scripts/new-dcr-and-table.sh). Do not do this from the Azure Portal, that creates unnecessary junk.
+The Azure Monitor agent, the custom log tables, both DCRs and their associations are created in one run by [`new-dcr-and-table.sh`](https://github.com/rodekruis/EspoCRM-knowledge-base/blob/main/scripts/new-dcr-and-table.sh). Do not do this from the Azure Portal, that creates unnecessary junk.
 
 Before running it, check that the log files are readable by the agent's unprivileged user, on the VM:
 
@@ -1160,7 +1160,7 @@ bash new-dcr-and-table.sh \
      --vm <vm-name>
 ```
 
-The workspace and the VM must both be in `--resource-group`: the associations are deployed at resource-group scope, so a VM elsewhere fails only *after* the rules have been created. Two options are optional: `--table-name` (default `espocrmlogs`) and `--retention-days` (default `30`).
+The workspace and the VM must both be in `--resource-group`: the associations are deployed at resource-group scope, so a VM elsewhere fails only *after* the rules have been created. Three options are optional: `--table-name` (default `espocrmlogs`), `--auth-table-name` (default `espocrmauthlogs`) and `--retention-days` (default `30`).
 
 What it creates:
 
@@ -1169,9 +1169,15 @@ What it creates:
 | VM extension | `AzureMonitorLinuxAgent` | the agent both rules depend on; set to upgrade itself automatically |
 | Managed identity | system-assigned, on the VM | what the agent authenticates with; added only if the VM has none |
 | Custom table | `espocrmlogs_CL` | destination for the application logs; named after `--table-name`, so change that and the queries below change too |
-| DCR | `espocrm-applogs-dcr` | tails `espo-*.log`, splits each line into `TimeStamp`, `Severity`, `ErrorCode` and `Message`, keeps the whole line in `RawData` |
+| Custom table | `espocrmauthlogs_CL` | destination for the authentication and password-recovery lines; named after `--auth-table-name` |
+| DCR | `espocrm-applogs-dcr` | tails `espo-*.log` and forks it into the two tables, see below |
 | DCR | `espocrm-disk-dcr` | collects `Logical Disk(*)\% Used Space` and `Logical Disk(*)\Free Megabytes` into the built-in `Perf` table |
 | Associations | `<rule>-association` | attaches each rule to the VM |
+
+The DCR reads the log files once and has two data flows, each with its own transformation and its own destination table:
+
+- into `espocrmlogs_CL`: every line, split into `TimeStamp`, `Severity`, `ErrorCode` and `Message`, with the whole line kept in `RawData`
+- into `espocrmauthlogs_CL`: only the lines starting with `Auth:` or `Password recovery:`, split into `EventType`, `Subject` and `Reason`
 
 Re-running the script is safe and is how you change things.
 
@@ -1202,6 +1208,20 @@ espocrmlogs_CL
 ```
 
 You should get recent log lines with `Severity` filled in. Remember that only lines written *after* the rule was associated are collected, so trigger something that logs (a failed login will do) rather than waiting for yesterday's errors to appear.
+
+And for the authentication logs:
+
+```kusto
+espocrmauthlogs_CL
+| project TimeGenerated, EventType, Subject, Reason, Message
+| order by TimeGenerated desc
+| take 20
+```
+
+The quickest way to produce a row is to ask for a password reset from the login page with an email address that does not belong to any user: that writes `Password recovery: User <address> not found.` at `WARNING`.
+
+> [!IMPORTANT]
+> EspoCRM logs password recovery failures at `WARNING`, so they are captured with the default `logger.level` of `NOTICE`. It logs **login** failures at `INFO`, which the default level throws away and thus are not stored in Log Analytics.
 
 If rows arrive but `Severity` and `Message` are empty while `RawData` is full, the transformation is not matching the log format; compare a real line against the regexes in `espocrm-monitoring.json`. If nothing arrives at all, re-check the file pattern (in particular the `data/espocrm/data` doubling in the path), re-run the `namei` permission check above, confirm the associations exist under VM > `Monitoring` > `Data Collection Rules`, and read the agent's own log on the VM: `sudo tail -100 /var/opt/microsoft/azuremonitoragent/log/mdsd.err`.
 
@@ -1283,24 +1303,70 @@ To test the whole chain end to end, put a deliberately failing before-save formu
 ```
 and save one record.
 
+### Failed password recovery
+
+Someone who cannot get back into their account will usually not open a ticket, they will just stop trying, so we must measure that. The second data flow of `espocrm-applogs-dcr` gives you the relevant logs: every failed password recovery is one row in `espocrmauthlogs_CL` with `EventType == "PasswordRecovery"`, a `Subject` and a `Reason`.
+
+The reasons EspoCRM distinguishes, and what each actually means:
+
+| `Reason` | Log line | What it means |
+| --- | --- | --- |
+| `UserNotFound` | `User <address> not found.` | the username and the email address do not match any user; usually the person is typing the wrong one of the two |
+| `AlreadySent` | `Denied for <userId>, already sent.` | a recovery email **was** sent and is still valid. Repeats here mean the mail is not arriving, or is going to spam |
+| `InactiveUser` | `User <userId> is not active.` | the account was deactivated |
+| `NotAllowed` | `User <userId> is not allowed, ...` | blocked by configuration: API/system user, or recovery disabled for admins or internal users |
+| `OtherPortal` | `User <userId> is from another portal.` | right person, wrong portal URL |
+
+Note that `Subject` is the **email address** the person typed for `UserNotFound`, and the **user id** for everything else, because that is what EspoCRM puts in the message. A successful recovery is not logged at all, which is why the rule below infers "still failed" from the person having given up: several failures, then nothing for 15 minutes.
+
+- from the Azure Portal > Log Analytics workspace go to `Monitoring` > `Alerts` > `+ Create` > `Alert rule` and select
+  - `Signal name`: `Custom log search`
+  - `Search query`:
+
+    ```kusto
+    espocrmauthlogs_CL
+    | where EventType == "PasswordRecovery"
+    | summarize Attempts = count(), LastAttempt = max(TimeGenerated) by Computer, Subject
+    | where LastAttempt < ago(15m)
+    | project Computer, Subject, Attempts
+    ```
+
+  - `Measure`: `Attempts`
+  - `Aggregation type`: `Maximum`
+  - `Split by dimensions`: `Subject` and `Computer`, so that two people failing at the same time give you two alerts and you can see who
+  - `Aggregation granularity`: `3 hours`
+  - `Alert logic` > `Operator`: `Greater than`, `Threshold value`: `2`, `Frequency of evaluation`: `15 minutes`
+- click `Next: Actions >` then select `Use action groups` > `espocrm-action-group`
+- click `Next: Details >` then select
+  - `Severity`: `2 - Warning`
+  - `Alert rule name`: `espocrm-password-recovery-failed`
+  - `Advanced options` > `Mute actions`: on, `Mute actions for`: `6 hours`
+
+To test it, ask for a password reset three times from the login page with an address that belongs to nobody, wait 15 minutes for the give-up gap and then one evaluation cycle.
+
 ### Application availability
 
-Availability measures whether EspoCRM is working and accessible or is down or inaccessible. It is measured as number of successful HTTP(S) requests to the application, from an external probe. It captures issues such as SSL certificate expired, database is down, too many concurrent jobs / RAM is full, etc. How to set it up:
+Availability measures whether EspoCRM is working and accessible or is down or inaccessible. It is measured as number of successful HTTP(S) requests to the application, from an external probe. It captures issues such as SSL certificate expired, database is down, too many concurrent jobs / RAM is full, etc.
+
+EspoCRM has no health check endpoint, so we use `/api/v1/Settings`: it is one of the few routes needing no authentication, and since EspoCRM loads the system user from the database before answering it, a `200` proves the whole stack is alive.
+
+How to set it up:
 
 - create an **Application Insights** resource in Azure, workspace-based, linked to the Log Analytics workspace you already have. It is needed only for this test, the logs above do not go through it.
 - from the Azure Portal > App Insights resource go to `Investigate` > `Availability` > `+ Add Standard test` and select
   - `Name`: `availability-test`
-  - `URL`: `http(s)://<your-espo-url-or-ip>/api/v1/App/user`
+  - `URL`: `http(s)://<your-espo-url-or-ip>/api/v1/Settings`
   - `Parse dependent requests`: off
   - `Enable retries for availability test failures`: on
   - [if using SSL] `Enable SSL certificate validity`: on
   - `Test frequency`: `5 min`
   - `Test locations`: `5`
-  - `Success criteria` > `Test Timeout`: `120 seconds`, `HTTP Response`: on, `Response code equals`: 401
+  - `Success criteria` > `Test Timeout`: `120 seconds`, `HTTP Response`: on, `Response code equals`: `200`, `Content match`: `applicationName`
   - `Alerts`: `Enabled`
 - The results of this test will be stored in Applications Insights under the table `AppAvailabilityResults`.
 - Go to `Monitoring` > `Alerts` > `Alert rules` and select the newly created alert rule `availability-test-<app-insights-name>`.
 - Under `Alert rule configuration` > `Actions` select `espocrm-action-group`.
+
 
 ## MySQL alerts
 
