@@ -467,10 +467,8 @@ sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWO
 
 ### Connect new database to EspoCRM
 
-- Update SSL Certificate
-  - Go to the new database resource
-  - Navigate to Settings -> Networking
-  - Click Download SSL Certificate. This will send you to an Azure docs page where you will find the link to download the certificate. (Or it downloads immediately from there?)
+- To securely connect to the new database, you might have to update the SSL Certificate used for connecting to the database. This might not be needed if you restored the original database, since it is already setup correctly. If needed;
+  - Follow the instructions to acquire your SSL certificate [here](https://learn.microsoft.com/en-us/azure/mysql/security/security-tls-root-certificate-rotation#how-to-update-the-root-certificate-store-on-your-client)
   - Open a command prompt and navigate to the folder where you saved the certificate
   - Move the file to the new VM. Make sure your local ip address has access to the VM (if needed, add a firewall rule for this):
   ```bash
