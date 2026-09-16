@@ -453,7 +453,7 @@ sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWO
     ```
     - Optionally, check which users are there:
     ```sql
-    SHOW Users FROM xxx
+    SELECT User FROM mysql.user
     ```
     - Create a new user in Bitwarden
     - Create the new test user:
@@ -515,19 +515,15 @@ sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWO
   ```
   - Change field siteUrl to url of new vm
 
-- Edit docker-compse.yml
+- Edit docker-compose.yml
   - Run:
-  ```
-  xxxx
-  ```
-  - Optionally remove the mysql container in the docker-compose file since we are using an external database:
   ```bash
-  cd /var/www/espocrm
-  sudo nano docker-compose.yml
+  sudo nano /var/www/espocrm/docker-compose.yml
   ```
+  - Optionally remove (or comment) the mysql container in the docker-compose file since we are using an external database:
   - Remove the mysql service from the docker-compose file
-  - In the espocrm service, remove the "depends-on" part
-  - In the same espocrm service set the fields ESPOCRM_DATABASE_HOST, ESPOCRM_DATABASE_USER, ESPOCRM_DATABASE_PASSWORD and ESPOCRM_SITE_URL? to the correct values for the external database
+  - In the espocrm service, remove (or comment) the "depends-on" part
+  - In the same espocrm service set the fields ESPOCRM_DATABASE_HOST, ESPOCRM_DATABASE_USER, ESPOCRM_DATABASE_PASSWORD and ESPOCRM_SITE_URL to the correct values for the external database
    - Run:
    ```bash
    docker compose up -d --build
