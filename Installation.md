@@ -522,10 +522,6 @@ sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWO
   - Remove the mysql service from the docker-compose file
   - In the espocrm service, remove (or comment) the "depends-on" part
   - In the same espocrm service set the fields ESPOCRM_DATABASE_HOST, ESPOCRM_DATABASE_USER, ESPOCRM_DATABASE_PASSWORD and ESPOCRM_SITE_URL to the correct values for the external database
-   - Run:
-   ```bash
-   docker compose up -d --build
-   ```
 
 ### Reset SSL certificate on new VM
 
@@ -550,12 +546,19 @@ docker cp /etc/letsencrypt/archive <container id>:/etc/nginx/ssl
 docker exec -it <nginx container> bash
 
 # Copy the certificates
-cp /etc/letsencrypt/archive/<new domain name>/chain2.pem /etc/nginx/ssl/live/<new domain name>/chain.pem 
-cp /etc/letsencrypt/archive/<new domain name>/fullchain2.pem /etc/nginx/ssl/live/<new domain name>/fullchain.pem
-cp /etc/letsencrypt/archive/<new domain name>/cert2.pem /etc/nginx/ssl/live/<new domain name>/cert.pem
-cp /etc/letsencrypt/archive/<new domain name>/privkey2.pem /etc/nginx/ssl/live/<new domain name>/privkey.pem
+cp /etc/nginx/ssl/archive/<new domain name>/chain2.pem /etc/nginx/ssl/live/<new domain name>/chain.pem 
+cp /etc/nginx/ssl/archive/<new domain name>/fullchain2.pem /etc/nginx/ssl/live/<new domain name>/fullchain.pem
+cp /etc/nginx/ssl/archive/<new domain name>/cert2.pem /etc/nginx/ssl/live/<new domain name>/cert.pem
+cp /etc/nginx/ssl/archive/<new domain name>/privkey2.pem /etc/nginx/ssl/live/<new domain name>/privkey.pem
+
+# Update the rights of the copied SSL files
+chmod 644 /etc/nginx/ssl/live/<new domain name>/chain.pem
+chmod 644 /etc/nginx/ssl/live/<new domain name>/fullchain.pem
+chmod 644 /etc/nginx/ssl/live/<new domain name>/cert.pem
+chmod 600 /etc/nginx/ssl/live/<new domain name>/privkey.pem
 ```
-Also update all references to the old domain name and pointers to old domain name sll certificates in the nginx configuration to use the new domain name;
+
+Also update all references to the old domain name and pointers to old domain name ssl certificates in the nginx configuration to use the new domain name;
 ```bash
 # update config
 cd /etc/nginx/conf.d
@@ -565,7 +568,10 @@ nano default.conf
 exit
 
 # Start nginx
-docker start espocrm-nginx
+docker restart espocrm-nginx
+
+# Optionally rebuild all containers
+docker compose up -d --build
 ```
 
 ### Final considerations
