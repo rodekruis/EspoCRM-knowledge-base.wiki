@@ -406,7 +406,7 @@ sudo docker-compose -f /var/www/espocrm/docker-compose.yml restart
 
 To restore the database you can either (1) create an sql dump of the old database and restore it into the new database or (2) recover a backup of the database
 
-#### Dump database from the MySQL container
+#### 1) Dump database from the MySQL container
 
 To get a dump of the database, you will need to get the MySQL root password first:
 ```bash
@@ -424,7 +424,7 @@ Execute the database dump:
 sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWORD> espocrm > ~/backups/mysqldump_<DATE>.sql
 ```
 
-### Restore backup of the database
+#### 2) Restore backup of the database
 
 - Navigate to to (MySQL) database in Azure portal
 - Go to Setting -> Backup and Restore. 
