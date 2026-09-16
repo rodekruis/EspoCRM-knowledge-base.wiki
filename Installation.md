@@ -451,6 +451,10 @@ sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWO
     ```sql
     SHOW TABLES;
     ```
+    - Optionally, check which users are there:
+    ```sql
+    SHOW Users FROM xxx
+    ```
     - Create a new user in Bitwarden
     - Create the new test user:
     ```sql
@@ -463,59 +467,67 @@ sudo docker exec -ti espocrm-db /usr/bin/mariadb-dump -u root --password=<PASSWO
 
 ### Connect new database to EspoCRM
 
-- Go to the new database resource
-- Navigate to Settings -> Networking
-- Click Download SSL Certificate. This will send you to an Azure docs page where you will find the link to download the certificate.
-- Open a command prompt and navigate to the folder where you saved the certificate
-- Move the file to the new VM. Make sure your local ip address has access to the VM (if needed, add a firewall rule for this):
-```bash
-scp ./<certificate-file> <ssh-username>@<new-vm-ip>:/home/<your-home-dir>
-```
+- Update SSL Certificate
+  - Go to the new database resource
+  - Navigate to Settings -> Networking
+  - Click Download SSL Certificate. This will send you to an Azure docs page where you will find the link to download the certificate. (Or it downloads immediately from there?)
+  - Open a command prompt and navigate to the folder where you saved the certificate
+  - Move the file to the new VM. Make sure your local ip address has access to the VM (if needed, add a firewall rule for this):
+  ```bash
+  scp ./<certificate-file> <ssh-username>@<new-vm-ip>:/home/<your-home-dir>
+  ```
 
-- SSH into the vm and navigate to your home directory:
-```bash
-ssh <ssh-username>@<new-vm-ip>
-cd /home/<your-home-dir>
-```
+  - SSH into the vm and navigate to your home directory:
+  ```bash
+  ssh <ssh-username>@<new-vm-ip>
+  cd /home/<your-home-dir>
+  ```
 
-- Move the certificate file:
-```bash
-sudo mv ./<certificate-file> /var/www/espocrm/data/espocrm/data
-```
+  - Move the certificate file:
+  ```bash
+  sudo mv ./<certificate-file> /var/www/espocrm/data/espocrm/data
+  ```
 
-- Set proper permissions:
-```bash
-cd /var/www/espocrm/data/espocrm/data
-sudo chown www-data:www-data <certificate-file>
-```
+  - Set proper permissions:
+  ```bash
+  cd /var/www/espocrm/data/espocrm/data
+  sudo chown www-data:www-data <certificate-file>
+  ```
 
 - Edit config-internal.php:
-```bash
-sudo nano /var/www/espocrm/data/espocrm/data/config-internal.php
-```
+  - Run: 
+  ```bash
+  sudo nano /var/www/espocrm/data/espocrm/data/config-internal.php
+  ```
 
-Update the following settings:
-   - Adjust "host" to the public url of the server-name of the new database
-   - Make sure the dbname is still correct
-   - Adjust user to newly created user (if applicable)
-   - Adjust password to newly created user (if applicable)
-   - Adjust sslCA to point to the new ssl certificate (only adjust the name of the certificate, the path /var/www/html/data/ path can remain as is)
-   - Check if actualDatabaseType and actualDatabaseVersion are set correctly (both can be found in Azure resource)
+  - Update the following settings:
+    - Adjust "host" to the public url of the server-name of the new database
+    - Make sure the dbname is still correct
+    - Adjust user to newly created user (if applicable)
+    - Adjust password to newly created user (if applicable)
+    - Adjust sslCA to point to the new ssl certificate (only adjust the name of the certificate, the path /var/www/html/data/ path can remain as is)
+    - Check if actualDatabaseType and actualDatabaseVersion are set correctly (both can be found in Azure resource)
 
 - Edit config.php:
-```bash
-sudo nano /var/www/espocrm/data/espocrm/data/config.php
-```
-   - Change field siteUrl to url of new vm
+  - Run: 
+  ```bash
+  sudo nano /var/www/espocrm/data/espocrm/data/config.php
+  ```
+  - Change field siteUrl to url of new vm
 
-- Optionally remove the mysql container in the docker-compose file since we are using an external database:
-```bash
-cd /var/www/espocrm
-sudo nano docker-compose.yml
-```
-   - Remove the mysql service from the docker-compose file
-   - In the espocrm service, remove the "depends-on" part
-   - In the same espocrm service set the fields ESPOCRM_DATABASE_HOST, ESPOCRM_DATABASE_USER and ESPOCRM_DATABASE_PASSWORD to the correct values for the external database
+- Edit docker-compse.yml
+  - Run:
+  ```
+  xxxx
+  ```
+  - Optionally remove the mysql container in the docker-compose file since we are using an external database:
+  ```bash
+  cd /var/www/espocrm
+  sudo nano docker-compose.yml
+  ```
+  - Remove the mysql service from the docker-compose file
+  - In the espocrm service, remove the "depends-on" part
+  - In the same espocrm service set the fields ESPOCRM_DATABASE_HOST, ESPOCRM_DATABASE_USER, ESPOCRM_DATABASE_PASSWORD and ESPOCRM_SITE_URL? to the correct values for the external database
    - Run:
    ```bash
    docker compose up -d --build
