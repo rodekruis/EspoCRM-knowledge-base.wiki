@@ -496,11 +496,12 @@ Related trap: with a whole-folder mount the application code comes from the **ho
   - ssh into VM
   - Run: `sudo nano /etc/ssh/sshd_config`
   - Add at the bottom of the file the following:
-    - ```
-    Match User <ssh-username>
-        AllowTcpForwarding yes
-        AllowStreamLocalForwarding yes
-    ```
+    - 
+      ```
+      Match User <ssh-username>
+          AllowTcpForwarding yes
+          AllowStreamLocalForwarding yes
+      ```
   - Save with CTRL+O and Enter
   - Run: `sudo sshd -t && sudo systemctl restart ssh`
 - SSH in VM in VS code
