@@ -465,7 +465,7 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
    done
    ```
 
-## Upgrade
+## Upgrade - manual
 
 First check that the instance is actually upgradeable by the standard path — on a legacy whole-folder mount it is not, and the steps below will do nothing:
 ```
@@ -489,6 +489,40 @@ Related trap: with a whole-folder mount the application code comes from the **ho
 3. If crossing a major version boundary, complete the relevant one-time migration in **Major version upgrades** below first.
 4. Run `sudo /var/www/espocrm/command.sh upgrade`
 5. Watch the upgrade complete: `sudo docker logs espocrm --tail 100 -f`. If it doesn't finish and instead shows an error about an extension version, see the extension-update note under Before upgrading.
+
+## Upgrade - with skill
+
+- Allow TCP forwarding on the VM
+  - ssh into VM
+  - Run: `sudo nano /etc/ssh/sshd_config`
+  - Add at the bottom of the file the following:
+    - ```
+    Match User <ssh-username>
+        AllowTcpForwarding yes
+        AllowStreamLocalForwarding yes
+    ```
+  - Save with CTRL+O and Enter
+  - Run: `sudo sshd -t && sudo systemctl restart ssh`
+- SSH in VM in VS code
+  - Open VS code
+  - Click on "Connect to..." on the homepage (potentially start with new screen - CTRL+N)
+  - Click on "Connect to Host..."
+  - Type `<ssh-username>@<host>`
+  - Push Enter
+  - Click on "Linux"
+  - Copy paste password
+  - Push Enter
+- Clone repository to VM
+  - Open terminal
+  - Run: `cd ~`
+  - Run: `git clone https://github.com/rodekruis/EspoCRM-knowledge-base.git`
+  - In VS Code, go to Open Folder
+  - Select the folder you just cloned: EspoCRM-knowledge-base
+  - Copy paste the password again
+- Use the skill
+  - Open Copilot in VS Code
+  - Type `/upgrade-espocrm`
+  - Press enter and let the skill do the magic
 
 ## After upgrading
 
