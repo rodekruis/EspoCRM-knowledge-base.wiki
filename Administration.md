@@ -496,7 +496,6 @@ Related trap: with a whole-folder mount the application code comes from the **ho
   - ssh into VM
   - Run: `sudo nano /etc/ssh/sshd_config`
   - Add at the bottom of the file the following:
-    - 
       ```
       Match User <ssh-username>
           AllowTcpForwarding yes
