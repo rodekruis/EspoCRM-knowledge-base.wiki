@@ -82,7 +82,7 @@ ssh [USER NAME]@[IP ADDRESS]
    sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS] --version=8.4.2
    ```
 
-   **For EspoCRM v9 installation:**
+   **For EspoCRM (latest version) installation:**
    ```bash
    wget https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh
    sudo bash install.sh -y --ssl --letsencrypt --domain=[YOUR_ESPOCRM_DOMAIN] --email=[YOUR_EMAIL_ADDRESS]
