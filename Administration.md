@@ -436,9 +436,25 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
      SELECT name, version, is_installed FROM extension WHERE deleted = 0;
      ```
      If you update an extension at this point, re-take any "before" measurements you have already captured — the extension versions you would otherwise compare against are now stale.
+   * **Coming from 8.x, you cannot install Advanced Pack 3.13.x first** — it requires EspoCRM 9.0 or later, and the upload fails with `Your EspoCRM version (8.4.2) is not supported. Required version: >=9.0.` At the same time, an old Advanced Pack blocks the 9.0 upgrade itself. On an 8.4.2 → 9.0.8 upgrade (October 2026) with Advanced Pack 3.0.13 installed, the upgrade reverted with:
+     ```
+     Error: These classes should be fixed before upgrade. They extend classes that are removed in the next version.
+
+       Espo\Modules\Advanced\Repositories\BpmnFlowNode is sub-class of Espo\Core\ORM\Repositories\RDB
+       Espo\Modules\Advanced\Repositories\Report is sub-class of Espo\Core\ORM\Repositories\RDB
+       ...
+     ```
+     Nothing was migrated (the app logs `Reverting...` and keeps running 8.x). The sequence that worked:
+     1. Get the old Advanced Pack out of the way on 8.x. Its database tables — workflows, flowcharts, reports, processes — stay in the database untouched.
+     2. Upgrade to 9.x (see **Coming from 8.x** under Upgrade - manual).
+     3. Install Advanced Pack 3.13.x on 9.x.
+     4. Upgrade to v10.
+
+     Workflows, BPM and reports don't run while Advanced Pack is uninstalled, so keep maintenance mode on for the whole sequence. In our case the old version ended up uninstalled by a *failed* attempt to install an intermediate Advanced Pack version on 8.4.2 (`Undefined constant Espo\Modules\Advanced\Entities\Workflow::TYPE_SIGNAL` during install), not by a deliberate uninstall. A deliberate uninstall via Administration > Extensions should have the same effect, but that exact step is untested. Either way: *check* the extensions first, but take the backups (steps 4 and 5 below) **before** actually installing, updating or removing an extension, and check the licence in your EspoCRM customer account first (a `Soft-Expired` licence still allowed installing 3.13.6).
 2. Review if there is enough disk space for the upgrade
    * SSH into VM
    * Review system information that is shown, or run `df -h`
+   * Budget space **per version step**, not per upgrade: every `command.sh upgrade` writes a full archive to `/var/www/espocrm-backup` (about 350 MB on a small instance), plus any database dump you take yourself (about 500 MB for a 1 GB database). A two-step 8.4 → 9.0 → 10.0 upgrade took a 29 GB disk from 66% to 81% used. Delete old archives and dumps once the upgrade has been stable for a few days.
    * In case of insufficient disk space, increase the memory of the VM used;
       * Stop the VM in Azure
       * Go to settings -> disk
@@ -464,6 +480,20 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
      sudo docker inspect $c --format "$c: {{.Config.Image}} {{.Image}}"
    done
    ```
+9. Check custom PHP code for classes that are removed in the versions you will pass through — see **Custom PHP code: classes removed in 9.0 and 10.0** under Major version upgrades. These break at runtime (on save, or when a button is clicked), not during the upgrade, so the upgrade itself looks successful.
+10. List everything that talks to EspoCRM from outside, so you can test each one afterwards. Saving a record in the UI does **not** test these:
+    * API users and how they log in:
+      ```
+      sudo docker exec espocrm-db sh -c 'mariadb -u root -p"$MARIADB_ROOT_PASSWORD" espocrm -e "SELECT user_name, auth_method, is_active FROM user WHERE type=\"api\" AND deleted=0;"'
+      ```
+    * Which clients actually call the API — browsers show up as `Mozilla/...`; integrations as e.g. `axios/...` or `python-requests/...` (beware: scanners also use `python-requests`, so look at which paths they call):
+      ```
+      sudo awk -F'"' '$2 ~ /\/api\/v1\// {print $6}' /var/www/espocrm/data/nginx/logs/access.log | sort | uniq -c | sort -rn | head
+      ```
+    * **API Before-Save Scripts** (Entity Manager > Formula). These run **only** for API requests, so a UI save never exercises them. Kobo-connect setups typically use them, e.g. for datetime conversion.
+    * Webhooks (Administration > Webhooks).
+
+    If the instance receives Kobo submissions via [kobo-connect](https://github.com/rodekruis/kobo-connect/blob/main/docs/EspoCRM.md), submissions sent while maintenance mode is on will fail — check the REST service log of the Kobo form afterwards and resend the failed ones.
 
 ## Upgrade - manual
 
@@ -480,15 +510,30 @@ warning:   /var/www/html/data
 warning:   /var/www/html/client/custom
 warning: No further EspoCRM upgrades will be available.
 ```
+Exception: if the instance is still on **8.x with Advanced Pack** installed, the jump straight to v10 will stop on the Advanced Pack check, so follow **Coming from 8.x** below first. That route keeps the whole-folder mount on a 9.x image.
 The v10 image refuses to run the online upgrader while `/var/www/html` is mounted whole, so `command.sh upgrade` completes without upgrading anything. This is easy to miss because the site keeps working normally. One instance ran **9.1.1 application code under a 10.0.3 image for three weeks** this way (September 2026).
 
 Related trap: with a whole-folder mount the application code comes from the **host**, so the image tag tells you nothing about the running version. Check the version itself — `sudo grep -m1 "'version'" /var/www/espocrm/data/espocrm/data/config.php` before v10, and `sudo docker exec espocrm bin/command version` from v10 onward.
+
+**Coming from 8.x: step through 9.x with explicit image tags.** Don't use the floating `espocrm/espocrm:fpm` tag for a multi-major jump — it resolves to the newest v10 in one go. Instead, set an explicit tag for `espocrm`, `espocrm-daemon` and `espocrm-websocket`, upgrade, verify, and only then move to the next step:
+1. `espocrm/espocrm:9.0.8-fpm` (PHP 8.3, which 8.4.x accepts — see **PHP version gate** below; `9.2.7-fpm`, the newest v9 image on PHP 8.3, should work as well but was not used on this route), keeping the whole-folder mount, then `command.sh upgrade`.
+2. Verify fully (including saving records), install extension versions that need 9.x (e.g. Advanced Pack 3.13.x).
+3. The v10 step: the image tag plus the mount migration in one edit — see **v10: application directory mount migration**.
+
+This route is **required when Advanced Pack is installed** (see Before upgrading). Without Advanced Pack, it is untested whether the v10 image can migrate an 8.x database directly. An 8.4.2 → 9.0.8 → 10.0.10 upgrade (October 2026) went this way. Explicit tags also make rolling back one step a one-line change. Once on v10 you can set the tag back to `espocrm/espocrm:fpm` for future upgrades.
 
 1. SSH into the VM
 2. Run `sudo wget -N https://github.com/espocrm/espocrm-installer/releases/latest/download/install.sh && sudo bash install.sh --command`
 3. If crossing a major version boundary, complete the relevant one-time migration in **Major version upgrades** below first.
 4. Run `sudo /var/www/espocrm/command.sh upgrade`
 5. Watch the upgrade complete: `sudo docker logs espocrm --tail 100 -f`. If it doesn't finish and instead shows an error about an extension version, see the extension-update note under Before upgrading.
+6. Confirm the upgrade **actually ran** — the command finishing is not proof. The log must show the completion line (`Upgrading is finished. EspoCRM version is ...` on 9.x, `Completed.` after the migration list on v10), and the version check above must show the new version. Watch especially for:
+   ```
+   info: Start upgrading from version 8.4.2.
+   error: Upgrade error, more details:
+   Error: SQLSTATE[HY000] [2002] Connection refused
+   ```
+   `command.sh upgrade` recreates the database container at the same moment as the app. The app's upgrade can start before the database accepts connections; it then gives up and starts the **old** version, and the site keeps working normally, so this is easy to miss. Fix: once the database is up, `sudo docker restart espocrm` and watch the log again.
 
 ## Upgrade - with skill
 
@@ -519,6 +564,14 @@ Related trap: with a whole-folder mount the application code comes from the **ho
   - In VS Code, go to Open Folder
   - Select the folder you just cloned: EspoCRM-knowledge-base
   - Copy paste the password again
+- Give your user temporary passwordless sudo — the agent needs root (compose file, `data/cache`, `command.sh`) and cannot type your password
+  - Run (replace `<ssh-username>`):
+      ```
+      echo '<ssh-username> ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/zz-upgrade-skill >/dev/null && sudo chmod 440 /etc/sudoers.d/zz-upgrade-skill && sudo visudo -cf /etc/sudoers.d/zz-upgrade-skill
+      ```
+  - It must print `parsed OK`. Then `sudo -k; sudo -n true && echo OK` must print `OK`.
+  - Keep the `zz-` prefix. On Azure VMs, `/etc/sudoers.d/waagent` contains `<ssh-username> ALL = (ALL) ALL` (password required). Sudoers files are read in alphabetical order and the last matching rule wins, so a file named e.g. `90-…` is silently overridden by `waagent`.
+  - **Remove it when the upgrade is done:** `sudo rm /etc/sudoers.d/zz-upgrade-skill`
 - Use the skill
   - Open Copilot in VS Code
   - Type `/upgrade-espocrm`
@@ -528,10 +581,16 @@ Related trap: with a whole-folder mount the application code comes from the **ho
 
 1. Disable maintenance mode in EspoCRM
 2. Enable cron in EspoCRM
-3. Review if everything still works as expected. Monitor the logs carefully for any errors that might pop up. It is also recommended to do a general test of running flows and if everything still seems to work as expected. If the site looks blank, broken, or shows a 404, see Troubleshooting below.
-4. **Actually create and save a record** on your customised entities — don't rely on the site loading. Browsing, list views and dashboards are all *read* paths and stay green even when every save is failing. Leave optional fields empty while testing, since that is what exposes newly-strict behaviour. If a save fails, check `data/espocrm/data/logs/` and see "Saving a record fails after upgrading to v10" under Troubleshooting.
-4. Check whether the database engine moved during the upgrade, and repair it if it did — `bin/command app-check` reports `Database: OK` even when it has, so this needs checking explicitly. See **The upgrade also upgrades MariaDB and nginx — pin them first**.
-5. Clear your browser's cache/data as a standard step after any upgrade — old cached files can cause buttons or parts of the page to go missing, even though nothing is actually wrong. See **Some users see missing buttons or a partially empty screen** below.
+3. **Straight away**, restart the daemon and websocket containers and reload nginx — don't wait for them to recover on their own (see **Daemon and websocket containers stuck after upgrading**). Until you do, live updates in the browser fail and nginx logs `502` for `/wss`:
+   ```
+   sudo docker restart espocrm-daemon espocrm-websocket
+   sudo docker exec espocrm-nginx nginx -s reload
+   ```
+4. Review if everything still works as expected. Monitor the logs carefully for any errors that might pop up. It is also recommended to do a general test of running flows and if everything still seems to work as expected. If the site looks blank, broken, or shows a 404, see Troubleshooting below.
+5. **Actually create and save a record** on your customised entities — don't rely on the site loading. Browsing, list views and dashboards are all *read* paths and stay green even when every save is failing. Leave optional fields empty while testing, since that is what exposes newly-strict behaviour. If a save fails, check `data/espocrm/data/logs/` and see "Saving a record fails after upgrading to v10" under Troubleshooting. When stepping through several versions, do this after **every** step, not just the last.
+6. **Test every integration** from the list you made under Before upgrading, through its real path — one test Kobo submission (check the record, its attachment, and that no `CRITICAL` appears in the log), one inbound message from a messaging backend, and so on. API Before-Save Scripts only run for API requests, so UI tests do not cover them.
+7. Check whether the database engine moved during the upgrade, and repair it if it did — `bin/command app-check` reports `Database: OK` even when it has, so this needs checking explicitly. See **The upgrade also upgrades MariaDB and nginx — pin them first**.
+8. Clear your browser's cache/data as a standard step after any upgrade — old cached files can cause buttons or parts of the page to go missing, even though nothing is actually wrong. See **Some users see missing buttons or a partially empty screen** below.
 
 ## Major version upgrades
 
@@ -595,14 +654,28 @@ sudo rm -rf /var/www/espocrm/data/espocrm/data/cache/*
 Since the app is now in the image, the host `client`/`public` that nginx serves are not updated by the upgrade and will be stale. Refresh them and verify parity _before_ handing back to users:
 
 ```
+sudo rm -rf /tmp/client_new && sudo install -d -m 755 /tmp/client_new
 sudo docker cp espocrm:/var/www/html/client/. /tmp/client_new/
 sudo rsync -a --exclude='custom' /tmp/client_new/ /var/www/espocrm/data/espocrm/client/
 sudo docker cp espocrm:/var/www/html/public/. /var/www/espocrm/data/espocrm/public/
 sudo chown -R www-data:www-data /var/www/espocrm/data/espocrm/{client,public}
+sudo chmod 755 /var/www/espocrm/data/espocrm/client /var/www/espocrm/data/espocrm/public
 sudo docker exec espocrm-nginx nginx -s reload
+sudo rm -rf /tmp/client_new
 ```
 
-Then confirm client/lib/espo-main.js is byte-identical to the image copy. A 200 from curl / does not prove this — check the asset itself.
+**Mind the folder permissions.** `rsync -a` copies the permissions of the source folder itself onto `client/`. If `/tmp/client_new` is created with the VM's default permissions — `750` on VMs with umask `027`, as on ours — `client/` becomes unreadable for nginx (which runs as user `nginx`, not `www-data`). Every JS, CSS and font file then returns **403** and the page is blank apart from the `© EspoCRM` footer. That's why the snippet creates the temp folder with `755` and sets `755` on `client/` and `public/` again at the end.
+
+Then verify **over HTTP, through nginx** — comparing files on disk is not enough: on our upgrade the files on disk were byte-identical to the image while nginx returned 403 for every one of them. Request every file the login page loads; every line must start with `200`:
+```
+D=https://<your-domain>
+curl -sk $D/ | grep -oE '(src|href)="client/[^"]+"' | sed -E 's/^(src|href)="//; s/"$//' | while read p; do echo "$(curl -sk -o /dev/null -w '%{http_code}' "$D/$p") $p"; done
+```
+And confirm the served `espo-main.js` is the one from the image:
+```
+curl -sk $D/client/lib/espo-main.js | sha256sum
+sudo docker exec espocrm sha256sum /var/www/html/client/lib/espo-main.js
+```
 
 Neither of these touches `client/custom`, `data`, or `custom` — your own customizations and data stay exactly as they are. We've only confirmed this to be needed for the 9→10 jump specifically — it's untested whether smaller version bumps within v10.x need this too, and untested whether `public/` actually needs refreshing on its own or whether `client/` alone is enough. Worth narrowing down and updating this note if you learn more from a future upgrade.
 
@@ -639,6 +712,66 @@ sudo rm -rf application.old vendor.old bin.old html.old install.old *.old
 ```
 Always run `pwd` first to confirm you're in the right folder before an `rm -rf` — a wrong relative path fails silently rather than throwing an error, which can trick you into thinking the cleanup happened when it didn't.
 
+### Custom PHP code: classes removed in 9.0 and 10.0
+
+EspoCRM removes deprecated base classes in major versions. Custom code that still uses them is **not** caught by the upgrade — the upgrade completes, the site loads, and the code only fails when it runs: a hook when a record is saved, a controller action when its button is clicked. Check before **every** version step (the classes disappear in different versions):
+```
+cd /var/www/espocrm/data/espocrm
+sudo grep -rnE 'Core\\Hooks\\Base|Core\\Services\\Base|Core\\ORM\\Repositories\\RDB|getEntityManager\(|getContainer\(|\$[A-Za-z]+->id\b' custom --include=*.php | grep -v '/Modules/'
+```
+Extension modules (`custom/Espo/Modules/`) are excluded — those need an extension update, not an edit. Check them separately to find extensions that will block the step; on our instance this flagged Advanced Pack 3.0.13 before the 9.0 upgrade:
+```
+sudo grep -rlE 'Core\\Hooks\\Base|Core\\Services\\Base|Core\\ORM\\Repositories\\RDB' custom/Espo/Modules --include=*.php | cut -d/ -f4 | sort | uniq -c
+```
+Run against the original 8.4.2 code of our instance, the first command flagged all eight files that later broke.
+
+What we hit on an 8.4.2 → 9.0.8 → 10.0.10 upgrade (October 2026):
+
+| Gone in | What | Symptom | Fix |
+|---|---|---|---|
+| 9.0 | `Espo\Core\Hooks\Base` (hooks that `extends Base` and call `$this->getEntityManager()`) | Class not found when the hook loads, so every save of that entity fails | Don't extend anything; inject what you need through the constructor (see below) |
+| 9.0 | `Espo\Core\Services\Base` | Class not found | Make it a plain class; inject dependencies through the constructor if needed |
+| 9.0 | `Espo\Core\ORM\Repositories\RDB` | Blocks the 9.0 upgrade (`They extend classes that are removed in the next version`) | Update the extension — see the Advanced Pack note under Before upgrading |
+| 9.0 (seen on 9.0.8) | Reading `$entity->id` directly | `Cannot access protected property ...::$id` on save | `$entity->getId()` |
+| 10.0 | `Espo\Core\Controllers\Base`, so `$this->getEntityManager()` / `$this->getContainer()` in controllers | 500 when the custom action is called | See below |
+
+Hook fix — constructor injection, which works from 8.x onwards, so you can apply it **before** upgrading and test it on the old version:
+```php
+use Espo\ORM\EntityManager;
+
+class UpdateCampaignStatus   // was: extends \Espo\Core\Hooks\Base
+{
+    public function __construct(private EntityManager $entityManager) {}
+
+    public function afterSave(Entity $entity, array $options)
+    {
+        $this->entityManager->getEntity(...);   // was: $this->getEntityManager()
+    }
+}
+```
+
+Controller fix for v10 — record controllers no longer have `getEntityManager()`, but do get `$this->injectableFactory`. Add a small class that receives the `EntityManager`, e.g. `custom/Espo/Custom/Classes/EntityManagerProvider.php`:
+```php
+namespace Espo\Custom\Classes;
+
+use Espo\ORM\EntityManager;
+
+class EntityManagerProvider
+{
+    public function __construct(private EntityManager $entityManager) {}
+
+    public function get(): EntityManager
+    {
+        return $this->entityManager;
+    }
+}
+```
+and in the controller: `$entityManager = $this->injectableFactory->create(\Espo\Custom\Classes\EntityManagerProvider::class)->get();`. In 9.x `$this->injectableFactory` doesn't exist yet in controllers, so apply this together with the switch to the v10 image, not before.
+
+Two things worth knowing:
+- **A syntax check and a loading site prove nothing here — save records.** The `$entity->id` break only showed up when actually saving a DehContact with a phone number. After each version step, save a record on every entity that has a custom hook, leaving optional fields empty.
+- **Check whether the files belong to an extension:** `SELECT name, file_list FROM extension WHERE deleted=0`. If they do, fix them in the extension's source as well — otherwise the next reinstall of that extension silently brings the old code back.
+
 ### PHP version gate — step through a PHP 8.3 image when upgrading from an older release
 The dockerised upgrade runs the online upgrade using the PHP version bundled in the target image, but each downloaded upgrade package is validated against the version you're upgrading from. Older EspoCRM releases refuse to run under a PHP that's newer than they support — so if you jump straight onto an image whose PHP is too new for your current version, the upgrade aborts before doing anything.
 
@@ -661,7 +794,7 @@ Before adding a stepping-stone hop, check whether the target image actually cont
 ```
 sudo docker run --rm --entrypoint sh espocrm/espocrm:fpm -c 'ls application/Espo/Core/Upgrades/Migrations'
 ```
-The 10.0.6 image lists `V7_2` through `V10_0`, so it can migrate a 9.1 instance directly.
+The 10.0.6 image lists `V7_2` through `V10_0`, so it can migrate a 9.1 instance directly. This only answers the PHP question — an extension can still force a 9.x step: with Advanced Pack on 8.x, go through 9.x anyway (see **Coming from 8.x** under Upgrade - manual).
 
 ### The upgrade also upgrades MariaDB and nginx — pin them first
 
@@ -699,7 +832,7 @@ So the engine was running against the *previous* version's system tables, with t
     image: nginx:1.31            # was: nginx
 ```
 
-Leave `espocrm/espocrm:fpm` floating — that tag *is* the upgrade mechanism, and pinning it stops `command.sh upgrade` from doing anything. `certbot/certbot` can stay floating too; it runs `--rm` and benefits from being current.
+Leave `espocrm/espocrm:fpm` floating — that tag *is* the upgrade mechanism, and pinning it to the version you are already on stops `command.sh upgrade` from doing anything. The one exception is a multi-step upgrade from 8.x: there you temporarily set an explicit tag per step (changing the tag and running `command.sh upgrade` does move the app), and return to `fpm` at the end — see **Coming from 8.x** under Upgrade - manual. `certbot/certbot` can stay floating too; it runs `--rm` and benefits from being current.
 
 **Detection and repair** — add this to your post-upgrade checks:
 
@@ -780,7 +913,7 @@ Normal fix: just finish the "After upgrading" steps — disable maintenance mode
 sudo docker exec espocrm bin/command app-check
 ```
 
-All four lines should read `OK` and the command should exit 0.
+All four lines should read `OK` and the command should exit 0. `app-check` only exists from v10 onwards — on 8.x and 9.x it reports `Command 'app-check' does not exist`; check `'maintenanceMode' => false` and `'cronDisabled' => false` in `data/espocrm/data/config.php` instead.
 
 **They may not recover on their own, though — don't wait it out.** Earlier guidance said they would go `Up` "within a restart cycle or two"; in practice they can stay `Restarting` for ten minutes or more after the gate is genuinely clear. The reason is Docker's restart backoff: each failed start increases the delay, up to about a minute, so the container keeps replaying failures from *before* you fixed anything. Once `app-check` exits 0, just reset the backoff explicitly:
 ```
@@ -866,17 +999,16 @@ The same reasoning applies in reverse: clear the cache before moving the image f
 
 ### Blank page, or missing buttons/styling, for everyone (not just one browser or user)
 
-If this happens for every user, in every browser, nginx is most likely still serving old front-end files after a major version upgrade — since v10, these no longer get refreshed automatically as part of the upgrade process the way they used to. For mitigation, see "Refresh nginx-served front-end (mandatory for v10)" above.
+First check what nginx returns for the page's own files (browser dev tools > Network, or the `curl` loop under **Refresh nginx-served front-end**):
+- **403** on JS/CSS/fonts, with `open() "/var/www/html/client/..." failed (13: Permission denied)` in `/var/www/espocrm/data/nginx/logs/error.log`: a folder on the path is not readable for nginx — typically `client/` itself after a front-end refresh (see **Mind the folder permissions** there). Fix and re-check:
+  ```
+  sudo chmod 755 /var/www/espocrm/data/espocrm/client /var/www/espocrm/data/espocrm/public
+  sudo find /var/www/espocrm/data/espocrm/client /var/www/espocrm/data/espocrm/public -type d ! -perm -o+x
+  ```
+  The `find` should print nothing.
+- **200**, but the page is still broken: nginx is most likely still serving old front-end files after a major version upgrade — since v10, these no longer get refreshed automatically as part of the upgrade process the way they used to. Run the full snippet under "Refresh nginx-served front-end (mandatory for v10)" above, including its permission steps.
 
-Try refreshing `client/` first, since that's the one we've confirmed nginx serves directly as static files:
-```
-sudo docker cp espocrm:/var/www/html/client/. /tmp/client_new/
-sudo rsync -a --exclude='custom' /tmp/client_new/ /var/www/espocrm/data/espocrm/client/
-```
-Reload and check. If it's still broken, also try refreshing `public/`:
-```
-sudo docker cp espocrm:/var/www/html/public/. /var/www/espocrm/data/espocrm/public/
-```
+We've only confirmed that nginx serves `client/` directly as static files; whether `public/` needs refreshing on its own is untested (see the refresh section).
 
 Note: the top-level `index.php` (outside `public/`) does not need copying — it's not read by nginx or PHP-FPM in this setup at all, PHP-FPM always executes `public/index.php` from its own image. See the cleanup step under Major version upgrades above for removing the unused one.
 
