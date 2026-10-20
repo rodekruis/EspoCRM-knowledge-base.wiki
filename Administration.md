@@ -474,7 +474,7 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
       * SSH into the VM
       * Run `sudo apt-get update && sudo apt-get upgrade`
 7. Disable cron in EspoCRM: Administration > Settings > Disable Cron
-8. Pin the infrastructure image tags, so that upgrading EspoCRM doesn't also upgrade your database engine and web server — see **The upgrade also upgrades MariaDB and nginx — pin them first** under Major version upgrades. Also note the currently resolved images for every container, so any drift is visible afterwards:
+8. Pin the infrastructure image tags **to a supported release line** (e.g. `nginx:stable`, `mariadb:11.8`), not to the exact version that happens to be running. That way upgrading EspoCRM doesn't also jump your database engine or web server to a new major version, while both still receive security patches — see **The upgrade also upgrades MariaDB and nginx — pin them first** under Major version upgrades. Also note the currently resolved images for every container, so any drift is visible afterwards:
    ```
    for c in espocrm espocrm-db espocrm-nginx espocrm-websocket espocrm-daemon; do
      sudo docker inspect $c --format "$c: {{.Config.Image}} {{.Image}}"
@@ -590,7 +590,12 @@ This route is **required when Advanced Pack is installed** (see Before upgrading
 5. **Actually create and save a record** on your customised entities — don't rely on the site loading. Browsing, list views and dashboards are all *read* paths and stay green even when every save is failing. Leave optional fields empty while testing, since that is what exposes newly-strict behaviour. If a save fails, check `data/espocrm/data/logs/` and see "Saving a record fails after upgrading to v10" under Troubleshooting. When stepping through several versions, do this after **every** step, not just the last.
 6. **Test every integration** from the list you made under Before upgrading, through its real path — one test Kobo submission (check the record, its attachment, and that no `CRITICAL` appears in the log), one inbound message from a messaging backend, and so on. API Before-Save Scripts only run for API requests, so UI tests do not cover them.
 7. Check whether the database engine moved during the upgrade, and repair it if it did — `bin/command app-check` reports `Database: OK` even when it has, so this needs checking explicitly. See **The upgrade also upgrades MariaDB and nginx — pin them first**.
-8. Clear your browser's cache/data as a standard step after any upgrade — old cached files can cause buttons or parts of the page to go missing, even though nothing is actually wrong. See **Some users see missing buttons or a partially empty screen** below.
+8. Check that the upgrade didn't leave the web server or database behind on security:
+   * `sudo docker exec espocrm-nginx nginx -v` must be at least the newest fixed version on [nginx.org's security advisories](https://nginx.org/en/security_advisories.html).
+   * The MariaDB line must not be end-of-life — check `https://endoflife.date/mariadb`.
+   * If you use a vulnerability scanner, compare **CVE IDs per image**, not the number of alerts. Scanners such as Orca tie alerts to the container, so recreating a container during the upgrade can reopen alerts that already existed, and they then look new.
+   * Note that Trivy does **not** report nginx's own CVEs in the official nginx image, because nginx is installed from nginx.org's repository rather than Debian's. The version check above covers that gap.
+9. Clear your browser's cache/data as a standard step after any upgrade — old cached files can cause buttons or parts of the page to go missing, even though nothing is actually wrong. See **Some users see missing buttons or a partially empty screen** below.
 
 ## Major version upgrades
 
@@ -820,17 +825,38 @@ This is not hypothetical. During the 9.3.9 → 10.0.6 upgrade (August 2026) Mari
 
 So the engine was running against the *previous* version's system tables, with the vendor-required `mariadb-upgrade` never run. Nothing surfaced this: the site worked, `docker ps` showed healthy, and `bin/command app-check` still reported `Database: OK`. It was only found by inspecting the container directly.
 
-**Prevention** — before upgrading, pin the tiers that should never move on their own to whatever is currently running, and let the bundled DB self-heal if it ever does change:
+**Prevention** — before upgrading, pin the tiers that should never jump on their own **to a supported release line** — not to the exact build that is currently running — and let the bundled DB self-heal if it ever does change:
 
 ```yaml
   espocrm-db:
-    image: mariadb:12.3          # was: mariadb:latest
+    image: mariadb:11.8          # was: mariadb:latest. A supported LTS line, never an exact or end-of-life version
     environment:
       MARIADB_AUTO_UPGRADE: "1"  # run the required upgrade instead of skipping it
 
   espocrm-nginx:
-    image: nginx:1.31            # was: nginx
+    image: nginx:stable          # was: nginx. Follows nginx's stable branch, including security fixes
 ```
+
+A line tag such as `mariadb:11.8` or `nginx:stable` stops surprise major-version jumps, but still picks up patch releases and rebuilt images every time `command.sh upgrade` pulls. An exact tag such as `nginx:1.27.2` or `mariadb:11.5.2` never changes again, so every vulnerability found after its build stays forever.
+
+We learned this the hard way. On an 8.4.2 → 10.0.10 upgrade (October 2026) we pinned "to whatever is running": `nginx:1.27.2` (built Oct 2024) and `mariadb:11.5.2`, whose 11.5 line had been end-of-life since November 2024. The pin stopped the upgrade from replacing either one. The next night's Orca scan flagged High alerts for nginx and OpenSSL CVEs on the recreated nginx container. Moving to `nginx:stable` (1.30.6) and `mariadb:11.8` (11.8.9) cut the image-level CRITICAL+HIGH findings from 189 to 64 for nginx and from 69 to 25 for MariaDB (Trivy).
+
+Before choosing a MariaDB line, check `https://endoflife.date/mariadb`. If the running line is already end-of-life, move **up** to an LTS line — MariaDB doesn't support downgrades. That is a database engine upgrade, so treat it like one, ideally inside the maintenance window:
+1. Take a verified dump.
+2. Stop the database cleanly (`sudo docker stop -t 120 espocrm-db`) and make a cold copy of `data/mariadb/data` for a quick rollback.
+3. Change the tag.
+4. Run `sudo docker compose -f /var/www/espocrm/docker-compose.yml up -d --no-deps espocrm-db` and watch the log for `Finished mariadb-upgrade`.
+5. Run the checks below.
+
+The same applies to nginx; only nginx is affected by that change, so `up -d --no-deps espocrm-nginx` is enough. Before switching nginx, you can dry-run your live config on the new image without touching the running site:
+```
+B=/var/www/espocrm/data
+sudo docker run --rm --network espocrm_espocrm-network -e NGINX_HOST=<your-domain> \
+  -v $B/espocrm:/var/www/html:ro -v $B/nginx/espocrm.conf:/etc/nginx/espocrm.conf:ro \
+  -v $B/nginx/ssl:/etc/nginx/ssl:ro -v $B/nginx/certbot:/var/www/certbot:ro \
+  -v $B/nginx/conf.d:/etc/nginx/templates:ro --tmpfs /var/log/nginx nginx:stable nginx -t
+```
+It must end with `test is successful`. Warnings about `listen ... http2` being deprecated are harmless.
 
 Leave `espocrm/espocrm:fpm` floating — that tag *is* the upgrade mechanism, and pinning it to the version you are already on stops `command.sh upgrade` from doing anything. The one exception is a multi-step upgrade from 8.x: there you temporarily set an explicit tag per step (changing the tag and running `command.sh upgrade` does move the app), and return to `fpm` at the end — see **Coming from 8.x** under Upgrade - manual. `certbot/certbot` can stay floating too; it runs `--rm` and benefits from being current.
 
@@ -848,6 +874,11 @@ sudo docker exec espocrm-db sh -c 'mariadb-upgrade -u root -p"$MARIADB_ROOT_PASS
 ```
 
 Every table should report `OK`, ending with `Phase 8/8: Running 'FLUSH PRIVILEGES'`. A missing `mysql_upgrade_info` file in `/var/www/espocrm/data/mariadb/data/` means the upgrade has never run on that data directory.
+
+`MARIADB_AUTO_UPGRADE` only upgrades the **system** tables — its log says `user tables won't be touched` and `Checking and upgrading tables... Skipped`. After any engine change, also check EspoCRM's own tables (read-only); every table should report `OK`:
+```
+sudo docker exec espocrm-db sh -c 'mariadb-check --check-upgrade --databases espocrm -u root -p"$MARIADB_ROOT_PASSWORD"'
+```
 
 ## Troubleshooting
 
