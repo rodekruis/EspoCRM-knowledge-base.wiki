@@ -19,9 +19,11 @@ The table below outlines recommended maintenance activities and their ideal mini
 | ---- | --------- | ------ |
 | Backup | Daily* to weekly | Automated if possible, manual otherwise |
 | Server OS security updates | Weekly* to monthly | Automated if possible, manual otherwise |
+| Container image updates (nginx, MariaDB, certbot) | Weekly* | Automated, see [Container image updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#container-image-updates) |
 | Backup verification (if applicable) | Monthly* to quarterly | Manual |
 | EspoCRM core upgrades | Quarterly* to yearly | Manual |
 | EspoCRM Advanced Pack upgrades | Quarterly* to yearly | Manual |
+| End-of-life check of the MariaDB release line | Yearly* | Manual, see [Container image updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#once-a-year) |
 
 \* **510-hosted EspoCRM instances** follow these frequencies by default.
 
@@ -53,6 +55,8 @@ An EspoCRM instance runs on a virtual machine with its own operating system (typ
 
 * Azure‑hosted instances can enable automated OS security updates, see [here](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates).
 * Other hosting providers may offer similar functionality. Consult the provider’s documentation to understand whether automated security updates are available and how to enable them.
+
+**The Docker containers are not covered by these updates.** nginx, MariaDB and EspoCRM each run in a container with its own operating system and packages, which only change when a newer image is pulled. Set up the weekly [container image updates](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#container-image-updates) for nginx, MariaDB and certbot. The EspoCRM image itself is refreshed by each EspoCRM core upgrade.
 
 # Renew SSL Certificates
 SSL certificates need to be renewed, see here for reference:

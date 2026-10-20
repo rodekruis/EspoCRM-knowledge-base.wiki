@@ -284,3 +284,74 @@ If Maintenance Configuration is not already configured, follow these steps first
 > sudo systemctl daemon-reload
 > sudo systemctl enable --now apt-autoremove.timer
 > ```
+
+# Container image updates
+
+The automated security updates above patch the **VM's own operating system** only. EspoCRM runs in Docker containers, and every container brings its own operating system and packages: Debian in nginx, Ubuntu in MariaDB, Debian in the EspoCRM image. These are **not** touched by the VM's updates. They only change when a newer image is pulled and the container is recreated. Without that, a container can run the same image for years while the VM itself is fully patched.
+
+We found this the hard way in October 2026. A security scan (Orca) flagged High nginx and OpenSSL vulnerabilities on an instance whose VM was fully up to date, because its nginx container still ran an image from October 2024. See **The upgrade also upgrades MariaDB and nginx — pin them first** on the [Administration](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#the-upgrade-also-upgrades-mariadb-and-nginx--pin-them-first) page.
+
+What updates which part:
+
+| Part | Kept up to date by | How often |
+|---|---|---|
+| VM operating system | [Automated security updates](#automated-security-updates) (Azure) | Weekly |
+| nginx, MariaDB and certbot images | `espocrm-image-refresh` timer (this section) | Weekly |
+| EspoCRM image and extensions | An EspoCRM upgrade (`/upgrade-espocrm` skill, or the manual steps on the Administration page) | See [Maintenance](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Maintenance) |
+
+## What the refresh does
+
+[`espocrm-image-refresh`](https://github.com/rodekruis/EspoCRM-knowledge-base/tree/main/scripts/image-refresh) runs every Sunday at 05:00 UTC — after the OS updates and the autoremove cleanup above, so they never overlap. It:
+- pulls **only** the nginx, MariaDB and certbot images. It never touches the EspoCRM image: that image follows the floating `espocrm/espocrm:fpm` tag, so pulling it would be an unattended EspoCRM upgrade;
+- recreates a container only when its image actually changed;
+- for MariaDB, first takes a database dump and checks it is complete (the last 4 are kept in `/var/backups/espocrm-db/`). After the switch it waits for the automatic `mariadb-upgrade`, then checks every EspoCRM table;
+- checks the site afterwards: Settings and I18n return 200, every front-end file of the login page loads, and `app-check` passes;
+- **rolls nginx back automatically** if that check fails. MariaDB can't be rolled back automatically (it doesn't support downgrades): if the check fails the run is marked failed and the dump is kept for manual recovery;
+- does nothing while maintenance mode is on or cron is disabled, so it never interferes with an upgrade in progress;
+- **refuses to run** unless nginx and MariaDB are pinned to release lines and `MARIADB_AUTO_UPGRADE` is set — see the prerequisite below.
+
+The site is unreachable for about 10 seconds when nginx is recreated, and for 20–60 seconds when MariaDB is. That only happens in a week when a new image was published.
+
+## Install
+
+**Prerequisite:** in `/var/www/espocrm/docker-compose.yml`, pin nginx and MariaDB to a **supported release line**, and let MariaDB upgrade itself:
+```yaml
+  espocrm-db:
+    image: mariadb:11.8          # a supported LTS line, check https://endoflife.date/mariadb
+    environment:
+      MARIADB_AUTO_UPGRADE: "1"
+
+  espocrm-nginx:
+    image: nginx:stable
+```
+With `mariadb:latest` or plain `nginx`, a weekly pull could jump to a new major version, so the script refuses to run. With an exact version such as `nginx:1.27.2` it has nothing to update. If the MariaDB line you are on is end-of-life, move to an LTS line first, as described under **The upgrade also upgrades MariaDB and nginx — pin them first** on the Administration page.
+
+Then install and enable the timer:
+```bash
+base=https://raw.githubusercontent.com/rodekruis/EspoCRM-knowledge-base/main/scripts/image-refresh
+sudo curl -fsSL -o /usr/local/sbin/espocrm-image-refresh "$base/espocrm-image-refresh"
+sudo chmod 755 /usr/local/sbin/espocrm-image-refresh
+sudo curl -fsSL -o /etc/systemd/system/espocrm-image-refresh.service "$base/espocrm-image-refresh.service"
+sudo curl -fsSL -o /etc/systemd/system/espocrm-image-refresh.timer "$base/espocrm-image-refresh.timer"
+sudo systemctl daemon-reload
+sudo systemctl enable --now espocrm-image-refresh.timer
+```
+
+Run it once by hand to check it works on your instance. It should end with `done: all healthy`:
+```bash
+sudo systemctl start espocrm-image-refresh.service
+sudo journalctl -u espocrm-image-refresh --since -15min --no-pager
+```
+
+## Check it is working
+
+```bash
+systemctl list-timers espocrm-image-refresh.timer apt-autoremove.timer   # both should show a next run
+sudo journalctl -u espocrm-image-refresh --since -14d --no-pager | grep -E 'done:|REFUSING|FAILED'
+systemctl --failed                                                        # a failed refresh shows up here
+```
+If a run reports `FAILED`, the log says what was checked and kept. For nginx the previous image is already back in place. For MariaDB the dump in `/var/backups/espocrm-db/` is your recovery point.
+
+## Once a year
+
+A release line doesn't last forever. MariaDB lines reach end-of-life, and `nginx:stable` moves to the next stable branch every spring (which this timer follows automatically). Once a year, check https://endoflife.date/mariadb and move `espocrm-db` to a supported LTS line if needed — a database engine upgrade, see the Administration page.
