@@ -7,6 +7,7 @@ On this page you can find information on security measures for EspoCRM.
 * [Server security measures](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#server-security-measures)
 * [Set up backup schedule for VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#set-up-backup-schedule-for-vm)
 * [Automated security updates to VM](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#automated-security-updates)
+* [Container image updates (nginx, MariaDB)](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Security#container-image-updates)
 
 # Introduction
 
@@ -301,7 +302,7 @@ What updates which part:
 
 ## What the refresh does
 
-[`espocrm-image-refresh`](https://github.com/rodekruis/EspoCRM-knowledge-base/tree/main/scripts/image-refresh) runs every Sunday at 05:00 UTC — after the OS updates and the autoremove cleanup above, so they never overlap. It:
+[`espocrm-image-refresh`](https://github.com/rodekruis/EspoCRM-knowledge-base/tree/main/scripts/image-refresh) is scheduled every Sunday at 05:00 UTC, nominally after the OS updates and autoremove cleanup above. This does **not** guarantee that jobs cannot overlap: long-running work and persistent timers catching up after a reboot can coincide. It:
 - pulls **only** the nginx, MariaDB and certbot images. It never touches the EspoCRM image: that image follows the floating `espocrm/espocrm:fpm` tag, so pulling it would be an unattended EspoCRM upgrade;
 - recreates a container only when its image actually changed;
 - for MariaDB, first takes a database dump and checks it is complete (the last 4 are kept in `/var/backups/espocrm-db/`). After the switch it waits for the automatic `mariadb-upgrade`, then checks every EspoCRM table;
@@ -313,6 +314,8 @@ What updates which part:
 The site is unreachable for about 10 seconds when nginx is recreated, and for 20–60 seconds when MariaDB is. That only happens in a week when a new image was published.
 
 ## Install
+
+**Memory safety prerequisite:** follow [Memory safety during upgrades and scans](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#memory-safety-during-upgrades-and-scans) before testing or enabling maintenance jobs on another instance. The current refresh script has **no RAM preflight or configured memory limits**, and its lock only prevents another copy of itself, not OS maintenance or manual upgrades. Do not treat enabling the timer as proof of resource safety. Establish and monitor headroom during a supervised representative run before enabling unattended operation; a no-change run does not exercise backup or container-replacement peaks. On OOM or sustained pressure, investigate before retrying.
 
 **Prerequisite:** in `/var/www/espocrm/docker-compose.yml`, pin nginx and MariaDB to a **supported release line**, and let MariaDB upgrade itself:
 ```yaml

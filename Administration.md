@@ -454,6 +454,7 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
 2. Review if there is enough disk space for the upgrade
    * SSH into VM
    * Review system information that is shown, or run `df -h`
+   * **Check RAM as well as disk before starting any backup, scan or upgrade.** Complete [Memory safety during upgrades and scans](#memory-safety-during-upgrades-and-scans) below; repeat the check before each version step.
    * Budget space **per version step**, not per upgrade: every `command.sh upgrade` writes a full archive to `/var/www/espocrm-backup` (about 350 MB on a small instance), plus any database dump you take yourself (about 500 MB for a 1 GB database). A two-step 8.4 → 9.0 → 10.0 upgrade took a 29 GB disk from 66% to 81% used. Delete old archives and dumps once the upgrade has been stable for a few days.
    * In case of insufficient disk space, increase the memory of the VM used;
       * Stop the VM in Azure
@@ -494,6 +495,42 @@ We would recommend upgrading your EspoCRM instance at least once a year. It woul
     * Webhooks (Administration > Webhooks).
 
     If the instance receives Kobo submissions via [kobo-connect](https://github.com/rodekruis/kobo-connect/blob/main/docs/EspoCRM.md), submissions sent while maintenance mode is on will fail — check the REST service log of the Kobo form afterwards and resend the failed ones.
+
+## Memory safety during upgrades and scans
+
+**Treat memory capacity as a go/no-go gate, not just a troubleshooting check.** A VM can run EspoCRM normally but run out of RAM when an editor/agent, image scanner, database backup or upgrade runs alongside it.
+
+### Before heavy work
+
+Capture these read-only checks in the upgrade backup folder, without process command arguments or credentials:
+
+```bash
+date -u
+free -h
+swapon --show
+ps -eo pid,comm,rss,%mem --sort=-rss | head -16
+sudo docker stats --no-stream --format '{{.Name}} {{.MemUsage}}'
+sudo journalctl -k --since '24 hours ago' --no-pager \
+  --grep='Out of memory|oom-kill|Killed process' -n 30
+sudo journalctl --since '24 hours ago' --no-pager \
+  --grep='Under memory pressure' -n 30
+```
+
+After a reboot, also check the previous boot with `sudo journalctl -k -b -1 --no-pager --grep='Out of memory|oom-kill|Killed process' -n 30` where retained logs are available. Missing or inaccessible logs do not prove that no OOM occurred.
+
+- Use **available** memory, not just free memory: reclaimable filesystem cache is not the same as exhausted RAM.
+- Investigate recent OOM events and sustained memory pressure before proceeding. Agree enough headroom for the planned operation and normal application peaks; a single idle snapshot or a fixed RAM-size rule is not proof of safety. If headroom cannot be established, pause.
+- Prefer running VS Code, the agent, image scanning and large report analysis on an approved workstation or maintenance host instead of the production VM. Commands executed over SSH still use the VM's resources. Do not transfer database dumps or sensitive reports without approval.
+- Use streaming or bounded reads for dumps and reports. Never read an entire large SQL dump into Python or another analysis tool just to search it.
+- Run heavy jobs one at a time and check for scheduled maintenance before starting. Clock separation is not a lock: persistent timers can catch up after a reboot.
+
+### During the operation
+
+Monitor available RAM, process/container usage and new memory-pressure/OOM messages while work runs, and re-check before each version hop or image scan. If a local scanner is necessary, use explicit resource limits for the scanner container and scan one image at a time; limiting only its shell or Docker client does not constrain the container.
+
+**On a new OOM kill, sustained memory pressure or an exit 137, stop starting further heavy work and investigate before retrying.** Exit 137 means SIGKILL and is not by itself proof of OOM; correlate it with logs. Preserve the failed command's exit status and logs, and treat interrupted dumps and scans as failed until their completeness is verified. A retry succeeding does not resolve the capacity problem. Do not interrupt an active database migration blindly.
+
+If capacity is insufficient, agree an off-host approach or ask the user to approve a VM resize or swap configuration. Swap is an emergency buffer, not a substitute for adequate RAM. Do not kill unrelated processes or change memory settings without specific approval.
 
 ## Upgrade - manual
 
@@ -1593,7 +1630,5 @@ Notes:
 - When `espocrm-db-storage` fires, clean up before scaling up: see [Cleaning MySQL database](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#cleaning-mysql-database) and [Setting binary logs expiry policy](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#setting-binary-logs-expiry-policy). In our experience most of the growth is deleted records that were never purged and logs kept for the default 30 days, both of which are recoverable for free. Resizing is non-reversible.
 - For `espocrm-db-connections`, there is no percentage metric here, so you have to know your own limit before you can set a threshold. `max_connections` depends on the SKU and changes when you scale the server, so look it up rather than assuming: Portal > database resource > `Settings` > `Server parameters`, search for `max_connections`.
 - Both rules are metric alerts, which means they only fire while the database is running and reporting metrics. We don't need a separate availability metric because if the database is down then the [availability test](https://github.com/rodekruis/EspoCRM-knowledge-base/wiki/Administration#application-availability) will fire.
-
-
 
 
