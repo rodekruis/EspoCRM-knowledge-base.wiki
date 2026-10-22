@@ -43,6 +43,8 @@ Avoid skipping minor or major versions. Skipping upgrades can introduce incompat
 
 Always follow [the official EspoCRM upgrade instructions](https://docs.espocrm.com/administration/upgrading/).
 
+Instructions (command lines) in the documentation are to be done inside EspoCRM backend. In case the instance is hosted inside a docker in a VM, run the command lines with `docker exec <espocrm-image-name>', for example `docker exec espocrm php command.php upgrade -y'.
+
 # Upgrade EspoCRM Advanced Pack
 The EspoCRM Advanced Pack is a separately licensed extension that adds functionality such as advanced reporting, workflows, and business logic. It must be upgraded independently of the EspoCRM core application.
 
