@@ -110,7 +110,7 @@ Formulas included:
 - Median Related Empty as Zero: calculate median, null values are evaluated as 0
 
 JSON registration file:
-- Formula.json
+- formula.json
 
 #### Median Related Base
 ```
@@ -126,10 +126,6 @@ use Espo\Core\Di;
 
 /**
  * Shared logic for the two median functions.
- *
- * It is abstract, so it can't be called from Formula directly. The two
- * small subclasses (MedianRelated and MedianRelatedEmptyAsZero) only decide
- * how empty values are handled, and everything else happens here.
  *
  * Formula usage: ext\medianRelated(LINK, FIELD)
  *   LINK  = relationship name on the parent entity, e.g. 'koboSubmissions'
