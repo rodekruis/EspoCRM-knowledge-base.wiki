@@ -247,3 +247,4 @@ class MedianRelatedEmptyAsZero extends MedianRelatedBase
     }
 }
 ```
+Note: if your EspoCRM instance already has a formula.json file, add the *two lines* calling the formulas above to that file instead of creating a new one.
