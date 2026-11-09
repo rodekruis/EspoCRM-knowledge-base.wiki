@@ -227,7 +227,7 @@ class MedianRelated extends MedianRelatedBase
 }
 ```
 
-####Median Related Empty As Zero
+#### Median Related Empty As Zero
 ```
 <?php
 
@@ -242,7 +242,7 @@ class MedianRelatedEmptyAsZero extends MedianRelatedBase
 }
 ```
 
-####formula.json
+#### formula.json
 ```
 {
     "functionClassNameMap": {
