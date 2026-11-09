@@ -74,3 +74,38 @@ while (datetime\dayOfWeek($date) == 0 || datetime\dayOfWeek($date) == 6 || $holi
 // set the final day as deadline day
 cDeadline = $date;
 ```
+
+### Calculate medians
+EspoCRM does not include a formula to calculate medians out of the box so you will need to include custom formulas in the EspoCRM installation. The following draft formulas were developed using Claude, so please use due diligence when copying them.
+
+Steps to including custom formulas:
+1. Access the EspoCRM installation
+2. Save the code detailed below in three PHP files and one JSON file in the following locations:
+```
+<EspoCRM root>/
+├── application/
+├── client/
+├── data/
+└── custom/
+    └── Espo/
+        └── Custom/
+            ├── Classes/
+            │   └── FormulaFunctions/
+            │       ├── MedianRelatedBase.php
+            │       ├── MedianRelated.php
+            │       └── MedianRelatedEmptyAsZero.php
+            └── Resources/
+                └── metadata/
+                    └── app/
+                        └── formula.json
+```
+If the relevant folders don't already exist, you will have to create them.
+
+3. Log into the EspoCRM web interface as an administrator, navigate to *Administration* and click the *Rebuild* button
+
+#### Code
+Formulas included:
+- Median Related Base: base median calculation (called upon by the following two formulas)
+- Median Related: calculate median in the regular way, ignoring null values
+- Median Related Empty as Zero: calculate median, null values are evaluated as 0
+
