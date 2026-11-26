@@ -22,6 +22,15 @@ The Advanced Pack can be installed following these steps:
 4. In your EspoCRM instance, go to "Administration" > "Extensions"
 5. Upload the file that was downloaded from the EspoCRM Portal
 
+## Revert back to previous version Advanced Pack
+If you tried to upgrade to a newer Avanced Pack, but need to revert back to your older version, do the following:
+- Check that at `/var/www/espocrm/data/espocrm` the zip files of the advanced packages are stored
+- Enter the container with `docker exec -it espocrm /bin/bash`
+- Make sure you're situated in `var/www/html`
+- Uninstall newer Advanced Pack version with `php command.php extension -u --file=<advanced-pack-x.x.x.zip> --name="Advanced Pack"`
+- Install older Advanced Pack version with `php command.php extension --file=<advanced-pack-x.x.x.zip>`
+- Check if your automations (eg. flowcharts) are working correctly
+
 NB. For updating the Advanced Pack, follow step 2 to 5.
 
 # Setting binary logs expiry policy
