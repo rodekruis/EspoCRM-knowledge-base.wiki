@@ -270,26 +270,24 @@ Now that you have the necessary information from the Azure portal, you can confi
 
 1. In your EspoCRM instance, go to Administration -> Authentication and change the Authentication Method to “OIDC”.
 2. Disable 'Only one auth token per user'
-3. If your Active Directory SSO has 2 factor authentication then disable 'Enable 2-Factor Authentication' (or you will have double 2FA). Otherwise enable.
-4. Enable 'Disable password recovery'. Passwords have to be recovered through the Active Directory regular process
-5. In the Azure Portal, in the App Registration, go to API permissions. Set the following permissions:
+3. Enable 'Disable password recovery'. Passwords have to be recovered through the Active Directory regular process
+4. In the Azure Portal, in the App Registration, go to API permissions. Set the following permissions:
  ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/42efab4d-e577-42a8-a140-7c8d1ce19c61)
-7. Scroll down to the “OIDC” section in EspoCRM and enter the “Application (client) ID” that you copied from the Azure Portal into the “Client ID” field.
-8. In the Azure Portal, go to the “Certificates & secrets” tab on the left-hand side and click on the “New client secret” button to create a new secret key for your app.
-9. Copy the value of the newly created secret key and paste it into the “Client Secret” field in the “OIDC” section of EspoCRM.
-10. In the Azure Portal, go to the “Authentication” tab on the left-hand side and paste the “Authorization Redirect URI” that you copied from EspoCRM into the “Web Redirect URIs” section.
-11. In the Azure Portal, go to the Overview page, and in the right screen, click Endpoints
+5. Scroll down to the “OIDC” section in EspoCRM and enter the “Application (client) ID” that you copied from the Azure Portal into the “Client ID” field.
+6. In the Azure Portal, go to the “Certificates & secrets” tab on the left-hand side and click on the “New client secret” button to create a new secret key for your app.
+7. Copy the value of the newly created secret key and paste it into the “Client Secret” field in the “OIDC” section of EspoCRM.
+8. In the Azure Portal, go to the “Authentication” tab on the left-hand side and paste the “Authorization Redirect URI” that you copied from EspoCRM into the “Web Redirect URIs” section.
+9. In the Azure Portal, go to the Overview page, and in the right screen, click Endpoints
   1. In EspoCRM, copy the “OAuth 2.0 authorization endpoint (v2)” value from the “Endpoints” section of your Azure app and paste it into the “Authorization Endpoint” field in the “OIDC” section.
-  2. Copy the “OAuth 2.0 authorization endpoint (v2)” value from the “Endpoints” section of your Azure app and paste it into the “Authorization Endpoint” field in the “OIDC” section, inside EspoCRM.
-  3. Similarly, copy the “OAuth 2.0 token endpoint (v2)” value and paste it into the “Token Endpoint” field.
-  4. Open the “OpenID Connect metadata document endpoint” in your browser, copy the value of the “jwks_uri” parameter, and paste it into the “JSON Web Key Set Endpoint” field in EspoCRM. Also, copy the value of the “end_session_endpoint” parameter and paste it into the “Logout URL” field in EspoCRM.
+  2. Similarly, copy the “OAuth 2.0 token endpoint (v2)” value and paste it into the “Token Endpoint” field.
+  3. Open the “OpenID Connect metadata document endpoint” in your browser, copy the value of the “jwks_uri” parameter, and paste it into the “JSON Web Key Set Endpoint” field in EspoCRM. Also, copy the value of the “end_session_endpoint” parameter and paste it into the “Logout URL” field in EspoCRM.
 10. Change content of Username Claim in EspoCRM to email. Thanks to that username will be matched by email address from Microsoft.
 11. Ensure all Users in Espocrm have their Email address as username (can be migrated using a report and workflow, or a formula script)
 12. Disable checkbox under Create User, unless you want all users in the Active Directory to have access to the CRM by default
 13. Enable checkbox under Allow OIDC login for admin users.
-14. Enable fall back login for admin users. Disable for regular users 
+14. Enable "Fall back login" (for admin users). Potentially disable for regular users, if SSO should be the only way of logging in. If both SSO and username+password should be possible, enable fallback option for regular users.
 15. If you want to configure the Name in EspoCRM interface, make sure to disable checkbox of Sync (this prevents this field be synced with Azure)
-15. Finally click on the “Save” button in EspoCRM.
+16. Finally click on the “Save” button in EspoCRM.
 
 You need to make a change in the EspoCRM config. Login to the terminal through SSH and edit the configuration file
 1. Navigate to and open config.php with the following commands: 
@@ -308,6 +306,10 @@ sudo nano config.php
 Now open your espocrm instance, and test the login. The login page should look like this:
 
 ![image](https://github.com/rodekruis/EspoCRM-knowledge-base/assets/62642010/66999851-98ba-4a3d-92ef-6cd040c98f32)
+
+> [!NOTE]
+> When logging in through SSO, EspoCRM built-in 2FA is bypassed. Make sure MFA is enforced through SSO.
+> It is possible to enable both SSO and username+password login, this depends on `Allow fallback login for regular users` being ticked or not. If enabled, both is possible, if disabled, only login in through SSO is available. If both options are possible, make sure 2FA is enforced for regular users (`Force regular users to set up 2FA`) and ensure all admin accounts have 2FA set up by themselves.
 
 ## Current workaround for adding users to EspoCRM:
 This consists of two parts: 1) adding a user in Azure for SSO and 2) adding a user in EspoCRM. They both have to be in place before a user can log in.
